@@ -22,9 +22,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#ifdef HAVE_UNISTD_H
-# include <unistd.h> /* needed for SEEK_SET */
-#endif
+#include <unistd.h> /* needed for SEEK_SET */
 #ifdef HAVE_UNIX_H
 # include <unix.h>   /* needed for snprintf on QNX. */
 #endif
@@ -63,6 +61,7 @@
 #include "hash.h"
 #include "charset.h"
 #include "buffer.h"
+#include "color.h"
 
 #ifndef HAVE_WC_FUNCS
 # ifdef MB_LEN_MAX
@@ -215,6 +214,7 @@ enum
   /* modes for mutt_view_attachment() */
   MUTT_REGULAR = 1,
   MUTT_MAILCAP,
+  MUTT_VIEW_PAGER,
   MUTT_AS_TEXT,
 
   /* action codes used by mutt_set_flag() and mutt_pattern_function() */
@@ -319,6 +319,7 @@ enum
   OPT_DELETE,
   OPT_FORWATTS,
   OPT_FORWEDIT,
+  OPT_FORWDECRYPT,
   OPT_FCCATTACH,
   OPT_INCLUDE,
   OPT_MFUPTO,
@@ -362,6 +363,7 @@ enum
 #define SENDTOSENDER            (1<<12)
 #define SENDGROUPCHATREPLY      (1<<13)
 #define SENDBACKGROUNDEDIT      (1<<14)  /* Allow background editing */
+#define SENDCHECKPOSTPONED      (1<<15)  /* Check for postponed messages */
 
 /* flags for mutt_edit_headers() */
 #define MUTT_EDIT_HEADERS_BACKGROUND  1
@@ -478,6 +480,7 @@ enum
   OPTINCLUDEENCRYPTED,
   OPTINCLUDEONLYFIRST,
   OPTKEEPFLAGGED,
+  OPTLOCALDATEHEADER,
   OPTMUTTLISPINLINEEVAL,
   OPTMAILCAPSANITIZE,
   OPTMAILCHECKRECENT,
@@ -603,7 +606,6 @@ enum
   OPTPGPRETAINABLESIG,
   OPTPGPSELFENCRYPT,
   OPTPGPSTRICTENC,
-  OPTFORWDECRYPT,
   OPTPGPSHOWUNUSABLE,
   OPTPGPAUTOINLINE,
   OPTPGPREPLYINLINE,
@@ -733,10 +735,10 @@ typedef struct envelope
   ADDRESS *sender;
   ADDRESS *reply_to;
   ADDRESS *mail_followup_to;
-  char *list_post;		/* this stores a mailto URL, or nothing */
+  char *list_post;
   char *subject;
-  char *real_subj;		/* offset of the real subject */
-  char *disp_subj;		/* display subject (modified copy of subject) */
+  char *real_subj;      /* offset of the real subject */
+  char *disp_subj;      /* display subject (modified copy of subject) */
   char *message_id;
   char *supersedes;
   char *date;
@@ -912,7 +914,7 @@ typedef struct header
 
   short recipient;		/* user_is_recipient()'s return value, cached */
 
-  int pair; 			/* color-pair to use when displaying in the index */
+  COLOR_ATTR color; 		/* color-pair to use when displaying in the index */
 
   time_t date_sent;     	/* time when the message was sent (UTC) */
   time_t received;      	/* time when the message was placed in the mailbox */
@@ -1067,7 +1069,7 @@ struct mx_ops
   int (*close) (struct _context *);
   int (*check) (struct _context *ctx, int *index_hint);
   int (*sync) (struct _context *ctx, int *index_hint);
-  int (*open_msg) (struct _context *, struct _message *, int msgno);
+  int (*open_msg) (struct _context *, struct _message *, int msgno, int headers);
   int (*close_msg) (struct _context *, struct _message *);
   int (*commit_msg) (struct _context *, struct _message *);
   int (*open_new_msg) (struct _message *, struct _context *, HEADER *);
@@ -1155,7 +1157,8 @@ typedef struct
 #define MUTT_CHARCONV      (1<<4) /* Do character set conversions */
 #define MUTT_PRINTING      (1<<5) /* are we printing? - MUTT_DISPLAY "light" */
 #define MUTT_REPLYING      (1<<6) /* are we replying? */
-#define MUTT_FIRSTDONE     (1<<7) /* the first attachment has been done */
+#define MUTT_FORWARDING    (1<<7) /* are we inline forwarding? */
+#define MUTT_FIRSTDONE     (1<<8) /* the first attachment has been done */
 
 #define state_set_prefix(s) ((s)->flags |= MUTT_PENDINGPREFIX)
 #define state_reset_prefix(s) ((s)->flags &= ~MUTT_PENDINGPREFIX)
