@@ -27,6 +27,7 @@
 #include "mutt_curses.h"
 #include "rfc2047.h"
 #include "rfc2231.h"
+#include "rfc3676.h"
 #include "mx.h"
 #include "mime.h"
 #include "mailbox.h"
@@ -67,6 +68,9 @@
 #else
 #include <assert.h>
 #endif
+
+/* For execvp environment setting in send_msg() */
+extern char **environ;
 
 extern char RFC822Specials[];
 
@@ -302,8 +306,8 @@ int mutt_write_mime_header (BODY *a, FILE *f)
   char buffer[STRING];
   char *t;
   char *fn;
-  int len;
-  int tmplen;
+  size_t len;
+  size_t tmplen;
 
   fprintf (f, "Content-Type: %s/%s", TYPE (a), a->subtype);
 
@@ -897,6 +901,8 @@ CONTENT *mutt_get_content_info (const char *fname, BODY *b)
   struct stat sb;
 
   if (b && !fname) fname = b->filename;
+  if (!fname)
+    return NULL;
 
   if (stat (fname, &sb) == -1)
   {
@@ -970,7 +976,7 @@ int mutt_lookup_mime_type (BODY *att, const char *path)
   char buf[LONG_STRING];
   char subtype[STRING], xtype[STRING];
   int count;
-  int szf, sze, cur_sze;
+  size_t szf, sze, cur_sze;
   int type;
 
   *subtype = '\0';
@@ -1101,7 +1107,7 @@ void mutt_message_to_7bit (BODY *a, FILE *fp)
     goto cleanup;
   }
 
-  fseeko (fpin, a->offset, 0);
+  fseeko (fpin, a->offset, SEEK_SET);
   a->parts = mutt_parse_messageRFC822 (fpin, a);
 
   transform_to_7bit (a->parts, fpin);
@@ -1434,19 +1440,25 @@ retry:
   return (body);
 }
 
-BODY *mutt_run_send_alternative_filter (BODY *b)
+BODY *mutt_run_send_alternative_filter (HEADER *h)
 {
   BUFFER *alt_file = NULL;
   FILE *b_fp = NULL, *alt_fp = NULL;
   FILE *filter_in = NULL, *filter_out = NULL, *filter_err = NULL;
-  BODY *alternative = NULL;
+  BODY *b, *alternative = NULL;
   pid_t thepid = 0;
   char *mime = NULL;
   char *buf = NULL;
   size_t buflen;
 
+  if (!h || !h->content)
+    return NULL;
+  b = h->content;
+
   if (!SendMultipartAltFilter)
     return NULL;
+
+  mutt_rfc3676_space_unstuff (h);
 
   if ((b_fp = safe_fopen (b->filename, "r")) == NULL)
   {
@@ -1534,6 +1546,7 @@ BODY *mutt_run_send_alternative_filter (BODY *b)
 
 cleanup:
   safe_fclose (&b_fp);
+  mutt_rfc3676_space_stuff (h);
   if (alt_fp)
   {
     safe_fclose (&alt_fp);
@@ -1587,6 +1600,9 @@ BODY *mutt_make_file_attach (const char *path)
 {
   BODY *att;
   CONTENT *info;
+
+  if (!(path && *path))
+    return NULL;
 
   att = mutt_new_body ();
   att->filename = safe_strdup (path);
@@ -2563,8 +2579,10 @@ send_msg (const char *path, char **args, const char *msg, char **tempfile)
 	  _exit (S_ERR);
       }
 
-      /* execvpe is a glibc extension */
-      /* execvpe (path, args, mutt_envlist ()); */
+      mutt_reset_child_signals ();
+
+      /* execvpe is a glibc extension, so just manually set environ */
+      environ = mutt_envlist ();
       execvp (path, args);
       _exit (S_ERR);
     }
@@ -2769,6 +2787,8 @@ mutt_invoke_sendmail (ADDRESS *from,	/* the sender */
 
   args[argslen++] = NULL;
 
+  i = send_msg (path, args, msg, option(OPTNOCURSES) ? NULL : &childout);
+
   /* Some user's $sendmail command uses gpg for password decryption,
    * and is set up to prompt using ncurses pinentry.  If we
    * mutt_endwin() it leaves other users staring at a blank screen.
@@ -2776,7 +2796,7 @@ mutt_invoke_sendmail (ADDRESS *from,	/* the sender */
   if (!option (OPTNOCURSES))
     mutt_need_hard_redraw ();
 
-  if ((i = send_msg (path, args, msg, option(OPTNOCURSES) ? NULL : &childout)) != (EX_OK & 0xff))
+  if (i != (EX_OK & 0xff))
   {
     if (i != S_BKG)
     {
@@ -2893,7 +2913,7 @@ static int _mutt_bounce_message (FILE *fp, HEADER *h, ADDRESS *to, const char *r
     if (!option (OPTBOUNCEDELIVERED))
       ch_flags |= CH_WEED_DELIVERED;
 
-    fseeko (fp, h->offset, 0);
+    fseeko (fp, h->offset, SEEK_SET);
     fprintf (f, "Resent-From: %s\n", resent_from);
 
     date = mutt_buffer_pool_get ();
@@ -3011,6 +3031,35 @@ ADDRESS *mutt_remove_duplicates (ADDRESS *addr)
       dprint (2, (debugfile, "mutt_remove_duplicates: Removing %s\n",
 		  addr->mailbox));
 
+      *last = addr->next;
+
+      addr->next = NULL;
+      rfc822_free_address(&addr);
+
+      addr = *last;
+    }
+    else
+    {
+      last = &addr->next;
+      addr = addr->next;
+    }
+  }
+
+  return (top);
+}
+
+/* Given a list of addresses, remove group label and end delimiter
+ * entries.  This is useful when generating an encryption key list,
+ * as we don't want to scan the label and empty delimiter entries. */
+ADDRESS *mutt_remove_adrlist_group_delimiters (ADDRESS *addr)
+{
+  ADDRESS *top = addr;
+  ADDRESS **last = &top;
+
+  while (addr)
+  {
+    if (addr->group || !addr->mailbox)
+    {
       *last = addr->next;
 
       addr->next = NULL;
@@ -3200,10 +3249,10 @@ int mutt_write_fcc (const char *path, SEND_CONTEXT *sctx, const char *msgid, int
      * this will happen, and it can cause problems parsing the mailbox
      * later.
      */
-    fseek (tempfp, -1, 2);
+    fseek (tempfp, -1, SEEK_END);
     if (fgetc (tempfp) != '\n')
     {
-      fseek (tempfp, 0, 2);
+      fseek (tempfp, 0, SEEK_END);
       fputc ('\n', tempfp);
     }
 

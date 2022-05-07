@@ -46,13 +46,14 @@
 #define DTYPE(x) ((x) & DT_MASK)
 
 /* subtypes */
-#define DT_SUBTYPE_MASK	0xff0
-#define DT_SORT_ALIAS	0x10
-#define DT_SORT_BROWSER 0x20
-#define DT_SORT_KEYS	0x40
-#define DT_SORT_AUX	0x80
-#define DT_SORT_SIDEBAR	0x100
-#define DT_L10N_STR     0x200
+#define DT_SUBTYPE_MASK       0xff0
+#define DT_SORT_ALIAS         0x10
+#define DT_SORT_BROWSER       0x20
+#define DT_SORT_KEYS          0x40
+#define DT_SORT_AUX           0x80
+#define DT_SORT_SIDEBAR       0x100
+#define DT_L10N_STR           0x200
+#define DT_SORT_THREAD_GROUPS 0x400
 
 /* flags to parse_set() */
 #define MUTT_SET_INV	(1<<0)	/* default is to invert all vars */
@@ -130,6 +131,24 @@ const struct mapping_t SortAuxMethods[] = {  /* DT_SORT_AUX */
   { "to",		SORT_TO },
   { "expiration",	SORT_EXPIRES },
   { "status",		SORT_STATUS },
+  { NULL,               0 }
+};
+
+/* Used by $sort_thread_groups.  "aux" delegates to $sort_aux */
+const struct mapping_t SortThreadGroupsMethods[] = {  /* DT_SORT_THREAD_GROUPS */
+  { "aux",		SORT_AUX },
+  { "date",		SORT_DATE },
+  { "date-sent",	SORT_DATE },
+  { "from",		SORT_FROM },
+  { "label",		SORT_LABEL },
+  { "mailbox-order",	SORT_ORDER },
+  { "date-received",	SORT_RECEIVED },
+  { "score",		SORT_SCORE },
+  { "size",		SORT_SIZE },
+  { "spam",		SORT_SPAM },
+  { "subject",		SORT_SUBJECT },
+  { "threads",		SORT_THREADS },
+  { "to",		SORT_TO },
   { NULL,               0 }
 };
 
@@ -352,6 +371,14 @@ struct option_t MuttVars[] = {
   ** .de
   ** .pp
   ** For an explanation of ``soft-fill'', see the $$index_format documentation.
+  */
+  { "attach_save_charset_convert", DT_QUAD, R_NONE, {.l=OPT_ATTACH_SAVE_CHARCONV}, {.l=MUTT_ASKYES} },
+  /*
+  ** .pp
+  ** When saving received text-type attachments, this quadoption
+  ** prompts to convert the character set if the encoding of the
+  ** attachment (or $$assumed_charset if none is specified) differs
+  ** from $charset.
   */
   { "attach_save_dir",	DT_PATH, R_NONE, {.p=&AttachSaveDir}, {.p=0} },
   /*
@@ -588,7 +615,8 @@ struct option_t MuttVars[] = {
   ** .ts
   ** set certificate_file=~/.mutt/certificates
   ** .te
-  **
+  ** .pp
+  ** (OpenSSL and GnuTLS only)
   */
 #endif
   { "change_folder_next", DT_BOOL, R_NONE, {.l=OPTCHANGEFOLDERNEXT}, {.l=0} },
@@ -643,6 +671,18 @@ struct option_t MuttVars[] = {
   ** .pp
   ** When \fIunset\fP, Mutt will not collapse a thread if it contains any
   ** unread messages.
+  */
+  { "compose_confirm_detach_first", DT_BOOL, R_NONE, {.l=OPTCOMPOSECONFIRMDETACH}, {.l=1} },
+  /*
+  ** .pp
+  ** When \fIset\fP, Mutt will prompt for confirmation when trying to
+  ** use \fC<detach-file>\fP on the first entry in the compose menu.
+  ** This is to help prevent irreversible loss of the typed message by
+  ** accidentally hitting 'D' in the menu.
+  ** .pp
+  ** Note: Mutt only prompts for the first entry.  It doesn't keep
+  ** track of which message is the typed message if the entries are
+  ** reordered, or if the first entry was already deleted.
   */
   /* L10N:
      $compose_format default value
@@ -992,6 +1032,9 @@ struct option_t MuttVars[] = {
   ** synchronizing a mailbox.  If set to \fIyes\fP, messages marked for
   ** deleting will automatically be purged without prompting.  If set to
   ** \fIno\fP, messages marked for deletion will be kept in the mailbox.
+  ** .pp
+  ** This option is ignored for maildir-style mailboxes when $$maildir_trash
+  ** is set.
   */
   { "delete_untag",	DT_BOOL, R_NONE, {.l=OPTDELETEUNTAG}, {.l=1} },
   /*
@@ -1119,7 +1162,7 @@ struct option_t MuttVars[] = {
   /*
   ** .pp
   ** The file which includes random data that is used to initialize SSL
-  ** library functions.
+  ** library functions. (OpenSSL only)
   */
 #endif
   { "envelope_from_address", DT_ADDR, R_NONE, {.p=&EnvFrom}, {.p=0} },
@@ -1412,7 +1455,7 @@ struct option_t MuttVars[] = {
   ** Header caching can greatly improve speed when opening POP, IMAP
   ** MH or Maildir folders, see ``$caching'' for details.
   */
-#if defined(HAVE_QDBM) || defined(HAVE_TC) || defined(HAVE_KC)
+# if defined(HAVE_QDBM) || defined(HAVE_TC) || defined(HAVE_KC)
   { "header_cache_compress", DT_BOOL, R_NONE, {.l=OPTHCACHECOMPRESS}, {.l=1} },
   /*
   ** .pp
@@ -1423,8 +1466,8 @@ struct option_t MuttVars[] = {
   ** slower opening of cached folder(s) which in general is still
   ** much faster than opening non header cached folders.
   */
-#endif /* HAVE_QDBM */
-#if defined(HAVE_GDBM) || defined(HAVE_DB4)
+# endif /* HAVE_QDBM */
+# if defined(HAVE_GDBM) || defined(HAVE_DB4)
   { "header_cache_pagesize", DT_LNUM, R_NONE, {.p=&HeaderCachePageSize}, {.l=16384} },
   /*
   ** .pp
@@ -1433,7 +1476,7 @@ struct option_t MuttVars[] = {
   ** values can waste space, memory, or CPU time. The default should be more
   ** or less optimal for most use cases.
   */
-#endif /* HAVE_GDBM || HAVE_DB4 */
+# endif /* HAVE_GDBM || HAVE_DB4 */
 #endif /* USE_HCACHE */
   { "header_color_partial", DT_BOOL, R_PAGER_FLOW, {.l=OPTHEADERCOLORPARTIAL}, {.l=0} },
   /*
@@ -1961,8 +2004,9 @@ struct option_t MuttVars[] = {
   { "local_date_header", DT_BOOL, R_NONE, {.l=OPTLOCALDATEHEADER}, {.l=1} },
   /*
   ** .pp
-  ** If \fIset\fP, convert the date in the Date header of sent emails into local
-  ** (sender's) timezone.
+  ** If \fIset\fP, the date in the Date header of emails that you send will be in
+  ** your local timezone. If unset a UTC date will be used instead to avoid
+  ** leaking information about your current location.
   */
   { "mail_check",	DT_NUM,  R_NONE, {.p=&BuffyTimeout}, {.l=5} },
   /*
@@ -1986,10 +2030,13 @@ struct option_t MuttVars[] = {
   ** .pp
   ** When \fIset\fP, mutt will periodically calculate message
   ** statistics of a mailbox while polling for new mail.  It will
-  ** check for unread, flagged, and total message counts.  Because
-  ** this operation is more performance intensive, it defaults to
-  ** \fIunset\fP, and has a separate option, $$mail_check_stats_interval, to
-  ** control how often to update these counts.
+  ** check for unread, flagged, and total message counts.
+  ** (Note: IMAP mailboxes only support unread and total counts).
+  ** .pp
+  ** Because this operation is more performance intensive, it defaults
+  ** to \fIunset\fP, and has a separate option,
+  ** $$mail_check_stats_interval, to control how often to update these
+  ** counts.
   ** .pp
   ** Message statistics can also be explicitly calculated by invoking the
   ** \fC<check-stats>\fP
@@ -2028,7 +2075,7 @@ struct option_t MuttVars[] = {
   ** folders).
   */
 #endif
-  { "maildir_trash", DT_BOOL, R_NONE, {.l=OPTMAILDIRTRASH}, {.l=0} },
+  { "maildir_trash", DT_BOOL, R_BOTH, {.l=OPTMAILDIRTRASH}, {.l=0} },
   /*
   ** .pp
   ** If \fIset\fP, messages marked as deleted will be saved with the maildir
@@ -2292,6 +2339,8 @@ struct option_t MuttVars[] = {
   ** .dt %s .dd The remailer's short name.
   ** .dt %a .dd The remailer's e-mail address.
   ** .de
+  ** .pp
+  ** (Mixmaster only)
   */
   { "mixmaster",	DT_CMD_PATH, R_NONE, {.p=&Mixmaster}, {.p=MIXMASTER} },
   /*
@@ -2299,7 +2348,7 @@ struct option_t MuttVars[] = {
   ** This variable contains the path to the Mixmaster binary on your
   ** system.  It is used with various sets of parameters to gather the
   ** list of known remailers, and to finally send a message through the
-  ** mixmaster chain.
+  ** mixmaster chain. (Mixmaster only)
   */
 #endif
   { "move",		DT_QUAD, R_NONE, {.l=OPT_MOVE}, {.l=MUTT_NO} },
@@ -2389,6 +2438,15 @@ struct option_t MuttVars[] = {
   ** no index being shown.  If the number of messages in the current folder
   ** is less than $$pager_index_lines, then the index will only use as
   ** many lines as it needs.
+  */
+  { "pager_skip_quoted_context", DT_NUM, R_NONE, {.p=&PagerSkipQuotedContext}, {.l=0} },
+  /*
+  ** .pp
+  ** Determines the number of lines of context to show before the
+  ** unquoted text when using \fC$<skip-quoted>\fP. When set to a
+  ** positive number at most that many lines of the previous quote are
+  ** displayed. If the previous quote is shorter the whole quote is
+  ** displayed.
   */
   { "pager_stop",	DT_BOOL, R_NONE, {.l=OPTPAGERSTOP}, {.l=0} },
   /*
@@ -3206,12 +3264,62 @@ struct option_t MuttVars[] = {
   ** .pp
   ** Also see $$wrap.
   */
-  { "reply_regexp",	DT_RX,	 R_INDEX|R_RESORT, {.p=&ReplyRegexp}, {.p="^(re([\\[0-9\\]+])*|aw):[ \t]*"} },
+  /* L10N:
+     $reply_regexp default value.
+
+     This is a regular expression that matches reply subject lines.
+     By default, it only matches an initial "Re: ", which is the
+     standardized Latin prefix.
+
+     However, many locales have other prefixes that are commonly used
+     too, such as Aw in Germany.  To add other prefixes, modify the first
+     parenthesized expression, such as:
+        "^(re|aw)
+     you can add multiple values, for example:
+        "^(re|aw|se)
+
+     Important:
+     - Use all lower case letters.
+     - Don't remove the 're' prefix from the list of choices.
+     - Please test the value you use inside Mutt.  A mistake here
+       will break Mutt's threading behavior.  Note: the header cache
+       can interfere with testing, so be sure to test with $header_cache
+       unset.
+  */
+  { "reply_regexp",	DT_RX|DT_L10N_STR, R_INDEX|R_RESORT|R_RESORT_INIT, {.p=&ReplyRegexp}, {.p=N_("^(re)(\\[[0-9]+\\])*:[ \t]*")} },
   /*
   ** .pp
-  ** A regular expression used to recognize reply messages when threading
-  ** and replying. The default value corresponds to the English "Re:" and
-  ** the German "Aw:".
+  ** A regular expression used to recognize reply messages when
+  ** threading and replying. The default value corresponds to the
+  ** standard Latin "Re:" prefix.
+  ** .pp
+  ** This value may have been localized by the translator for your
+  ** locale, adding other prefixes that are common in the locale. You
+  ** can add your own prefixes by appending inside \fC"^(re)"\fP.  For
+  ** example: \fC"^(re|se)"\fP or \fC"^(re|aw|se)"\fP.
+  ** .pp
+  ** The second parenthesized expression matches zero or more
+  ** bracketed numbers following the prefix, such as \fC"Re[1]: "\fP.
+  ** The initial \fC"\\["\fP means a literal left-bracket character.
+  ** Note the backslash must be doubled when used inside a double
+  ** quoted string in the muttrc.  \fC"[0-9]+"\fP means one or more
+  ** numbers.  \fC"\\]"\fP means a literal right-bracket.  Finally the
+  ** whole parenthesized expression has a \fC"*"\fP suffix, meaning it
+  ** can occur zero or more times.
+  ** .pp
+  ** The last part matches a colon followed by an optional space or
+  ** tab.  Note \fC"\t"\fP is converted to a literal tab inside a
+  ** double quoted string.  If you use a single quoted string, you
+  ** would have to type an actual tab character, and would need to
+  ** convert the double-backslashes to single backslashes.
+  ** .pp
+  ** Note: the result of this regexp match against the subject is
+  ** stored in the header cache.  Mutt isn't smart enough to
+  ** invalidate a header cache entry based on changing $$reply_regexp,
+  ** so if you aren't seeing correct values in the index, try
+  ** temporarily turning off the header cache.  If that fixes the
+  ** problem, then once the variable is set to your liking, remove
+  ** your stale header cache files and turn the header cache back on.
   */
   { "reply_self",	DT_BOOL, R_NONE, {.l=OPTREPLYSELF}, {.l=0} },
   /*
@@ -3313,7 +3421,7 @@ struct option_t MuttVars[] = {
   ** In either case, a missing real name will be filled in afterwards
   ** using the value of $$realname.
   */
-  { "rfc2047_parameters", DT_BOOL, R_NONE, {.l=OPTRFC2047PARAMS}, {.l=0} },
+  { "rfc2047_parameters", DT_BOOL, R_NONE, {.l=OPTRFC2047PARAMS}, {.l=1} },
   /*
   ** .pp
   ** When this variable is \fIset\fP, Mutt will decode RFC2047-encoded MIME
@@ -4051,6 +4159,15 @@ struct option_t MuttVars[] = {
   ** .pp
   ** You may optionally use the ``reverse-'' prefix to specify reverse sorting
   ** order (example: ``\fCset sort=reverse-date-sent\fP'').
+  ** .pp
+  ** For values except ``threads'', this provides the primary sort
+  ** method.  When two message sort values are equal, $$sort_aux will
+  ** be used for a secondary sort.
+  ** .pp
+  ** When set to ``threads'', Mutt threads messages in the index. It
+  ** uses the variable $$sort_thread_groups to sort between threads
+  ** (at the top/root level), and $$sort_aux to sort sub-threads and
+  ** children.
   */
   { "sort_alias",	DT_SORT|DT_SORT_ALIAS,	R_NONE,	{.p=&SortAlias}, {.l=SORT_ALIAS} },
   /*
@@ -4066,24 +4183,24 @@ struct option_t MuttVars[] = {
   { "sort_aux",		DT_SORT|DT_SORT_AUX, R_INDEX|R_RESORT_BOTH, {.p=&SortAux}, {.l=SORT_DATE} },
   /*
   ** .pp
-  ** This provides a secondary sort for messages in the ``index'' menu, used
-  ** when the $$sort value is equal for two messages.
+  ** For non-threaded mode, this provides a secondary sort for
+  ** messages in the ``index'' menu, used when the $$sort value is
+  ** equal for two messages.
   ** .pp
-  ** When sorting by threads, this variable controls how threads are sorted
-  ** in relation to other threads, and how the branches of the thread trees
-  ** are sorted.  This can be set to any value that $$sort can, except
-  ** ``threads'' (in that case, mutt will just use ``date-sent'').  You can also
-  ** specify the ``last-'' prefix in addition to the ``reverse-'' prefix, but ``last-''
-  ** must come after ``reverse-''.  The ``last-'' prefix causes messages to be
-  ** sorted against its siblings by which has the last descendant, using
-  ** the rest of $$sort_aux as an ordering.  For instance,
+  ** When sorting by threads, this variable controls how the branches
+  ** of the thread trees are sorted.  This can be set to any value
+  ** that $$sort can, except ``threads'' (in that case, mutt will just
+  ** use ``date-sent'').  You can also specify the ``last-'' prefix in
+  ** addition to the ``reverse-'' prefix, but ``last-'' must come
+  ** after ``reverse-''.  The ``last-'' prefix causes messages to be
+  ** sorted against its siblings by which has the last descendant,
+  ** using the rest of $$sort_aux as an ordering.  For instance,
   ** .ts
   ** set sort_aux=last-date-received
   ** .te
   ** .pp
-  ** would mean that if a new message is received in a
-  ** thread, that thread becomes the last one displayed (or the first, if
-  ** you have ``\fCset sort=reverse-threads\fP''.)
+  ** would mean that if a new message is received in a sub-thread,
+  ** that sub-thread becomes the last one displayed.
   ** .pp
   ** Note: For reversed-threads $$sort
   ** order, $$sort_aux is reversed again (which is not the right thing to do,
@@ -4141,6 +4258,27 @@ struct option_t MuttVars[] = {
   ** the message whether or not this is the case, as long as the
   ** non-$$reply_regexp parts of both messages are identical.
   */
+  { "sort_thread_groups", DT_SORT|DT_SORT_THREAD_GROUPS, R_INDEX|R_RESORT_BOTH, {.p=&SortThreadGroups}, {.l=SORT_AUX} },
+  /*
+  ** .pp
+  ** When sorting by threads, this variable controls how threads are
+  ** sorted in relation to other threads (at the top/root level).
+  ** This can be set to any value that $$sort can, except ``threads''.
+  ** You can also specify the ``last-'' prefix in addition to the
+  ** ``reverse-'' prefix, but ``last-'' must come after ``reverse-''.
+  ** The ``last-'' prefix causes messages to be sorted against its
+  ** siblings by which has the last descendant, using the rest of
+  ** $$sort_thread_groups as an ordering.
+  ** .pp
+  ** For backward compatibility, the default value is ``aux'', which
+  ** means to use $$sort_aux for top-level thread sorting too.  The
+  ** value ``aux'' does not respect ``last-'' or ``reverse-''
+  ** prefixes, it simply delegates sorting directly to $$sort_aux.
+  ** .pp
+  ** Note: For reversed-threads $$sort order, $$sort_thread_groups is
+  ** reversed again (which is not the right thing to do, but kept to
+  ** not break any existing configuration setting).
+  */
   { "spam_separator",   DT_STR, R_NONE, {.p=&SpamSep}, {.p=","} },
   /*
   ** .pp
@@ -4159,7 +4297,7 @@ struct option_t MuttVars[] = {
   ** variable \fC$$$MAIL\fP or \fC$$$MAILDIR\fP if either is defined.
   */
 #if defined(USE_SSL)
-#ifdef USE_SSL_GNUTLS
+# ifdef USE_SSL_GNUTLS
   { "ssl_ca_certificates_file", DT_PATH, R_NONE, {.p=&SslCACertFile}, {.p=0} },
   /*
   ** .pp
@@ -4172,7 +4310,7 @@ struct option_t MuttVars[] = {
   ** set ssl_ca_certificates_file=/etc/ssl/certs/ca-certificates.crt
   ** .te
   */
-#endif /* USE_SSL_GNUTLS */
+# endif /* USE_SSL_GNUTLS */
   { "ssl_client_cert", DT_PATH, R_NONE, {.p=&SslClientCert}, {.p=0} },
   /*
   ** .pp
@@ -4332,7 +4470,7 @@ struct option_t MuttVars[] = {
   /* L10N:
      $status_format default value
   */
-  { "status_format", DT_STR|DT_L10N_STR, R_BOTH, {.p=&Status}, {.p=N_("-%r-Mutt: %f [Msgs:%?M?%M/?%m%?n? New:%n?%?o? Old:%o?%?d? Del:%d?%?F? Flag:%F?%?t? Tag:%t?%?p? Post:%p?%?b? Inc:%b?%?B? Back:%B?%?l? %l?]---(%s/%S)-%>-(%P)---")} },
+  { "status_format", DT_STR|DT_L10N_STR, R_BOTH, {.p=&Status}, {.p=N_("-%r-Mutt: %f [Msgs:%?M?%M/?%m%?n? New:%n?%?o? Old:%o?%?d? Del:%d?%?F? Flag:%F?%?t? Tag:%t?%?p? Post:%p?%?b? Inc:%b?%?B? Back:%B?%?l? %l?]---(%s/%?T?%T/?%S)-%>-(%P)---")} },
   /*
   ** .pp
   ** Controls the format of the status line displayed in the ``index''
@@ -4360,6 +4498,7 @@ struct option_t MuttVars[] = {
   ** .dt %s  .dd current sorting mode ($$sort)
   ** .dt %S  .dd current aux sorting method ($$sort_aux)
   ** .dt %t  .dd number of tagged messages *
+  ** .dt %T  .dd current thread group sorting method ($$sort_thread_groups) *
   ** .dt %u  .dd number of unread messages *
   ** .dt %v  .dd Mutt version string
   ** .dt %V  .dd currently active limit pattern, if any *
@@ -4692,7 +4831,7 @@ struct option_t MuttVars[] = {
   ** .pp
   ** Also see $$copy_decode_weed, $$pipe_decode_weed, $$print_decode_weed.
   */
-  { "wrap",             DT_NUM,  R_PAGER, {.p=&Wrap}, {.l=0} },
+  { "wrap",             DT_NUM,  R_PAGER_FLOW, {.p=&Wrap}, {.l=0} },
   /*
   ** .pp
   ** When set to a positive value, mutt will wrap text at $$wrap characters.
@@ -4721,7 +4860,7 @@ struct option_t MuttVars[] = {
   ** When \fIset\fP, searches will wrap around the first (or last) item. When
   ** \fIunset\fP, incremental searches will not wrap.
   */
-  { "wrapmargin",	DT_NUM,	 R_PAGER, {.p=&Wrap}, {.l=0} },
+  { "wrapmargin",	DT_NUM,	 R_PAGER_FLOW, {.p=&Wrap}, {.l=0} },
   /*
   ** .pp
   ** (DEPRECATED) Equivalent to setting $$wrap with a negative value.

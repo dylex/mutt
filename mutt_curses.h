@@ -33,13 +33,6 @@
 #define KEY_DC SL_KEY_DELETE
 #define KEY_IC SL_KEY_IC
 
-/*
- * ncurses and SLang seem to send different characters when the Enter key is
- * pressed, so define some macros to properly detect the Enter key.
- */
-#define MUTT_ENTER_C '\r'
-#define MUTT_ENTER_S "\r"
-
 #else /* USE_SLANG_CURSES */
 
 #if HAVE_NCURSESW_NCURSES_H
@@ -52,17 +45,19 @@
 # include <curses.h>
 #endif
 
-#define MUTT_ENTER_C '\n'
-#define MUTT_ENTER_S "\n"
-
 #endif /* USE_SLANG_CURSES */
 
-/* AIX defines ``lines'' in <term.h>, but it's used as a var name in
- * various places in Mutt
+/* Some older platforms include <term.h> when curses.h is included.
+ * ``lines'' and ``columns'' are #defined there, but are also used
+ * as a var name in various places in Mutt.
  */
 #ifdef lines
 #undef lines
 #endif /* lines */
+
+#ifdef columns
+#undef columns
+#endif /* columns */
 
 #define CLEARLINE(win,x) mutt_window_clearline(win, x)
 #define CENTERLINE(win,x,y) mutt_window_move(win, y, (win->cols-strlen(x))/2), addstr(x)
@@ -266,5 +261,9 @@ static inline void ATTRSET (const COLOR_ATTR X)
 
 /* reset the color to the normal terminal color as defined by 'color normal ...' */
 #define NORMAL_COLOR SETCOLOR(MT_COLOR_NORMAL)
+
+/* curs_ti_lib.c routines: */
+const char *mutt_tigetstr (const char *capname);
+int mutt_tigetflag (const char *capname);
 
 #endif /* _MUTT_CURSES_H_ */

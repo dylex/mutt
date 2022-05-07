@@ -704,10 +704,10 @@ static BODY *_parse_multipart (FILE *fp, const char *boundary, LOFF_T end_off,
 #ifdef SUN_ATTACHMENT
   int lines;
 #endif
-  int blen, len, crlf = 0;
+  size_t blen, len, i;
+  int crlf = 0;
   char buffer[LONG_STRING];
   BODY *head = 0, *last = 0, *new = 0;
-  int i;
   int final = 0; /* did we see the ending boundary? */
 
   if (!boundary)
@@ -1615,7 +1615,7 @@ ENVELOPE *mutt_read_rfc822_header (FILE *f, HEADER *hdr, short user_hdrs,
 	continue;
       }
 
-      fseeko (f, loc, 0);
+      fseeko (f, loc, SEEK_SET);
       break; /* end of header */
     }
 
@@ -1917,4 +1917,33 @@ int mutt_count_body_parts (CONTEXT *ctx, HEADER *hdr)
     mutt_free_body (&hdr->content->parts);
 
   return hdr->attach_total;
+}
+
+void mutt_filter_commandline_header_tag (char *header)
+{
+  if (!header)
+    return;
+
+  while (*header)
+  {
+    if (*header < 33 || *header > 126 || *header == ':')
+      *header = '?';
+    header++;
+  }
+}
+
+/* It might be preferable to use mutt_filter_unprintable() instead.
+ * This filter is being lax, but preventing a header injection via
+ * an embedded newline. */
+void mutt_filter_commandline_header_value (char *header)
+{
+  if (!header)
+    return;
+
+  while (*header)
+  {
+    if (*header == '\n' || *header == '\r')
+      *header = ' ';
+    header++;
+  }
 }

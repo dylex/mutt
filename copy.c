@@ -60,7 +60,7 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
   int error;
 
   if (ftello (in) != off_start)
-    fseeko (in, off_start, 0);
+    fseeko (in, off_start, SEEK_SET);
 
   buf[0] = '\n';
   buf[1] = 0;
@@ -174,7 +174,7 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
 	  headers[x] = this_one;
 	else
 	{
-	  int hlen = mutt_strlen (headers[x]);
+	  size_t hlen = mutt_strlen (headers[x]);
 
 	  safe_realloc (&headers[x], hlen + this_one_len + sizeof (char));
 	  strcat (headers[x] + hlen, this_one); /* __STRCAT_CHECKED__ */
@@ -238,7 +238,7 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
       if (flags & CH_REORDER)
       {
         int match = -1;
-        size_t match_len, hdr_order_len;
+        size_t match_len = 0, hdr_order_len;
 
 	for (t = HeaderOrderList, x = 0 ; (t) ; t = t->next, x++)
 	{
@@ -270,7 +270,7 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
       }
       else
       {
-	int blen = mutt_strlen (buf);
+	size_t blen = mutt_strlen (buf);
 
 	safe_realloc (&this_one, this_one_len + blen + sizeof (char));
 	strcat (this_one + this_one_len, buf); /* __STRCAT_CHECKED__ */
@@ -293,7 +293,7 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
       headers[x] = this_one;
     else
     {
-      int hlen = mutt_strlen (headers[x]);
+      size_t hlen = mutt_strlen (headers[x]);
 
       safe_realloc (&headers[x], hlen + this_one_len + sizeof (char));
       strcat (headers[x] + hlen, this_one); /* __STRCAT_CHECKED__ */
@@ -724,7 +724,7 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
     mutt_write_mime_header (cur, fpout);
     fputc ('\n', fpout);
 
-    fseeko (fp, cur->offset, 0);
+    fseeko (fp, cur->offset, SEEK_SET);
     if (mutt_copy_bytes (fp, fpout, cur->length) == -1)
     {
       safe_fclose (&fp);
@@ -736,7 +736,7 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
   }
   else
   {
-    fseeko (fpin, body->offset, 0);
+    fseeko (fpin, body->offset, SEEK_SET);
     if (flags & MUTT_CM_PREFIX)
     {
       int c;
@@ -813,7 +813,7 @@ _mutt_append_message (CONTEXT *dest, FILE *fpin, CONTEXT *src, HEADER *hdr,
   MESSAGE *msg;
   int r;
 
-  fseeko (fpin, hdr->offset, 0);
+  fseeko (fpin, hdr->offset, SEEK_SET);
   if (fgets (buf, sizeof (buf), fpin) == NULL)
     return -1;
 

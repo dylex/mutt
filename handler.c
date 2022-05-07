@@ -389,7 +389,7 @@ static void mutt_decode_uuencoded (STATE *s, LOFF_T len, int istext, iconv_t cd)
   while (len > 0)
   {
     if ((fgets(tmps, sizeof(tmps), s->fpin)) == NULL)
-      return;
+      goto cleanup;
     len -= mutt_strlen(tmps);
     if ((!mutt_strncmp (tmps, "begin", 5)) && ISSPACE (tmps[5]))
       break;
@@ -397,16 +397,16 @@ static void mutt_decode_uuencoded (STATE *s, LOFF_T len, int istext, iconv_t cd)
   while (len > 0)
   {
     if ((fgets(tmps, sizeof(tmps), s->fpin)) == NULL)
-      return;
+      goto cleanup;
     len -= mutt_strlen(tmps);
     if (!mutt_strncmp (tmps, "end", 3))
       break;
     pt = tmps;
     linelen = decode_byte (*pt);
     pt++;
-    for (c = 0; c < linelen;)
+    for (c = 0; c < linelen && *pt;)
     {
-      for (l = 2; l <= 6; l += 2)
+      for (l = 2; l <= 6 && *pt && *(pt + 1); l += 2)
       {
 	out = decode_byte (*pt) << l;
 	pt++;
@@ -421,6 +421,7 @@ static void mutt_decode_uuencoded (STATE *s, LOFF_T len, int istext, iconv_t cd)
     }
   }
 
+cleanup:
   mutt_convert_to_state (cd, bufi, &k, s);
   mutt_convert_to_state (cd, 0, 0, s);
 
@@ -910,7 +911,7 @@ static int text_enriched_handler (BODY *a, STATE *s)
 static int is_mmnoask (const char *buf)
 {
   char tmp[LONG_STRING], *p, *q;
-  int lng;
+  size_t lng;
 
   if ((p = getenv ("MM_NOASK")) != NULL && *p)
   {
@@ -938,7 +939,8 @@ static int is_mmnoask (const char *buf)
       else
       {
 	lng = mutt_strlen (p);
-	if (buf[lng] == '/' && mutt_strncasecmp (buf, p, lng) == 0)
+	if (mutt_strncasecmp (buf, p, lng) == 0 &&
+            buf[lng] == '/')
 	  return (1);
       }
 
@@ -1031,7 +1033,7 @@ static int alternative_handler (BODY *a, STATE *s)
   while (t && !choice)
   {
     char *c;
-    int btlen;  /* length of basetype */
+    size_t btlen;  /* length of basetype */
     int wild;	/* do we have a wildcard to match all subtypes? */
 
     c = strchr (t->data, '/');
@@ -1131,7 +1133,7 @@ static int alternative_handler (BODY *a, STATE *s)
   {
     if (s->flags & MUTT_DISPLAY && !option (OPTWEED))
     {
-      fseeko (s->fpin, choice->hdr_offset, 0);
+      fseeko (s->fpin, choice->hdr_offset, SEEK_SET);
       mutt_copy_bytes(s->fpin, s->fpout, choice->offset-choice->hdr_offset);
     }
     mutt_body_handler (choice, s);
@@ -1272,7 +1274,7 @@ static int multipart_handler (BODY *a, STATE *s)
 		    TYPE (p), p->subtype, ENCODING (p->encoding), length);
       if (!option (OPTWEED))
       {
-	fseeko (s->fpin, p->hdr_offset, 0);
+	fseeko (s->fpin, p->hdr_offset, SEEK_SET);
 	mutt_copy_bytes(s->fpin, s->fpout, p->offset-p->hdr_offset);
       }
       else
@@ -1545,7 +1547,7 @@ static int external_body_handler (BODY *b, STATE *s)
   return 0;
 }
 
-void mutt_decode_attachment (BODY *b, STATE *s)
+void mutt_decode_attachment (const BODY *b, STATE *s)
 {
   int istext = mutt_is_text_part (b);
   iconv_t cd = (iconv_t)(-1);
@@ -1561,7 +1563,7 @@ void mutt_decode_attachment (BODY *b, STATE *s)
   else if (istext && b->charset)
     cd = mutt_iconv_open (Charset, b->charset, MUTT_ICONV_HOOK_FROM);
 
-  fseeko (s->fpin, b->offset, 0);
+  fseeko (s->fpin, b->offset, SEEK_SET);
   switch (b->encoding)
   {
     case ENCQUOTEDPRINTABLE:
@@ -1620,7 +1622,7 @@ static int run_decode_and_handler (BODY *b, STATE *s, handler_t handler, int pla
   int decode = 0;
   int rc = 0;
 
-  fseeko (s->fpin, b->offset, 0);
+  fseeko (s->fpin, b->offset, SEEK_SET);
 
   /* see if we need to decode this part before processing it */
   if (b->encoding == ENCBASE64 || b->encoding == ENCQUOTEDPRINTABLE ||
