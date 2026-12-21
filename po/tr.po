@@ -2,14 +2,14 @@
 # (C) 2001 the Free Software Foundation.
 # Fatih DEMİR <kabalak@gtranslator.org>, 2001.
 # Recai OKTAŞ <roktas@debian.org>, 2006.
-# Emir SARI <emir_sari@icloud.com>, 2020-2022
+# Emir SARI <emir_sari@icloud.com>, 2020-2026
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Mutt 2.2\n"
 "Report-Msgid-Bugs-To: https://gitlab.com/muttmua/mutt/-/issues\n"
-"POT-Creation-Date: 2022-02-12 10:45-0800\n"
-"PO-Revision-Date: 2022-01-28 23:00+0300\n"
+"POT-Creation-Date: 2026-06-12 10:08+0800\n"
+"PO-Revision-Date: 2026-05-25 15:00+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: https://gitlab.com/bitigchi/mutt\n"
 "Language: tr\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: account.c:172
+#: account.c:181
 #, c-format
 msgid "Username at %s: "
 msgstr "%s makinesindeki kullanıcı adı: "
@@ -26,7 +26,7 @@ msgstr "%s makinesindeki kullanıcı adı: "
 #. Prompt for an account password when connecting.
 #. %s@%s is user@host
 #.
-#: account.c:216
+#: account.c:225
 #, c-format
 msgid "Password for %s@%s: "
 msgstr "%s@%s için parola: "
@@ -36,42 +36,42 @@ msgstr "%s@%s için parola: "
 #. $*_oauth_refresh_command defined. So the message does not mean "None of
 #. your $*_oauth_refresh_command's are defined."
 #.
-#: account.c:310
+#: account.c:319
 msgid "mutt_account_getoauthbearer: No OAUTH refresh command defined"
 msgstr "mutt_account_getoauthbearer: Hiçbir OAUTH yenile komutu tanımlanmamış"
 
-#: account.c:316
+#: account.c:325
 msgid "mutt_account_getoauthbearer: Unable to run refresh command"
 msgstr "mutt_account_getoauthbearer: Yenile komutu çalıştırılamıyor"
 
-#: account.c:331
+#: account.c:340
 msgid "mutt_account_getoauthbearer: Command returned empty string"
 msgstr "mutt_account_getoauthbearer: Komut boş dizi döndürdü"
 
 #: addrbook.c:37 autocrypt/autocrypt_acct_menu.c:39 background.c:173
-#: background.c:362 browser.c:46 history.c:75 listmenu.c:49 pager.c:1737
-#: pattern.c:2174 postpone.c:42 query.c:49 recvattach.c:59
+#: background.c:362 browser.c:46 history.c:75 listmenu.c:49 pager.c:1753
+#: pattern.c:2172 postpone.c:42 query.c:49 recvattach.c:59
 msgid "Exit"
 msgstr "Çık"
 
-#: addrbook.c:38 curs_main.c:569 pager.c:1744 postpone.c:43
+#: addrbook.c:38 curs_main.c:568 pager.c:1760 postpone.c:43
 msgid "Del"
 msgstr "Sil"
 
-#: addrbook.c:39 curs_main.c:570 postpone.c:44
+#: addrbook.c:39 curs_main.c:569 postpone.c:44
 msgid "Undel"
 msgstr "Kurtar"
 
-#: addrbook.c:40 history.c:76 pattern.c:2175
+#: addrbook.c:40 history.c:76 pattern.c:2173
 msgid "Select"
 msgstr "Seç"
 
 #. L10N: localized names of RFC 2369 list operations
 #: addrbook.c:41 autocrypt/autocrypt_acct_menu.c:62 background.c:175
-#: background.c:367 browser.c:49 compose.c:143 crypt-gpgme.c:4557
-#: curs_main.c:575 history.c:78 listmenu.c:61 mutt_ssl.c:1330
-#: mutt_ssl_gnutls.c:1064 pager.c:2144 pattern.c:2176 pgpkey.c:523
-#: postpone.c:45 query.c:54 recvattach.c:63 smime.c:466
+#: background.c:367 browser.c:49 compose.c:143 crypt-gpgme.c:4566
+#: curs_main.c:574 history.c:78 listmenu.c:61 mutt_ssl.c:1308
+#: mutt_ssl_gnutls.c:1070 pager.c:2162 pattern.c:2174 pgpkey.c:526
+#: postpone.c:45 query.c:54 recvattach.c:63 smime.c:463
 msgid "Help"
 msgstr "Yardım"
 
@@ -100,7 +100,7 @@ msgstr "Uyarı: Bu arma kullanılamayabilir. Düzeltinsin mi?"
 msgid "Address: "
 msgstr "Adres: "
 
-#: alias.c:315 send.c:218
+#: alias.c:315 send.c:217
 #, c-format
 msgid "Error: '%s' is a bad IDN."
 msgstr "Hata: '%s', hatalı bir IDN."
@@ -114,8 +114,8 @@ msgstr "Kişisel ad: "
 msgid "[%s = %s] Accept?"
 msgstr "[%s = %s] Kabul et?"
 
-#: alias.c:360 recvattach.c:550 recvattach.c:573 recvattach.c:587
-#: recvattach.c:608 recvattach.c:692
+#: alias.c:360 recvattach.c:569 recvattach.c:592 recvattach.c:606
+#: recvattach.c:627 recvattach.c:717
 msgid "Save to file: "
 msgstr "Dosyaya kaydet: "
 
@@ -131,91 +131,91 @@ msgstr "Arma dosyası okunurken hata"
 msgid "Alias added."
 msgstr "Arma eklendi."
 
-#: attach.c:123 attach.c:256
+#: attach.c:121 attach.c:253
 msgid "Can't match nametemplate, continue?"
 msgstr "Ad şablonu eşleştirilemiyor, sürdürülsün mü?"
 
-#: attach.c:133
+#: attach.c:131
 #, c-format
 msgid "Mailcap compose entry requires %%s"
 msgstr "Mailcap oluşturma girdisi %%s gerektiriyor"
 
-#: attach.c:141 attach.c:274 background.c:335 commands.c:343 compose.c:1852
-#: compress.c:414 curs_lib.c:305 curs_lib.c:1064 sendlib.c:1479 sendlib.c:1517
-#: sendlib.c:1581
+#: attach.c:139 attach.c:271 background.c:335 commands.c:343 compose.c:1852
+#: compress.c:413 curs_lib.c:303 curs_lib.c:1088 sendlib.c:1509 sendlib.c:1547
+#: sendlib.c:1611
 #, c-format
 msgid "Error running \"%s\"!"
 msgstr "\"%s\" çalıştırılırken hata!"
 
-#: attach.c:150
+#: attach.c:148
 msgid "Failure to open file to parse headers."
 msgstr "Üstbilgi ayrıştırma dosyası açılamadı."
 
-#: attach.c:182
+#: attach.c:180
 msgid "Failure to open file to strip headers."
 msgstr "Üstbilgi soyma dosyası açılamadı."
 
-#: attach.c:191
+#: attach.c:189
 msgid "Failure to rename file."
 msgstr "Dosya yeniden adlandırılamadı."
 
-#: attach.c:203
+#: attach.c:201
 #, c-format
 msgid "No mailcap compose entry for %s, creating empty file."
 msgstr "%s için mailcap oluşturma girdisi yok, boş dosya oluşturuluyor."
 
-#: attach.c:266
+#: attach.c:263
 #, c-format
 msgid "Mailcap Edit entry requires %%s"
 msgstr "Mailcap Düzenleme girdisi %%s gerektiriyor"
 
-#: attach.c:287
+#: attach.c:284
 #, c-format
 msgid "No mailcap edit entry for %s"
 msgstr "%s için mailcap düzenleme girdisi yok"
 
-#: attach.c:386
+#: attach.c:382
 msgid "No matching mailcap entry found.  Viewing as text."
 msgstr "Uygun mailcap girdisi bulunamadı. Metin olarak görüntüleniyor."
 
-#: attach.c:399
+#: attach.c:395
 msgid "MIME type not defined.  Cannot view attachment."
 msgstr "MIME türü tanımlanmamış. Ek görüntülenemiyor."
 
-#: attach.c:471
+#: attach.c:467
 msgid "Cannot create filter"
 msgstr "Süzgeç oluşturulamıyor"
 
-#: attach.c:479
+#: attach.c:475
 #, c-format
 msgid "---Command: %-20.20s Description: %s"
 msgstr "---Komut: %-20.20s Açıklama: %s"
 
-#: attach.c:483
+#: attach.c:479
 #, c-format
 msgid "---Command: %-30.30s Attachment: %s"
 msgstr "---Komut: %-30.30s Ek: %s"
 
-#: attach.c:571
+#: attach.c:565
 #, c-format
 msgid "---Attachment: %s: %s"
 msgstr "---Ekler: %s: %s"
 
-#: attach.c:574
+#: attach.c:568
 #, c-format
 msgid "---Attachment: %s"
 msgstr "---Ekler: %s"
 
-#: attach.c:642 attach.c:1012 attach.c:1069 handler.c:1371 pgpkey.c:575
-#: pgpkey.c:761
+#: attach.c:636 attach.c:1007 attach.c:1064 handler.c:1374 pgpkey.c:578
+#: pgpkey.c:764
 msgid "Can't create filter"
 msgstr "Süzgeç oluşturulamıyor"
 
-#: attach.c:856
+#: attach.c:851
 msgid "Write fault!"
 msgstr "Yazma hatası!"
 
-#: attach.c:1092
+#: attach.c:1087
 msgid "I don't know how to print that!"
 msgstr "Bunun nasıl yazdırılacağını bilmiyorum!"
 
@@ -224,7 +224,7 @@ msgstr "Bunun nasıl yazdırılacağını bilmiyorum!"
 #. for some reason (e.g. autocrypt, header cache, bcache), but it
 #. doesn't exist.  The prompt is asking whether to create the directory
 #.
-#: autocrypt/autocrypt.c:56 main.c:969 recvattach.c:644
+#: autocrypt/autocrypt.c:54 main.c:978 recvattach.c:668
 #, c-format
 msgid "%s does not exist. Create it?"
 msgstr "%s yok. Oluşturulsun mu?"
@@ -233,7 +233,7 @@ msgstr "%s yok. Oluşturulsun mu?"
 #. mkdir() on the directory %s failed.  The second %s is the
 #. error message returned by libc
 #.
-#: autocrypt/autocrypt.c:65 main.c:973 recvattach.c:650
+#: autocrypt/autocrypt.c:63 main.c:982 recvattach.c:674
 #, c-format
 msgid "Can't create %s: %s."
 msgstr "%s oluşturulamıyor: %s."
@@ -243,7 +243,7 @@ msgstr "%s oluşturulamıyor: %s."
 #. create $autocrypt_dir and then prompt to create an autocrypt
 #. account with this message.
 #.
-#: autocrypt/autocrypt.c:134
+#: autocrypt/autocrypt.c:132
 msgid "Create an initial autocrypt account?"
 msgstr "Bir başlangıç autocrypt hesabı oluşturulsun mu?"
 
@@ -252,7 +252,7 @@ msgstr "Bir başlangıç autocrypt hesabı oluşturulsun mu?"
 #. autocrypt account.  This will generate a key and add a record
 #. to the database for use in autocrypt operations.
 #.
-#: autocrypt/autocrypt.c:161
+#: autocrypt/autocrypt.c:159
 msgid "Autocrypt account address: "
 msgstr "Autocrypt hesap adresi: "
 
@@ -261,7 +261,7 @@ msgstr "Autocrypt hesap adresi: "
 #. a single address.  This is shown if they entered something invalid,
 #. nothing, or more than one address for some reason.
 #.
-#: autocrypt/autocrypt.c:170
+#: autocrypt/autocrypt.c:168
 msgid "Please enter a single email address"
 msgstr "Lütfen tek bir e-posta adresi girin"
 
@@ -270,7 +270,7 @@ msgstr "Lütfen tek bir e-posta adresi girin"
 #. if there is already an account in the database with the email address
 #. they just entered.
 #.
-#: autocrypt/autocrypt.c:187
+#: autocrypt/autocrypt.c:185
 msgid "That email address is already assigned to an autocrypt account"
 msgstr "O e-posta adresi halihazırda bir autocrypt hesabına atanmış"
 
@@ -282,7 +282,7 @@ msgstr "O e-posta adresi halihazırda bir autocrypt hesabına atanmış"
 #. Otherwise the UI will show encryption is "available" but the user
 #. will be required to enable encryption manually.
 #.
-#: autocrypt/autocrypt.c:203
+#: autocrypt/autocrypt.c:201
 msgid "Prefer encryption?"
 msgstr "Şifreleme yeğler misiniz?"
 
@@ -290,14 +290,14 @@ msgstr "Şifreleme yeğler misiniz?"
 #. Error message displayed if creating an autocrypt account failed
 #. or was aborted by the user.
 #.
-#: autocrypt/autocrypt.c:218
+#: autocrypt/autocrypt.c:216
 msgid "Autocrypt account creation aborted."
 msgstr "Autocrypt hesabı oluşturması iptal edildi."
 
 #. L10N:
 #. Message displayed after an autocrypt account is successfully created.
 #.
-#: autocrypt/autocrypt.c:223
+#: autocrypt/autocrypt.c:221
 msgid "Autocrypt account creation succeeded"
 msgstr "Autocrypt hesabı oluşturması başarılı"
 
@@ -305,7 +305,7 @@ msgstr "Autocrypt hesabı oluşturması başarılı"
 #. Error displayed if the user tries to force sending an Autocrypt
 #. email when the engine is not available.
 #.
-#: autocrypt/autocrypt.c:543 autocrypt/autocrypt.c:551
+#: autocrypt/autocrypt.c:541 autocrypt/autocrypt.c:549
 msgid "Autocrypt is not available."
 msgstr "Autocrypt kullanılabilir değil."
 
@@ -314,7 +314,7 @@ msgstr "Autocrypt kullanılabilir değil."
 #. email when the account does not exist or is not enabled.
 #. %s is the From email address used to look up the Autocrypt account.
 #.
-#: autocrypt/autocrypt.c:565
+#: autocrypt/autocrypt.c:563
 #, c-format
 msgid "Autocrypt is not enabled for %s."
 msgstr "%s için Autocrypt etkinleştirilmemiş."
@@ -324,7 +324,7 @@ msgstr "%s için Autocrypt etkinleştirilmemiş."
 #. to use to encrypt, but it can't find a valid keyid for this address.
 #. The message is printed and they are returned to the compose menu.
 #.
-#: autocrypt/autocrypt.c:593 autocrypt/autocrypt.c:621
+#: autocrypt/autocrypt.c:591 autocrypt/autocrypt.c:619
 #, c-format
 msgid "No (valid) autocrypt key found for %s."
 msgstr "%s için (geçerli) autocrypt anahtarı bulunamadı."
@@ -336,14 +336,14 @@ msgstr "%s için (geçerli) autocrypt anahtarı bulunamadı."
 #. and used for encryption.
 #. If this is answered yes, they will be prompted for a mailbox.
 #.
-#: autocrypt/autocrypt.c:864
+#: autocrypt/autocrypt.c:862
 msgid "Scan a mailbox for autocrypt headers?"
 msgstr "Bir posta kutusu autocrypt üstbilgisi için taransın mı?"
 
 #. L10N:
 #. The prompt for a mailbox to scan for Autocrypt: headers
 #.
-#: autocrypt/autocrypt.c:871
+#: autocrypt/autocrypt.c:869
 msgid "Scan mailbox"
 msgstr "Posta kutusu tara"
 
@@ -354,7 +354,7 @@ msgstr "Posta kutusu tara"
 #. for a mailbox.  This is because this is a one-time operation
 #. and I don't want them to accidentally ctrl-g and abort it.
 #.
-#: autocrypt/autocrypt.c:893
+#: autocrypt/autocrypt.c:891
 msgid "Scan another mailbox for autocrypt headers?"
 msgstr "Başka bir posta kutusu autocrypt üstbilgisi için taransın mı?"
 
@@ -461,7 +461,7 @@ msgstr "\"%s\" hesabı gerçekten silinsin mi?"
 msgid "Unable to open autocrypt database %s"
 msgstr "%s autocrypt veritabanı açılamıyor"
 
-#: autocrypt/autocrypt_gpgme.c:41 crypt-gpgme.c:574
+#: autocrypt/autocrypt_gpgme.c:41 crypt-gpgme.c:572
 #, c-format
 msgid "error creating gpgme context: %s\n"
 msgstr "gpgme bağlamı oluşturulurken hata: %s\n"
@@ -622,93 +622,93 @@ msgstr "Sırala: (t)arih, (a)bc, (b)oyut, (s)ayım, (o)kunmamış veya (y)ok? "
 msgid "dazcun"
 msgstr "tabsoy"
 
-#: browser.c:562 browser.c:1086 browser.c:1307
+#: browser.c:565 browser.c:1106 browser.c:1332
 #, c-format
 msgid "%s is not a directory."
 msgstr "%s bir dizin değil."
 
-#: browser.c:749
+#: browser.c:753
 #, c-format
 msgid "Mailboxes [%d]"
 msgstr "Posta kutuları [%d]"
 
-#: browser.c:756
+#: browser.c:760
 #, c-format
 msgid "Subscribed [%s], File mask: %s"
 msgstr "Abone [%s], Dosya maskesi: %s"
 
-#: browser.c:760
+#: browser.c:764
 #, c-format
 msgid "Directory [%s], File mask: %s"
 msgstr "Dizin [%s], Dosya maskesi: %s"
 
-#: browser.c:777
+#: browser.c:781
 msgid "Can't attach a directory!"
 msgstr "Bir dizin eklenemez!"
 
-#: browser.c:963 browser.c:1375 browser.c:1444
+#: browser.c:982 browser.c:1402 browser.c:1472
 msgid "No files match the file mask"
 msgstr "Dosya maskesine uyan dosya yok"
 
-#: browser.c:1153
+#: browser.c:1173
 msgid "Create is only supported for IMAP mailboxes"
 msgstr "Oluşturma yalnızca IMAP posta kutuları için destekleniyor"
 
-#: browser.c:1176
+#: browser.c:1197
 msgid "Rename is only supported for IMAP mailboxes"
 msgstr "Yeniden adlandırma yalnızca IMAP posta kutuları için destekleniyor"
 
-#: browser.c:1198
+#: browser.c:1220
 msgid "Delete is only supported for IMAP mailboxes"
 msgstr "Silme yalnızca IMAP posta kutuları için destekleniyor"
 
-#: browser.c:1208
+#: browser.c:1230
 msgid "Cannot delete root folder"
 msgstr "Kök dizin silinemez"
 
-#: browser.c:1211
+#: browser.c:1233
 #, c-format
 msgid "Really delete mailbox \"%s\"?"
 msgstr "\"%s\" posta kutusu gerçekten silinsin mi?"
 
-#: browser.c:1227
+#: browser.c:1249
 msgid "Mailbox deleted."
 msgstr "Posta kutusu silindi."
 
-#: browser.c:1232
+#: browser.c:1255
 msgid "Mailbox deletion failed."
 msgstr "Posta kutusu silinemedi."
 
-#: browser.c:1235
+#: browser.c:1258
 msgid "Mailbox not deleted."
 msgstr "Posta kutusu silinmedi."
 
-#: browser.c:1256
+#: browser.c:1279
 msgid "Chdir to: "
 msgstr "Dizine geç: "
 
-#: browser.c:1296 browser.c:1369
+#: browser.c:1320 browser.c:1396
 msgid "Error scanning directory."
 msgstr "Dizin taranırken hata."
 
-#: browser.c:1319
+#: browser.c:1344
 msgid "File Mask: "
 msgstr "Dosya Maskesi: "
 
-#: browser.c:1433
+#: browser.c:1461
 msgid "New file name: "
 msgstr "Yeni dosya adı: "
 
-#: browser.c:1469
+#: browser.c:1497
 msgid "Can't view a directory"
 msgstr "Bir dizin görüntülenemez"
 
-#: browser.c:1485
+#: browser.c:1513
 msgid "Error trying to view file"
 msgstr "Dosyayı görüntülemeye çalışırken hata oluştu"
 
-#: buffy.c:402 buffy.c:426 color.c:1012 hook.c:74 hook.c:93 hook.c:356
-#: init.c:2160 init.c:2237 init.c:3037 keymap.c:898
+#: buffy.c:402 buffy.c:426 color.c:1009 hook.c:74 hook.c:93 hook.c:356
+#: init.c:2157 init.c:2234 init.c:3033 keymap.c:898
 msgid "too few arguments"
 msgstr "argüman sayısı pek az"
 
@@ -716,53 +716,53 @@ msgstr "argüman sayısı pek az"
 msgid "New mail in "
 msgstr "Şurada yeni posta: "
 
-#: color.c:546
+#: color.c:544
 #, c-format
 msgid "%s: color not supported by term"
 msgstr "%s: Renk uçbirim tarafından desteklenmiyor"
 
-#: color.c:557
+#: color.c:555
 #, c-format
 msgid "%s: no such color"
 msgstr "%s: Böyle bir renk yok"
 
-#: color.c:633 color.c:855 color.c:876 color.c:882
+#: color.c:631 color.c:852 color.c:873 color.c:879
 #, c-format
 msgid "%s: no such object"
 msgstr "%s: Böyle bir nesne yok"
 
-#: color.c:649
+#: color.c:647
 #, c-format
 msgid "%s: command valid only for index, body, header objects"
 msgstr "%s: Komut yalnızca indeks, gövde, üstbilgi nesneleri için geçerlidir"
 
-#: color.c:657
+#: color.c:655
 #, c-format
 msgid "%s: too few arguments"
 msgstr "%s: Argüman sayısı pek az"
 
-#: color.c:843 color.c:868
+#: color.c:840 color.c:865
 msgid "Missing arguments."
 msgstr "Argümanlar eksik."
 
-#: color.c:900 color.c:928
+#: color.c:897 color.c:925
 msgid "color: too few arguments"
 msgstr "renkli: Argüman sayısı pek az"
 
-#: color.c:951
+#: color.c:948
 msgid "mono: too few arguments"
 msgstr "siyah-beyaz: Argüman sayısı pek az"
 
-#: color.c:971
+#: color.c:968
 #, c-format
 msgid "%s: no such attribute"
 msgstr "%s: Böyle bir öznitelik yok"
 
-#: color.c:1021 hook.c:99 hook.c:363
+#: color.c:1018 hook.c:99 hook.c:363
 msgid "too many arguments"
 msgstr "argüman sayısı pek fazla"
 
-#: color.c:1040
+#: color.c:1037
 msgid "default colors not supported"
 msgstr "öntanımlı renkler desteklenmiyor"
 
@@ -771,7 +771,7 @@ msgstr "öntanımlı renkler desteklenmiyor"
 msgid "Verify signature?"
 msgstr "İmza doğrulansın mı?"
 
-#: commands.c:215 mbox.c:904
+#: commands.c:215 mbox.c:944
 msgid "Could not create temporary file!"
 msgstr "Geçici dosya oluşturulamadı!"
 
@@ -1044,22 +1044,22 @@ msgid "From: "
 msgstr "Kimden: "
 
 #. L10N: Compose menu field.  May not want to translate.
-#: compose.c:97 send.c:233
+#: compose.c:97 send.c:232
 msgid "To: "
 msgstr "Kime: "
 
 #. L10N: Compose menu field.  May not want to translate.
-#: compose.c:99 send.c:235
+#: compose.c:99 send.c:234
 msgid "Cc: "
 msgstr "Kopya: "
 
 #. L10N: Compose menu field.  May not want to translate.
-#: compose.c:101 send.c:237
+#: compose.c:101 send.c:236
 msgid "Bcc: "
 msgstr "Gizli kopya: "
 
 #. L10N: Compose menu field.  May not want to translate.
-#: compose.c:103 compose.c:1130 send.c:267
+#: compose.c:103 compose.c:1130 send.c:266
 msgid "Subject: "
 msgstr "Konu: "
 
@@ -1092,7 +1092,7 @@ msgstr "Güvenlik: "
 #. * Since it shares the row with "Encrypt with:", it should not be longer
 #. * than 15-20 character cells.
 #.
-#: compose.c:123 crypt-gpgme.c:5393 pgp.c:1919 smime.c:2325
+#: compose.c:123 crypt-gpgme.c:5407 pgp.c:1963 smime.c:2323
 msgid "Sign as: "
 msgstr "Farklı imzala: "
 
@@ -1295,7 +1295,7 @@ msgstr "Son girdidesiniz."
 msgid "You are on the first entry."
 msgstr "İlk girdidesiniz."
 
-#: compose.c:1215 send.c:2465
+#: compose.c:1215 send.c:2484
 #, c-format
 msgid "Bad IDN in \"%s\": '%s'"
 msgstr "\"%s\" hatalı IDN'e sahip: '%s'"
@@ -1360,7 +1360,7 @@ msgstr "Yeniden adlandır: "
 
 #. L10N:
 #. "stat" is a system call. Do "man 2 stat" for more information.
-#: compose.c:1629 editmsg.c:98 editmsg.c:122 editmsg.c:137 sendlib.c:909
+#: compose.c:1629 editmsg.c:98 editmsg.c:122 editmsg.c:137 sendlib.c:940
 #, c-format
 msgid "Can't stat %s: %s"
 msgstr "%s incelenemiyor: %s"
@@ -1428,58 +1428,58 @@ msgstr "Herhangi bir S/MIME arka ucu yapılandırılmamış"
 msgid "PGP already selected. Clear & continue ? "
 msgstr "PGP halihazırda seçili. Seçim temizlenip sürdürülsün mü? "
 
-#: compress.c:451 compress.c:521 compress.c:676 compress.c:865 mbox.c:879
+#: compress.c:450 compress.c:520 compress.c:675 compress.c:864 mbox.c:919
 msgid "Unable to lock mailbox!"
 msgstr "Posta kutusu kilitlenemiyor!"
 
-#: compress.c:455 compress.c:528 compress.c:680
+#: compress.c:454 compress.c:527 compress.c:679
 #, c-format
 msgid "Decompressing %s"
 msgstr "%s ögesinin sıkıştırılması açılıyor"
 
-#: compress.c:464
+#: compress.c:463
 msgid "Can't identify the contents of the compressed file"
 msgstr "Sıkıştırılan dosyanın içeriği tanımlanamıyor"
 
-#: compress.c:471 compress.c:549
+#: compress.c:470 compress.c:548
 #, c-format
 msgid "Can't find mailbox ops for mailbox type %d"
 msgstr "%d türündeki posta kutusu için posta kutusu işlemleri bulunamıyor"
 
-#: compress.c:510 compress.c:804
+#: compress.c:509 compress.c:803
 #, c-format
 msgid "Cannot append without an append-hook or close-hook : %s"
 msgstr "Bir iliştirme veya kapama kancası olmadan iliştirilemiyor: %s"
 
-#: compress.c:531
+#: compress.c:530
 #, c-format
 msgid "Compress command failed: %s"
 msgstr "Sıkıştırma komutu başarısız: %s"
 
-#: compress.c:542
+#: compress.c:541
 msgid "Unsupported mailbox type for appending."
 msgstr "İliştirme için desteklenmeyen posta kutusu türü."
 
-#: compress.c:618
+#: compress.c:617
 #, c-format
 msgid "Compressed-appending to %s..."
 msgstr "%s konumuna sıkıştırılıp iliştiriliyor..."
 
-#: compress.c:623
+#: compress.c:622
 #, c-format
 msgid "Compressing %s..."
 msgstr "%s sıkıştırılıyor..."
 
-#: compress.c:630 editmsg.c:227
+#: compress.c:629 editmsg.c:227
 #, c-format
 msgid "Error. Preserving temporary file: %s"
 msgstr "Hata. Geçici dosya korunuyor: %s"
 
-#: compress.c:855
+#: compress.c:854
 msgid "Can't sync a compressed file without a close-hook"
 msgstr "Bir kapatma kancası olmadan sıkıştırılmış bir dosya eşzamanlanamıyor"
 
-#: compress.c:877
+#: compress.c:876
 #, c-format
 msgid "Compressing %s"
 msgstr "%s sıkıştırılıyor"
@@ -1488,65 +1488,65 @@ msgstr "%s sıkıştırılıyor"
 msgid "No decryption engine available for message"
 msgstr "İleti için bir şifre çözme işletkesi kullanılabilir değil"
 
-#: crypt.c:70
+#: crypt.c:67
 #, c-format
 msgid " (current time: %c)"
 msgstr " (geçerli tarih: %c)"
 
-#: crypt.c:75
+#: crypt.c:72
 #, c-format
 msgid "[-- %s output follows%s --]\n"
 msgstr "[-- %s çıktısı%s izler --]\n"
 
-#: crypt.c:90
+#: crypt.c:87
 msgid "Passphrase(s) forgotten."
 msgstr "Anahtar parolaları unutuldu."
 
-#: crypt.c:192
+#: crypt.c:189
 msgid "Inline PGP can't be used with attachments.  Revert to PGP/MIME?"
 msgstr ""
 "Satıriçi PGP eklerle birlikte kullanılamaz. PGP/MIME'a geri dönülsün mü?"
 
-#: crypt.c:194
+#: crypt.c:191
 msgid "Mail not sent: inline PGP can't be used with attachments."
 msgstr "E-posta gönderilmedi: Satıriçi PGP eklerle birlikte kullanılamaz."
 
-#: crypt.c:202
+#: crypt.c:199
 msgid "Inline PGP can't be used with format=flowed.  Revert to PGP/MIME?"
 msgstr ""
 "Satıriçi PGP format=flowed ile kullanılamaz. PGP/MIME'a geri dönülsün mü?"
 
-#: crypt.c:204
+#: crypt.c:201
 msgid "Mail not sent: inline PGP can't be used with format=flowed."
 msgstr "E-posta gönderilmedi: Satıriçi PGP format=flowed ile kullanılamaz."
 
-#: crypt.c:211 cryptglue.c:124 pgpkey.c:567 pgpkey.c:754
+#: crypt.c:208 cryptglue.c:124 pgpkey.c:570 pgpkey.c:757
 msgid "Invoking PGP..."
 msgstr "PGP çağrılıyor..."
 
-#: crypt.c:221
+#: crypt.c:218
 msgid "Message can't be sent inline.  Revert to using PGP/MIME?"
 msgstr "İleti satıriçi olarak gönderilemez. PGP/MIME'a geri dönülsün mü?"
 
-#: crypt.c:223 send.c:2430
+#: crypt.c:220 send.c:2414
 msgid "Mail not sent."
 msgstr "E-posta gönderilmedi."
 
-#: crypt.c:602
+#: crypt.c:599
 msgid "S/MIME messages with no hints on content are unsupported."
 msgstr ""
 "İçeriği hakkında hiçbir bilginin bulunmadığı S/MIME iletilerinin gönderimi "
 "desteklenmiyor."
 
-#: crypt.c:824 crypt.c:867
+#: crypt.c:826 crypt.c:869
 msgid "Trying to extract PGP keys...\n"
 msgstr "PGP anahtarları belirlenmeye çalışılıyor...\n"
 
-#: crypt.c:847 crypt.c:887
+#: crypt.c:849 crypt.c:889
 msgid "Trying to extract S/MIME certificates...\n"
 msgstr "S/MIME sertifikaları belirlenmeye çalışılıyor...\n"
 
-#: crypt.c:1093
+#: crypt.c:1096
 #, c-format
 msgid ""
 "[-- Error: Unknown multipart/signed protocol %s! --]\n"
@@ -1555,7 +1555,7 @@ msgstr ""
 "[-- Hata: Bilinmeyen \"multipart/signed\" protokolü %s! --]\n"
 "\n"
 
-#: crypt.c:1127
+#: crypt.c:1130
 msgid ""
 "[-- Error: Missing or bad-format multipart/signed signature! --]\n"
 "\n"
@@ -1563,7 +1563,7 @@ msgstr ""
 "[-- Hata: Eksik veya hatalı biçimli multipart/signed imzası! --]\n"
 "\n"
 
-#: crypt.c:1168
+#: crypt.c:1171
 #, c-format
 msgid ""
 "[-- Warning: We can't verify %s/%s signatures. --]\n"
@@ -1572,7 +1572,7 @@ msgstr ""
 "[-- Uyarı: %s/%s imzaları doğrulanamıyor. --]\n"
 "\n"
 
-#: crypt.c:1181
+#: crypt.c:1184
 msgid ""
 "[-- The following data is signed --]\n"
 "\n"
@@ -1580,7 +1580,7 @@ msgstr ""
 "[-- Aşağıdaki bilgi imzalıdır --]\n"
 "\n"
 
-#: crypt.c:1188
+#: crypt.c:1191
 msgid ""
 "[-- Warning: Can't find any signatures. --]\n"
 "\n"
@@ -1588,7 +1588,7 @@ msgstr ""
 "[-- Uyarı: Herhangi bir imza bulunamıyor. --]\n"
 "\n"
 
-#: crypt.c:1194
+#: crypt.c:1197
 msgid ""
 "\n"
 "[-- End of signed data --]\n"
@@ -1604,126 +1604,126 @@ msgstr "\"crypt_use_gpgme\" ayarlanmış, ancak GPGME desteğiyle inşa edilmemi
 msgid "Invoking S/MIME..."
 msgstr "S/MIME çağrılıyor..."
 
-#: crypt-gpgme.c:584
+#: crypt-gpgme.c:582
 #, c-format
 msgid "error enabling CMS protocol: %s\n"
 msgstr "CMS protokolü etkinleştirilirken hata: %s\n"
 
-#: crypt-gpgme.c:605
+#: crypt-gpgme.c:603
 #, c-format
 msgid "error creating gpgme data object: %s\n"
 msgstr "gpgme veri nesnesi oluşturulurken hata: %s\n"
 
-#: crypt-gpgme.c:699 crypt-gpgme.c:723 crypt-gpgme.c:1825 crypt-gpgme.c:2595
+#: crypt-gpgme.c:697 crypt-gpgme.c:721 crypt-gpgme.c:1823 crypt-gpgme.c:2603
 #, c-format
 msgid "error allocating data object: %s\n"
 msgstr "veri nesnesi için bellek ayrılırken hata: %s\n"
 
-#: crypt-gpgme.c:741
+#: crypt-gpgme.c:739
 #, c-format
 msgid "error rewinding data object: %s\n"
 msgstr "veri nesnesi konumlanırken hata: %s\n"
 
-#: crypt-gpgme.c:763 crypt-gpgme.c:818
+#: crypt-gpgme.c:761 crypt-gpgme.c:816
 #, c-format
 msgid "error reading data object: %s\n"
 msgstr "veri nesnesi okunurken hata: %s\n"
 
-#: crypt-gpgme.c:791 crypt-gpgme.c:4205 pgpkey.c:561 pgpkey.c:742
+#: crypt-gpgme.c:789 crypt-gpgme.c:4214 pgpkey.c:564 pgpkey.c:745
 msgid "Can't create temporary file"
 msgstr "Geçici dosya oluşturulamıyor"
 
-#: crypt-gpgme.c:930
+#: crypt-gpgme.c:928
 #, c-format
 msgid "error adding recipient `%s': %s\n"
 msgstr "`%s' alıcısı eklenirken hata: %s\n"
 
-#: crypt-gpgme.c:980
+#: crypt-gpgme.c:978
 #, c-format
 msgid "secret key `%s' not found: %s\n"
 msgstr "`%s' gizli anahtarı bulunamadı: %s\n"
 
-#: crypt-gpgme.c:997
+#: crypt-gpgme.c:995
 #, c-format
 msgid "ambiguous specification of secret key `%s'\n"
 msgstr "`%s' gizli anahtarının özellikleri belirsiz\n"
 
-#: crypt-gpgme.c:1012
+#: crypt-gpgme.c:1010
 #, c-format
 msgid "error setting secret key `%s': %s\n"
 msgstr "`%s' gizli anahtarı ayarlanırken hata: %s\n"
 
-#: crypt-gpgme.c:1029
+#: crypt-gpgme.c:1027
 #, c-format
 msgid "error setting PKA signature notation: %s\n"
 msgstr "PKA imza simgelemi ayarlanırken hata: %s\n"
 
-#: crypt-gpgme.c:1106
+#: crypt-gpgme.c:1104
 #, c-format
 msgid "error encrypting data: %s\n"
 msgstr "veri şifrelenirken hata: %s\n"
 
-#: crypt-gpgme.c:1229
+#: crypt-gpgme.c:1227
 #, c-format
 msgid "error signing data: %s\n"
 msgstr "veri imzalanırken hata: %s\n"
 
-#: crypt-gpgme.c:1240
+#: crypt-gpgme.c:1238
 msgid "$pgp_sign_as unset and no default key specified in ~/.gnupg/gpg.conf"
 msgstr ""
 "pgp_sign_as ayarlanmamış ve ~/.gnupg/gpg.conf içinde öntanımlı anahtar "
 "belirtilmemiş"
 
-#: crypt-gpgme.c:1422
+#: crypt-gpgme.c:1420
 msgid "Warning: One of the keys has been revoked\n"
 msgstr "Uyarı: Anahtarlardan biri yürürlükten kaldırılmış\n"
 
-#: crypt-gpgme.c:1431
+#: crypt-gpgme.c:1429
 msgid "Warning: The key used to create the signature expired at: "
 msgstr ""
 "Uyarı: İmzalamada kullanılan anahtarın süresi dolmuş, son kullanma tarihi: "
 
-#: crypt-gpgme.c:1437
+#: crypt-gpgme.c:1435
 msgid "Warning: At least one certification key has expired\n"
 msgstr "Uyarı: Anahtarlardan en az birinin süresi dolmuş\n"
 
-#: crypt-gpgme.c:1453
+#: crypt-gpgme.c:1451
 msgid "Warning: The signature expired at: "
 msgstr "Uyarı: İmza geçerliliğinin sona erdiği tarih: "
 
-#: crypt-gpgme.c:1459
+#: crypt-gpgme.c:1457
 msgid "Can't verify due to a missing key or certificate\n"
 msgstr "Eksik bir anahtar veya sertifikadan dolayı doğrulama yapılamıyor\n"
 
-#: crypt-gpgme.c:1464
+#: crypt-gpgme.c:1462
 msgid "The CRL is not available\n"
 msgstr "Sertifika yürürlükten kaldırma listesi mevcut değil\n"
 
-#: crypt-gpgme.c:1470
+#: crypt-gpgme.c:1468
 msgid "Available CRL is too old\n"
 msgstr "Mevcut sertifika yürürlükten kaldırma listesi pek eski\n"
 
-#: crypt-gpgme.c:1475
+#: crypt-gpgme.c:1473
 msgid "A policy requirement was not met\n"
 msgstr "Kullanım koşullarına aykırı bir durumla karşılaşıldı\n"
 
-#: crypt-gpgme.c:1484
+#: crypt-gpgme.c:1482
 msgid "A system error occurred"
 msgstr "Bir sistem hatası oluştu"
 
-#: crypt-gpgme.c:1516
+#: crypt-gpgme.c:1514
 msgid "WARNING: PKA entry does not match signer's address: "
 msgstr "UYARI: PKA girdisi imzalayanın adresi ile uyuşmuyor: "
 
-#: crypt-gpgme.c:1523
+#: crypt-gpgme.c:1521
 msgid "PKA verified signer's address is: "
 msgstr "PKA doğrulamalı imzalayanın adresi: "
 
-#: crypt-gpgme.c:1538 crypt-gpgme.c:3895
+#: crypt-gpgme.c:1536 crypt-gpgme.c:3904
 msgid "Fingerprint: "
 msgstr "Parmak izi: "
 
-#: crypt-gpgme.c:1598
+#: crypt-gpgme.c:1596
 msgid ""
 "WARNING: We have NO indication whether the key belongs to the person named "
 "as shown above\n"
@@ -1731,79 +1731,79 @@ msgstr ""
 "UYARI: Anahtarın yukarıda gösterilen addaki kişinin olduğuna dair HİÇBİR "
 "belirti yok\n"
 
-#: crypt-gpgme.c:1605
+#: crypt-gpgme.c:1603
 msgid "WARNING: The key does NOT BELONG to the person named as shown above\n"
 msgstr "UYARI: Anahtar yukarıda gösterilen addaki kişinin DEĞİL\n"
 
-#: crypt-gpgme.c:1609
+#: crypt-gpgme.c:1607
 msgid ""
 "WARNING: It is NOT certain that the key belongs to the person named as shown "
 "above\n"
 msgstr ""
 "UYARI: Anahtarın yukarıda gösterilen addaki kişinin olduğu kesin DEĞİL\n"
 
-#: crypt-gpgme.c:1639 crypt-gpgme.c:1644 crypt-gpgme.c:3890
+#: crypt-gpgme.c:1637 crypt-gpgme.c:1642 crypt-gpgme.c:3899
 msgid "aka: "
 msgstr "nam-ı diğer: "
 
 #. L10N: You will see this message in place of "KeyID "
 #. if the S/MIME key has no ID. This is quite an error.
 #.
-#: crypt-gpgme.c:1658
+#: crypt-gpgme.c:1656
 msgid "no signature fingerprint available"
 msgstr "hiçbir parmak izi imzası yok"
 
-#: crypt-gpgme.c:1661
+#: crypt-gpgme.c:1659
 msgid "KeyID "
 msgstr "KeyID "
 
-#: crypt-gpgme.c:1671 crypt-gpgme.c:1676
+#: crypt-gpgme.c:1669 crypt-gpgme.c:1674
 msgid "created: "
 msgstr "oluşturulma: "
 
-#: crypt-gpgme.c:1749
+#: crypt-gpgme.c:1747
 #, c-format
 msgid "Error getting key information for KeyID %s: %s\n"
 msgstr "KeyID %s için anahtar bilgisi alınırken hata: %s\n"
 
-#: crypt-gpgme.c:1756 crypt-gpgme.c:1771
+#: crypt-gpgme.c:1754 crypt-gpgme.c:1769
 msgid "Good signature from:"
 msgstr "İyi imza kaynağı:"
 
-#: crypt-gpgme.c:1763
+#: crypt-gpgme.c:1761
 msgid "*BAD* signature from:"
 msgstr "*KÖTÜ* imza kaynağı:"
 
-#: crypt-gpgme.c:1779
+#: crypt-gpgme.c:1777
 msgid "Problem signature from:"
 msgstr "Sorunlu imza kaynağı:"
 
 #. L10N:
 #. This is trying to match the width of the
 #. "Problem signature from:" translation just above.
-#: crypt-gpgme.c:1786
+#: crypt-gpgme.c:1784
 msgid "               expires: "
 msgstr " son kullanma tarihi:"
 
-#: crypt-gpgme.c:1833 crypt-gpgme.c:2063 crypt-gpgme.c:2907
+#: crypt-gpgme.c:1831 crypt-gpgme.c:2061 crypt-gpgme.c:2915
 msgid "[-- Begin signature information --]\n"
 msgstr "[-- İmza bilgisi başlangıcı --]\n"
 
-#: crypt-gpgme.c:1845
+#: crypt-gpgme.c:1843
 #, c-format
 msgid "Error: verification failed: %s\n"
 msgstr "Hata: Doğrulama başarısız: %s\n"
 
-#: crypt-gpgme.c:1899
+#: crypt-gpgme.c:1897
 #, c-format
 msgid "*** Begin Notation (signature by: %s) ***\n"
 msgstr "*** Simgelem Başlangıcı (%s tarafından imzalanmış) ***\n"
 
-#: crypt-gpgme.c:1921
+#: crypt-gpgme.c:1919
 msgid "*** End Notation ***\n"
 msgstr "*** Simgelem Sonu ***\n"
 
-#: crypt-gpgme.c:1929 crypt-gpgme.c:2076 crypt-gpgme.c:2920
+#: crypt-gpgme.c:1927 crypt-gpgme.c:2074 crypt-gpgme.c:2928
 msgid ""
 "[-- End signature information --]\n"
 "\n"
@@ -1811,7 +1811,7 @@ msgstr ""
 "[-- İmza bilgisi sonu --]\n"
 "\n"
 
-#: crypt-gpgme.c:2034
+#: crypt-gpgme.c:2032
 #, c-format
 msgid ""
 "[-- Error: decryption failed: %s --]\n"
@@ -1820,21 +1820,21 @@ msgstr ""
 "[-- Hata: Şifre çözülemedi: %s --]\n"
 "\n"
 
-#: crypt-gpgme.c:2603
+#: crypt-gpgme.c:2611
 #, c-format
 msgid "error importing key: %s\n"
 msgstr "anahtar içe aktarılırken hata: %s\n"
 
-#: crypt-gpgme.c:2882
+#: crypt-gpgme.c:2890
 #, c-format
 msgid "Error: decryption/verification failed: %s\n"
 msgstr "Hata: Şifre çözümü/doğrulaması başarısız: %s\n"
 
-#: crypt-gpgme.c:2928
+#: crypt-gpgme.c:2936
 msgid "Error: copy data failed\n"
 msgstr "Hata: Veri kopyalaması başarısız\n"
 
-#: crypt-gpgme.c:2949 pgp.c:616
+#: crypt-gpgme.c:2957 pgp.c:608
 msgid ""
 "[-- BEGIN PGP MESSAGE --]\n"
 "\n"
@@ -1842,11 +1842,11 @@ msgstr ""
 "[-- PGP İLETİSİ BAŞLANGICI --]\n"
 "\n"
 
-#: crypt-gpgme.c:2951 pgp.c:618
+#: crypt-gpgme.c:2959 pgp.c:610
 msgid "[-- BEGIN PGP PUBLIC KEY BLOCK --]\n"
 msgstr "[-- PGP GENEL ANAHTAR BÖLÜMÜ BAŞLANGICI --]\n"
 
-#: crypt-gpgme.c:2954 pgp.c:620
+#: crypt-gpgme.c:2962 pgp.c:612
 msgid ""
 "[-- BEGIN PGP SIGNED MESSAGE --]\n"
 "\n"
@@ -1854,19 +1854,19 @@ msgstr ""
 "[-- İMZALI PGP İLETİSİ BAŞLANGICI --]\n"
 "\n"
 
-#: crypt-gpgme.c:2983 pgp.c:661
+#: crypt-gpgme.c:2991 pgp.c:667
 msgid "[-- END PGP MESSAGE --]\n"
 msgstr "[-- PGP İLETİSİ SONU --]\n"
 
-#: crypt-gpgme.c:2985 pgp.c:674
+#: crypt-gpgme.c:2993 pgp.c:680
 msgid "[-- END PGP PUBLIC KEY BLOCK --]\n"
 msgstr "[-- PGP GENEL ANAHTAR BÖLÜMÜ SONU --]\n"
 
-#: crypt-gpgme.c:2987 pgp.c:676
+#: crypt-gpgme.c:2995 pgp.c:682
 msgid "[-- END PGP SIGNED MESSAGE --]\n"
 msgstr "[-- İMZALI PGP İLETİSİ SONU --]\n"
 
-#: crypt-gpgme.c:3011 pgp.c:710
+#: crypt-gpgme.c:3019 pgp.c:716
 msgid ""
 "[-- Error: could not find beginning of PGP message! --]\n"
 "\n"
@@ -1874,11 +1874,11 @@ msgstr ""
 "[-- Hata: PGP iletisinin başlangıcı bulunamadı! --]\n"
 "\n"
 
-#: crypt-gpgme.c:3045 crypt-gpgme.c:3151 pgp.c:1155
+#: crypt-gpgme.c:3053 crypt-gpgme.c:3159 pgp.c:1160
 msgid "[-- Error: could not create temporary file! --]\n"
 msgstr "[-- Hata: Geçici dosya oluşturulamadı! --]\n"
 
-#: crypt-gpgme.c:3059
+#: crypt-gpgme.c:3067
 msgid ""
 "[-- The following data is PGP/MIME signed and encrypted --]\n"
 "\n"
@@ -1886,7 +1886,7 @@ msgstr ""
 "[-- Aşağıdaki bilgi PGP/MIME ile imzalanmış ve şifrelenmiştir --]\n"
 "\n"
 
-#: crypt-gpgme.c:3060 pgp.c:1171
+#: crypt-gpgme.c:3068 pgp.c:1176
 msgid ""
 "[-- The following data is PGP/MIME encrypted --]\n"
 "\n"
@@ -1894,19 +1894,19 @@ msgstr ""
 "[-- Aşağıdaki bilgi PGP/MIME ile şifrelenmiştir --]\n"
 "\n"
 
-#: crypt-gpgme.c:3105
+#: crypt-gpgme.c:3113
 msgid "[-- End of PGP/MIME signed and encrypted data --]\n"
 msgstr "[-- PGP/MIME ile imzalanmış ve şifrelenmiş bilginin sonu --]\n"
 
-#: crypt-gpgme.c:3106 pgp.c:1214
+#: crypt-gpgme.c:3114 pgp.c:1219
 msgid "[-- End of PGP/MIME encrypted data --]\n"
 msgstr "[-- PGP/MIME ile şifrelenmiş bilginin sonu --]\n"
 
-#: crypt-gpgme.c:3111 pgp.c:671 pgp.c:1219
+#: crypt-gpgme.c:3119 pgp.c:677 pgp.c:1224
 msgid "PGP message successfully decrypted."
 msgstr "Şifrelenmiş PGP iletisi başarıyla çözüldü."
 
-#: crypt-gpgme.c:3165
+#: crypt-gpgme.c:3173
 msgid ""
 "[-- The following data is S/MIME signed --]\n"
 "\n"
@@ -1914,7 +1914,7 @@ msgstr ""
 "[-- Aşağıdaki bilgi S/MIME ile imzalanmıştır --]\n"
 "\n"
 
-#: crypt-gpgme.c:3166
+#: crypt-gpgme.c:3174
 msgid ""
 "[-- The following data is S/MIME encrypted --]\n"
 "\n"
@@ -1922,168 +1922,174 @@ msgstr ""
 "[-- Aşağıdaki bilgi S/MIME ile şifrelenmiştir --]\n"
 "\n"
 
-#: crypt-gpgme.c:3219
+#: crypt-gpgme.c:3227
 msgid "[-- End of S/MIME signed data --]\n"
 msgstr "[-- S/MIME ile imzalanmış bilginin sonu --]\n"
 
-#: crypt-gpgme.c:3220
+#: crypt-gpgme.c:3228
 msgid "[-- End of S/MIME encrypted data --]\n"
 msgstr "[-- S/MIME ile şifrelenmiş bilginin sonu --]\n"
 
-#: crypt-gpgme.c:3808
+#: crypt-gpgme.c:3817
+#, fuzzy
+#| msgid "[Can't display this user ID(unknown encoding)]"
 msgid "[Can't display this user ID (unknown encoding)]"
-msgstr "[Bu kullanıcının kimliği görüntülenemiyor (bilinmeyen kodlama)]"
+msgstr "[Bu kullanıcı kimliği görüntülenemiyor (bilinmeyen kodlama)]"
 
-#: crypt-gpgme.c:3810
+#: crypt-gpgme.c:3819
+#, fuzzy
+#| msgid "[Can't display this user ID(invalid encoding)]"
 msgid "[Can't display this user ID (invalid encoding)]"
-msgstr "[Bu kullanıcının kimliği görüntülenemiyor (geçersiz kodlama)]"
+msgstr "[Bu kullanıcı kimliği görüntülenemiyor (geçersiz kodlama)]"
 
-#: crypt-gpgme.c:3815
+#: crypt-gpgme.c:3824
+#, fuzzy
+#| msgid "[Can't display this user ID(invalid DN)]"
 msgid "[Can't display this user ID (invalid DN)]"
-msgstr "[Bu kullanıcının kimliği görüntülenemiyor (geçersiz DN)]"
+msgstr "[Bu kullanıcı kimliği görüntülenemiyor (geçersiz DN)]"
 
 #. L10N:
 #. * The following are the headers for the "verify key" output from the
 #. * GPGME key selection menu (bound to "c" in the key selection menu).
 #. * They will be automatically aligned.
-#: crypt-gpgme.c:3889
+#: crypt-gpgme.c:3898
 msgid "Name: "
 msgstr "Ad: "
 
-#: crypt-gpgme.c:3891
+#: crypt-gpgme.c:3900
 msgid "Valid From: "
 msgstr "Geçerlilik Başlangıcı: "
 
-#: crypt-gpgme.c:3892
+#: crypt-gpgme.c:3901
 msgid "Valid To: "
 msgstr "Geçerlilik Sonu: "
 
-#: crypt-gpgme.c:3893
+#: crypt-gpgme.c:3902
 msgid "Key Type: "
 msgstr "Anahtar Türü: "
 
-#: crypt-gpgme.c:3894
+#: crypt-gpgme.c:3903
 msgid "Key Usage: "
 msgstr "Anahtar Kullanımı: "
 
-#: crypt-gpgme.c:3896
+#: crypt-gpgme.c:3905
 msgid "Serial-No: "
 msgstr "Seri Numarası: "
 
-#: crypt-gpgme.c:3897
+#: crypt-gpgme.c:3906
 msgid "Issued By: "
 msgstr "Yayımcı: "
 
-#: crypt-gpgme.c:3898
+#: crypt-gpgme.c:3907
 msgid "Subkey: "
 msgstr "Alt anahtar: "
 
 #. L10N: comes after the Name or aka if the key is invalid
 #. L10N: describes a subkey
-#: crypt-gpgme.c:3949 crypt-gpgme.c:4104
+#: crypt-gpgme.c:3958 crypt-gpgme.c:4113
 msgid "[Invalid]"
 msgstr "[Geçersiz]"
 
 #. L10N: This is printed after "Key Type: " and looks like this:
 #. *       PGP, 2048 bit RSA
-#: crypt-gpgme.c:4001 crypt-gpgme.c:4160
+#: crypt-gpgme.c:4010 crypt-gpgme.c:4169
 #, c-format
 msgid "%s, %lu bit %s\n"
 msgstr "Anahtar Türü ........: %s, %lu bit %s\n"
 
 #. L10N: value in Key Usage: field
-#: crypt-gpgme.c:4010 crypt-gpgme.c:4168
+#: crypt-gpgme.c:4019 crypt-gpgme.c:4177
 msgid "encryption"
 msgstr "şifreleme"
 
-#: crypt-gpgme.c:4011 crypt-gpgme.c:4017 crypt-gpgme.c:4023 crypt-gpgme.c:4169
-#: crypt-gpgme.c:4174 crypt-gpgme.c:4179
+#: crypt-gpgme.c:4020 crypt-gpgme.c:4026 crypt-gpgme.c:4032 crypt-gpgme.c:4178
+#: crypt-gpgme.c:4183 crypt-gpgme.c:4188
 msgid ", "
 msgstr ", "
 
 #. L10N: value in Key Usage: field
-#: crypt-gpgme.c:4016 crypt-gpgme.c:4173
+#: crypt-gpgme.c:4025 crypt-gpgme.c:4182
 msgid "signing"
 msgstr "imzalama"
 
 #. L10N: value in Key Usage: field
-#: crypt-gpgme.c:4022 crypt-gpgme.c:4178
+#: crypt-gpgme.c:4031 crypt-gpgme.c:4187
 msgid "certification"
 msgstr "sertifikasyon"
 
 #. L10N: describes a subkey
-#: crypt-gpgme.c:4098
+#: crypt-gpgme.c:4107
 msgid "[Revoked]"
 msgstr "[Yürürlükten Kaldırılmış]"
 
 #. L10N: describes a subkey
-#: crypt-gpgme.c:4110
+#: crypt-gpgme.c:4119
 msgid "[Expired]"
 msgstr "[Süresi Dolmuş]"
 
 #. L10N: describes a subkey
-#: crypt-gpgme.c:4116
+#: crypt-gpgme.c:4125
 msgid "[Disabled]"
 msgstr "[Devre Dışı]"
 
-#: crypt-gpgme.c:4208
+#: crypt-gpgme.c:4217
 msgid "Collecting data..."
 msgstr "Veri toplanıyor..."
 
-#: crypt-gpgme.c:4226
+#: crypt-gpgme.c:4235
 #, c-format
 msgid "Error finding issuer key: %s\n"
 msgstr "Yayımcı anahtarı bulunamadı: %s\n"
 
-#: crypt-gpgme.c:4236
+#: crypt-gpgme.c:4245
 msgid "Error: certification chain too long - stopping here\n"
 msgstr "Hata: Sertifikasyon zinciri çok uzun - burada duruldu\n"
 
-#: crypt-gpgme.c:4247 pgpkey.c:587
+#: crypt-gpgme.c:4256 pgpkey.c:590
 #, c-format
 msgid "Key ID: 0x%s"
 msgstr "Anahtar kimliği: 0x%s"
 
-#: crypt-gpgme.c:4365 crypt-gpgme.c:4418
+#: crypt-gpgme.c:4374 crypt-gpgme.c:4427
 #, c-format
 msgid "gpgme_op_keylist_start failed: %s"
 msgstr "gpgme_op_keylist_start başarısız: %s"
 
-#: crypt-gpgme.c:4405 crypt-gpgme.c:4449 crypt-gpgme.c:5154
+#: crypt-gpgme.c:4414 crypt-gpgme.c:4458 crypt-gpgme.c:5168
 #, c-format
 msgid "gpgme_op_keylist_next failed: %s"
 msgstr "gpgme_op_keylist_next başarısız: %s"
 
-#: crypt-gpgme.c:4520
+#: crypt-gpgme.c:4529
 msgid "All matching keys are marked expired/revoked."
 msgstr "Eşleşen tüm anahtarların süresi dolmuş/yürürlükten kaldırılmış."
 
-#: crypt-gpgme.c:4549 mutt_ssl.c:1328 mutt_ssl_gnutls.c:1062 pgpkey.c:516
-#: smime.c:461
+#: crypt-gpgme.c:4558 mutt_ssl.c:1306 mutt_ssl_gnutls.c:1068 pgpkey.c:519
+#: smime.c:458
 msgid "Exit  "
 msgstr "Çık  "
 
-#: crypt-gpgme.c:4551 pgpkey.c:518 smime.c:463
+#: crypt-gpgme.c:4560 pgpkey.c:521 smime.c:460
 msgid "Select  "
 msgstr "Seç  "
 
-#: crypt-gpgme.c:4554 pgpkey.c:521
+#: crypt-gpgme.c:4563 pgpkey.c:524
 msgid "Check key  "
 msgstr "Anahtarı denetle  "
 
-#: crypt-gpgme.c:4571
+#: crypt-gpgme.c:4580
 msgid "PGP and S/MIME keys matching"
 msgstr "PGP ve S/MIME anahtarları uyuşuyor"
 
-#: crypt-gpgme.c:4573
+#: crypt-gpgme.c:4582
 msgid "PGP keys matching"
 msgstr "PGP anahtarları uyuşuyor"
 
-#: crypt-gpgme.c:4575
+#: crypt-gpgme.c:4584
 msgid "S/MIME keys matching"
 msgstr "S/MIME anahtarları uyuşuyor"
 
-#: crypt-gpgme.c:4577
+#: crypt-gpgme.c:4586
 msgid "keys matching"
 msgstr "anahtarlar uyuşuyor"
 
@@ -2091,54 +2097,54 @@ msgstr "anahtarlar uyuşuyor"
 #. %1$s is one of the previous four entries.
 #. %2$s is an address.
 #. e.g. "S/MIME keys matching <me@mutt.org>."
-#: crypt-gpgme.c:4584
+#: crypt-gpgme.c:4593
 #, c-format
 msgid "%s <%s>."
 msgstr "%s <%s>."
 
 #. L10N:
 #. e.g. 'S/MIME keys matching "Michael Elkins".'
-#: crypt-gpgme.c:4588
+#: crypt-gpgme.c:4597
 #, c-format
 msgid "%s \"%s\"."
 msgstr "%s \"%s\"."
 
-#: crypt-gpgme.c:4615 pgpkey.c:608
+#: crypt-gpgme.c:4624 pgpkey.c:611
 msgid "This key can't be used: expired/disabled/revoked."
 msgstr "Bu anahtar kullanılamaz: Süresi dolmuş/devre dışı/yürürlükten kalkmış."
 
-#: crypt-gpgme.c:4629 pgpkey.c:620 smime.c:494
+#: crypt-gpgme.c:4638 pgpkey.c:623 smime.c:491
 msgid "ID is expired/disabled/revoked."
 msgstr "Kimlik süresi dolmuş/devre dışı/yürürlükten kalkmış."
 
-#: crypt-gpgme.c:4637 pgpkey.c:624 smime.c:497
+#: crypt-gpgme.c:4646 pgpkey.c:627 smime.c:494
 msgid "ID has undefined validity."
 msgstr "Kimlik geçerliliği belirsiz."
 
-#: crypt-gpgme.c:4640 pgpkey.c:627
+#: crypt-gpgme.c:4649 pgpkey.c:630
 msgid "ID is not valid."
 msgstr "Kimlik geçerli değil."
 
-#: crypt-gpgme.c:4643 pgpkey.c:630
+#: crypt-gpgme.c:4652 pgpkey.c:633
 msgid "ID is only marginally valid."
 msgstr "Kimlik çok az güvenilir."
 
-#: crypt-gpgme.c:4652 pgpkey.c:634 smime.c:504
+#: crypt-gpgme.c:4661 pgpkey.c:637 smime.c:501
 #, c-format
 msgid "%s Do you really want to use the key?"
 msgstr "%s Gerçekten bu anahtarı kullanmak istiyor musunuz?"
 
-#: crypt-gpgme.c:4719 crypt-gpgme.c:4836 pgpkey.c:841 pgpkey.c:969
+#: crypt-gpgme.c:4728 crypt-gpgme.c:4844 pgpkey.c:844 pgpkey.c:971
 #, c-format
 msgid "Looking for keys matching \"%s\"..."
 msgstr "\"%s\" ile eşleşen anahtarlar aranıyor..."
 
-#: crypt-gpgme.c:4987 pgp.c:1405
+#: crypt-gpgme.c:5001 pgp.c:1422
 #, c-format
 msgid "Use keyID = \"%s\" for %s?"
 msgstr "%2$s için anahtar NO = \"%1$s\" kullanılsın mı?"
 
-#: crypt-gpgme.c:5040 pgp.c:1454 smime.c:829 smime.c:907
+#: crypt-gpgme.c:5054 pgp.c:1471 smime.c:826 smime.c:904
 #, c-format
 msgid "Enter keyID for %s: "
 msgstr "%s için anahtar kimliğini girin: "
@@ -2147,15 +2153,15 @@ msgstr "%s için anahtar kimliğini girin: "
 #. mutt_gpgme_select_secret_key() tries to list all secret keys to choose
 #. from.  This error is displayed if no results were found.
 #.
-#: crypt-gpgme.c:5163
+#: crypt-gpgme.c:5177
 msgid "No secret keys found"
 msgstr "Hiçbir gizli anahtar bulunamadı"
 
-#: crypt-gpgme.c:5197 pgpkey.c:731
+#: crypt-gpgme.c:5211 pgpkey.c:734
 msgid "Please enter the key ID: "
 msgstr "Lütfen anahtar numarasını girin: "
 
-#: crypt-gpgme.c:5210
+#: crypt-gpgme.c:5224
 #, c-format
 msgid "Error exporting key: %s\n"
 msgstr "Anahtar dışa aktarılırken hata: %s\n"
@@ -2164,20 +2170,20 @@ msgstr "Anahtar dışa aktarılırken hata: %s\n"
 #. MIME description for exported (attached) keys.
 #. You can translate this entry to a non-ASCII string (it will be encoded),
 #. but it may be safer to keep it untranslated.
-#: crypt-gpgme.c:5230
+#: crypt-gpgme.c:5244
 #, c-format
 msgid "PGP Key 0x%s."
 msgstr "PGP anahtarı 0x%s."
 
-#: crypt-gpgme.c:5272
+#: crypt-gpgme.c:5286
 msgid "GPGME: OpenPGP protocol not available"
 msgstr "GPGME: OpenPGP protokolü kullanılamıyor"
 
-#: crypt-gpgme.c:5280
+#: crypt-gpgme.c:5294
 msgid "GPGME: CMS protocol not available"
 msgstr "CMS protokolü kullanılamıyor"
 
-#: crypt-gpgme.c:5320
+#: crypt-gpgme.c:5334
 msgid "S/MIME (s)ign, sign (a)s, (p)gp, (c)lear, or (o)ppenc mode off? "
 msgstr ""
 "S/MIME im(z)ala, f(a)rklı imzala, (p)gp, (t)emizle veya (o)ppenc kipi "
@@ -2187,21 +2193,21 @@ msgstr ""
 #. 'clear'.  Please use a corresponding letter in your language.
 #. Alternatively, you may duplicate the letter 'c' is translated to.
 #. This comment also applies to the five following letter sequences.
-#: crypt-gpgme.c:5325
+#: crypt-gpgme.c:5339
 msgid "sapfco"
 msgstr "zaptto"
 
-#: crypt-gpgme.c:5330
+#: crypt-gpgme.c:5344
 msgid "PGP (s)ign, sign (a)s, s/(m)ime, (c)lear, or (o)ppenc mode off? "
 msgstr ""
 "PGP im(z)ala, f(a)rklı imzala, s/(m)ime, (t)emizle veya (o)ppenc kipi "
 "kapalı? "
 
-#: crypt-gpgme.c:5331
+#: crypt-gpgme.c:5345
 msgid "samfco"
 msgstr "zamtto"
 
-#: crypt-gpgme.c:5343
+#: crypt-gpgme.c:5357
 msgid ""
 "S/MIME (e)ncrypt, (s)ign, sign (a)s, (b)oth, (p)gp, (c)lear, or (o)ppenc "
 "mode? "
@@ -2209,11 +2215,11 @@ msgstr ""
 "S/MIME şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, (p)gp, (t)emizle "
 "veya (o)ppenc kipi? "
 
-#: crypt-gpgme.c:5344
+#: crypt-gpgme.c:5358
 msgid "esabpfco"
 msgstr "rzakptto"
 
-#: crypt-gpgme.c:5349
+#: crypt-gpgme.c:5363
 msgid ""
 "PGP (e)ncrypt, (s)ign, sign (a)s, (b)oth, s/(m)ime, (c)lear, or (o)ppenc "
 "mode? "
@@ -2221,43 +2227,43 @@ msgstr ""
 "PGP şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, s/(m)ime, (t)emizle "
 "veya (o)ppenc kipi? "
 
-#: crypt-gpgme.c:5350
+#: crypt-gpgme.c:5364
 msgid "esabmfco"
 msgstr "rzakmfto"
 
-#: crypt-gpgme.c:5361
+#: crypt-gpgme.c:5375
 msgid "S/MIME (e)ncrypt, (s)ign, sign (a)s, (b)oth, (p)gp or (c)lear? "
 msgstr ""
 "S/MIME şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, (p)gp veya "
 "(t)emizle? "
 
-#: crypt-gpgme.c:5362
+#: crypt-gpgme.c:5376
 msgid "esabpfc"
 msgstr "rzakpft"
 
-#: crypt-gpgme.c:5367
+#: crypt-gpgme.c:5381
 msgid "PGP (e)ncrypt, (s)ign, sign (a)s, (b)oth, s/(m)ime or (c)lear? "
 msgstr ""
 "PGP şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, s/(m)ime veya "
 "(t)emizle? "
 
-#: crypt-gpgme.c:5368
+#: crypt-gpgme.c:5382
 msgid "esabmfc"
 msgstr "rzakmft"
 
-#: crypt-gpgme.c:5526
+#: crypt-gpgme.c:5540
 msgid "Failed to verify sender"
 msgstr "Gönderici doğrulanamadı"
 
-#: crypt-gpgme.c:5529
+#: crypt-gpgme.c:5543
 msgid "Failed to figure out sender"
 msgstr "Göndericinin kim olduğu belirlenemedi"
 
-#: curs_lib.c:325
+#: curs_lib.c:317
 msgid "yes"
 msgstr "evet (y)"
 
-#: curs_lib.c:326
+#: curs_lib.c:318
 msgid "no"
 msgstr "hayır (n)"
 
@@ -2273,102 +2279,141 @@ msgstr "hayır (n)"
 #. the prompt, where %s is the name of the configuration
 #. variable.
 #.
-#: curs_lib.c:484
+#: curs_lib.c:476
 #, c-format
 msgid "See $%s for more information."
 msgstr "Daha fazla bilgi için: $%s."
 
-#: curs_lib.c:538
+#: curs_lib.c:530
 msgid "Exit Mutt?"
 msgstr "Mutt'tan çıkılsın mı?"
 
-#: curs_lib.c:543 curs_main.c:1095 curs_main.c:1525
+#: curs_lib.c:535 curs_main.c:1098 curs_main.c:1528
 msgid "There are $background_edit sessions. Really quit Mutt?"
 msgstr "$background_edit oturum açık. Gerçekten çıkmak istiyor musunuz?"
 
-#: curs_lib.c:613
+#: curs_lib.c:605
 msgid "Error History is disabled."
 msgstr "Hata Geçmişi devre dışı."
 
-#: curs_lib.c:619
+#: curs_lib.c:611
 msgid "Error History is currently being shown."
 msgstr "Şu anda Hata Geçmişi gösteriliyor."
 
-#: curs_lib.c:634
+#: curs_lib.c:626
 msgid "Error History"
 msgstr "Hata Geçmişi"
 
-#: curs_lib.c:1015 mutt_socket.c:696 mutt_ssl.c:638
+#. L10N:
+#. * This is a progress status message, printed as longer-running actions
+#. * take place to give an update to the user.
+#. *
+#. * An example might be:
+#. * "Fetching message headers... 40/200 (20%)"
+#. *
+#. * %1$s - the message: "Fetching message headers..."
+#. * %2$s - the current position in the action: "40"
+#. * %3$s - the total number to be completed: "200"
+#. * %4$d - the percentage complete: 20
+#. *
+#. * Note that the various punctuation and the format of the percentage
+#. * can be adjusted, including the order the parts are displayed in.
+#.
+#: curs_lib.c:788
+#, c-format
+msgid "%1$s %2$s/%3$s (%4$d%%)"
+msgstr "%1$s %2$s/%3$s (%%%4$d)"
+
+#. L10N:
+#. * This is a progress status message, printed as longer-running actions
+#. * take place to give an update to the user.
+#. *
+#. * An example might be:
+#. * "Reading =mutt-po... 500 (30%)"
+#. *
+#. * %1$s - the message: "Reading =mutt-po..."
+#. * %2$s - the current position in the action: "500"
+#. * %3$d - the percentage complete: 30
+#. *
+#. * Note that the various punctuation and the format of the percentage
+#. * can be adjusted, including the order the parts are displayed in.
+#.
+#: curs_lib.c:811
+#, c-format
+msgid "%1$s %2$s (%3$d%%)"
+msgstr "%1$s %2$s (%%%3$d)"
+
+#: curs_lib.c:1039 mutt_socket.c:705 mutt_ssl.c:605
 msgid "unknown error"
 msgstr "bilinmeyen hata"
 
-#: curs_lib.c:1035
+#: curs_lib.c:1059
 msgid "Press any key to continue..."
 msgstr "Sürdürmek için herhangi bir düğmeye basın..."
 
-#: curs_lib.c:1083
+#: curs_lib.c:1107
 msgid " ('?' for list): "
 msgstr " (liste için '?'ne basın): "
 
-#: curs_main.c:67 curs_main.c:852
+#: curs_main.c:66 curs_main.c:855
 msgid "No mailbox is open."
 msgstr "Açık olan bir posta kutusu yok."
 
-#: curs_main.c:68
+#: curs_main.c:67
 msgid "There are no messages."
 msgstr "İleti yok."
 
-#: curs_main.c:69 mx.c:1228 pager.c:59 recvattach.c:46
+#: curs_main.c:68 mx.c:1227 pager.c:58 recvattach.c:46
 msgid "Mailbox is read-only."
 msgstr "Posta kutusu saltokunur."
 
-#: curs_main.c:70 pager.c:60 recvattach.c:1347
+#: curs_main.c:69 pager.c:59 recvattach.c:1373
 msgid "Function not permitted in attach-message mode."
 msgstr "Bu işleve ileti ekle kipinde izin verilmiyor."
 
-#: curs_main.c:71
+#: curs_main.c:70
 msgid "No visible messages."
 msgstr "Görüntülenebilir ileti yok."
 
 #. L10N: %s is one of the CHECK_ACL entries below.
-#: curs_main.c:117 pager.c:95
+#: curs_main.c:116 pager.c:94
 #, c-format
 msgid "%s: Operation not permitted by ACL"
 msgstr "%s: İşleme ACL tarafından izin verilmiyor"
 
-#: curs_main.c:368
+#: curs_main.c:367
 msgid "Cannot toggle write on a readonly mailbox!"
 msgstr "Saltokunur bir posta kutusu yazılabilir yapılamaz!"
 
-#: curs_main.c:375
+#: curs_main.c:374
 msgid "Changes to folder will be written on folder exit."
 msgstr "Klasördeki değişiklikler çıkışta yazılacak."
 
-#: curs_main.c:380
+#: curs_main.c:379
 msgid "Changes to folder will not be written."
 msgstr "Klasördeki değişiklikler yazılmayacak."
 
-#: curs_main.c:568
+#: curs_main.c:567
 msgid "Quit"
 msgstr "Çık"
 
-#: curs_main.c:571 recvattach.c:60
+#: curs_main.c:570 recvattach.c:60
 msgid "Save"
 msgstr "Kaydet"
 
-#: curs_main.c:572 query.c:50
+#: curs_main.c:571 query.c:50
 msgid "Mail"
 msgstr "Gönder"
 
-#: curs_main.c:573 listmenu.c:50 pager.c:1745
+#: curs_main.c:572 listmenu.c:50 pager.c:1761
 msgid "Reply"
 msgstr "Yanıtla"
 
-#: curs_main.c:574
+#: curs_main.c:573
 msgid "Group"
 msgstr "Grubu Yanıtla"
 
-#: curs_main.c:723
+#: curs_main.c:722
 msgid "Mailbox was externally modified.  Flags may be wrong."
 msgstr "Posta kutusu dışarıdan değiştirildi. Bayraklar yanlış olabilir."
 
@@ -2376,220 +2421,220 @@ msgstr "Posta kutusu dışarıdan değiştirildi. Bayraklar yanlış olabilir."
 #. Message printed on status line in index after mx_check_mailbox(),
 #. when IMAP has an error and Mutt successfully reconnects.
 #.
-#: curs_main.c:730
+#: curs_main.c:729
 msgid "Mailbox reconnected.  Some changes may have been lost."
 msgstr "Posta kutusu yeniden bağlandı. Bazı değişiklikler kaybolmuş olabilir."
 
-#: curs_main.c:734
+#: curs_main.c:733
 msgid "New mail in this mailbox."
 msgstr "Bu posta kutusunda yeni posta var."
 
-#: curs_main.c:745
+#: curs_main.c:744
 msgid "Mailbox was externally modified."
 msgstr "Posta kutusu dışarıdan değiştirildi."
 
-#: curs_main.c:859
+#: curs_main.c:862
 msgid "No tagged messages."
 msgstr "İmli ileti yok."
 
-#: curs_main.c:863 menu.c:1114
+#: curs_main.c:866 menu.c:1118
 msgid "Nothing to do."
 msgstr "Yapılacak bir işlem yok."
 
-#: curs_main.c:943
+#: curs_main.c:946
 msgid "Jump to message: "
 msgstr "İletiye git: "
 
-#: curs_main.c:956
+#: curs_main.c:959
 msgid "Argument must be a message number."
 msgstr "Argüman bir ileti numarası olmalı."
 
-#: curs_main.c:988
+#: curs_main.c:991
 msgid "That message is not visible."
 msgstr "O ileti görünür değil."
 
-#: curs_main.c:991
+#: curs_main.c:994
 msgid "Invalid message number."
 msgstr "Geçersiz ileti numarası."
 
 #. L10N: CHECK_ACL
-#: curs_main.c:1005 curs_main.c:2230 pager.c:2792
+#: curs_main.c:1008 curs_main.c:2268 pager.c:2814
 msgid "Cannot delete message(s)"
 msgstr "İleti(ler) silinemiyor"
 
-#: curs_main.c:1008
+#: curs_main.c:1011
 msgid "Delete messages matching: "
 msgstr "Şununla eşleşen iletileri sil: "
 
-#: curs_main.c:1036
+#: curs_main.c:1039
 msgid "No limit pattern is in effect."
 msgstr "Herhangi bir sınırlandırma dizgisi kullanımda değil."
 
 #. L10N: ask for a limit to apply
-#: curs_main.c:1041
+#: curs_main.c:1044
 #, c-format
 msgid "Limit: %s"
 msgstr "Sınır: %s"
 
-#: curs_main.c:1051
+#: curs_main.c:1054
 msgid "Limit to messages matching: "
 msgstr "Şununla eşleşen iletilere sınırla: "
 
-#: curs_main.c:1072
+#: curs_main.c:1075
 msgid "To view all messages, limit to \"all\"."
 msgstr "İletilerin hepsini görmek için \"all\"a sınırlayın."
 
-#: curs_main.c:1084 pager.c:2246
+#: curs_main.c:1087 pager.c:2268
 msgid "Quit Mutt?"
 msgstr "Mutt'tan çıkılsın mı?"
 
-#: curs_main.c:1188
+#: curs_main.c:1191
 msgid "Tag messages matching: "
 msgstr "Şununla eşleşen iletileri imle: "
 
 #. L10N: CHECK_ACL
-#: curs_main.c:1198 curs_main.c:2586 pager.c:3045
+#: curs_main.c:1201 curs_main.c:2624 pager.c:3067
 msgid "Cannot undelete message(s)"
 msgstr "İleti(ler) kurtarılamıyor"
 
-#: curs_main.c:1200
+#: curs_main.c:1203
 msgid "Undelete messages matching: "
 msgstr "Şununla eşleşen iletileri kurtar: "
 
-#: curs_main.c:1208
+#: curs_main.c:1211
 msgid "Untag messages matching: "
 msgstr "Şununla eşleşen iletilerdeki imi kaldır: "
 
-#: curs_main.c:1239
+#: curs_main.c:1242
 msgid "Logged out of IMAP servers."
 msgstr "IMAP sunucularından çıkış yapıldı."
 
-#: curs_main.c:1337
+#: curs_main.c:1340
 msgid "Open mailbox in read-only mode"
 msgstr "Posta kutusunu saltokunur kipte aç"
 
-#: curs_main.c:1339
+#: curs_main.c:1342
 msgid "Open mailbox"
 msgstr "Posta kutusunu aç"
 
-#: curs_main.c:1348
+#: curs_main.c:1351
 msgid "No mailboxes have new mail"
 msgstr "Yeni ileti olan bir posta kutusu yok"
 
-#: curs_main.c:1382 mx.c:535 mx.c:636
+#: curs_main.c:1385 mx.c:534 mx.c:635
 #, c-format
 msgid "%s is not a mailbox."
 msgstr "%s, bir posta kutusu değil."
 
-#: curs_main.c:1520
+#: curs_main.c:1523
 msgid "Exit Mutt without saving?"
 msgstr "Mutt'tan kaydedilmeden mi çıkılsın?"
 
-#: curs_main.c:1547 curs_main.c:1583 curs_main.c:2064 curs_main.c:2096
-#: flags.c:312 thread.c:1207 thread.c:1263 thread.c:1331
+#: curs_main.c:1550 curs_main.c:1586 curs_main.c:2069 curs_main.c:2126
+#: flags.c:306 thread.c:1209 thread.c:1265 thread.c:1333
 msgid "Threading is not enabled."
 msgstr "İlmek kullanımı etkin değil."
 
-#: curs_main.c:1559
+#: curs_main.c:1562
 msgid "Thread broken"
 msgstr "Kopuk ilmek"
 
-#: curs_main.c:1570
+#: curs_main.c:1573
 msgid "Thread cannot be broken, message is not part of a thread"
 msgstr "İlmek koparılamıyor, ileti bir ilmeğin parçası değil"
 
 #. L10N: CHECK_ACL
-#: curs_main.c:1580
+#: curs_main.c:1583
 msgid "Cannot link threads"
 msgstr "İlmekler bağlanamıyor"
 
-#: curs_main.c:1585
+#: curs_main.c:1588
 msgid "No Message-ID: header available to link thread"
 msgstr "İlmeği bağlamada kullanılabilecek bir \"Message-ID:\" üstbilgisi yok"
 
-#: curs_main.c:1587
+#: curs_main.c:1590
 msgid "First, please tag a message to be linked here"
 msgstr "Öncelikle lütfen buraya bağlanacak bir iletiyi imleyin"
 
-#: curs_main.c:1599
+#: curs_main.c:1602
 msgid "Threads linked"
 msgstr "Bağlanan ilmekler"
 
-#: curs_main.c:1602
+#: curs_main.c:1605
 msgid "No thread linked"
 msgstr "Herhangi bir ilmek bağlanmadı"
 
-#: curs_main.c:1638 curs_main.c:1663
+#: curs_main.c:1641 curs_main.c:1666
 msgid "You are on the last message."
 msgstr "Son iletidesiniz."
 
-#: curs_main.c:1645 curs_main.c:1689
+#: curs_main.c:1648 curs_main.c:1692
 msgid "No undeleted messages."
 msgstr "Kurtarılan ileti yok."
 
-#: curs_main.c:1682 curs_main.c:1706
+#: curs_main.c:1685 curs_main.c:1709
 msgid "You are on the first message."
 msgstr "İlk iletidesiniz."
 
-#: curs_main.c:1794 menu.c:922 pager.c:2365 pattern.c:2104
+#: curs_main.c:1797 menu.c:922 pager.c:2387 pattern.c:2102
 msgid "Search wrapped to top."
 msgstr "Arama başa döndü."
 
-#: curs_main.c:1803 pager.c:2387 pattern.c:2115
+#: curs_main.c:1806 pager.c:2409 pattern.c:2113
 msgid "Search wrapped to bottom."
 msgstr "Arama sona ulaştı."
 
-#: curs_main.c:1847
+#: curs_main.c:1850
 msgid "No new messages in this limited view."
 msgstr "Bu sınırlı görünümde yeni ileti yok."
 
-#: curs_main.c:1849
+#: curs_main.c:1852
 msgid "No new messages."
 msgstr "Yeni ileti yok."
 
-#: curs_main.c:1854
+#: curs_main.c:1857
 msgid "No unread messages in this limited view."
 msgstr "Bu sınırlı görünümde yeni okunmamış ileti yok."
 
-#: curs_main.c:1856
+#: curs_main.c:1859
 msgid "No unread messages."
 msgstr "Okunmamış ileti yok."
 
 #. L10N: CHECK_ACL
-#: curs_main.c:1874
+#: curs_main.c:1877
 msgid "Cannot flag message"
 msgstr "İletiye bayrak koyulamıyor"
 
 #. L10N: CHECK_ACL
-#: curs_main.c:1912 pager.c:3008
+#: curs_main.c:1915 pager.c:3030
 msgid "Cannot toggle new"
 msgstr "Yeni gösterilemiyor"
 
-#: curs_main.c:1997
+#: curs_main.c:2000
 msgid "No more threads."
 msgstr "Daha başka ilmek yok."
 
-#: curs_main.c:1999
+#: curs_main.c:2002
 msgid "You are on the first thread."
 msgstr "İlk ilmektesiniz."
 
-#: curs_main.c:2082
+#: curs_main.c:2109
 msgid "Thread contains unread messages."
 msgstr "İlmek okunmamış iletiler içeriyor."
 
 #. L10N: CHECK_ACL
-#: curs_main.c:2186 pager.c:2759
+#: curs_main.c:2224 pager.c:2781
 msgid "Cannot delete message"
 msgstr "İleti silinemiyor"
 
 #. L10N: CHECK_ACL
-#: curs_main.c:2267
+#: curs_main.c:2305
 msgid "Cannot edit message"
 msgstr "İleti düzenlenemiyor"
 
 #. L10N: This is displayed when the x-label on one or more
 #. * messages is edited.
-#: curs_main.c:2304 pager.c:3096
+#: curs_main.c:2342 pager.c:3118
 #, c-format
 msgid "%d labels changed."
 msgstr "%d etiket değiştirildi."
@@ -2597,58 +2642,58 @@ msgstr "%d etiket değiştirildi."
 #. L10N: This is displayed when editing an x-label, but no messages
 #. * were updated.  Possibly due to canceling at the prompt or if the new
 #. * label is the same as the old label.
-#: curs_main.c:2311 pager.c:3100
+#: curs_main.c:2349 pager.c:3122
 msgid "No labels changed."
 msgstr "Değiştirilen bir etiket yok."
 
 #. L10N: CHECK_ACL
-#: curs_main.c:2404
+#: curs_main.c:2442
 msgid "Cannot mark message(s) as read"
 msgstr "İleti(ler) okunmuş olarak imlenemiyor"
 
 #. L10N: This is the prompt for <mark-message>.  Whatever they
 #. enter will be prefixed by $mark_macro_prefix and will become
 #. a macro hotkey to jump to the currently selected message.
-#: curs_main.c:2440
+#: curs_main.c:2478
 msgid "Enter macro stroke: "
 msgstr "Makro vuruşu girin: "
 
 #. L10N: "message hotkey" is the key bindings menu description of a
 #. macro created by <mark-message>.
-#: curs_main.c:2448
+#: curs_main.c:2486
 msgid "message hotkey"
 msgstr "ileti kısayol düğmesi"
 
 #. L10N: This is echoed after <mark-message> creates a new hotkey
 #. macro.  %s is the hotkey string ($mark_macro_prefix followed
 #. by whatever they typed at the prompt.)
-#: curs_main.c:2453
+#: curs_main.c:2491
 #, c-format
 msgid "Message bound to %s."
 msgstr "İleti %s kısayoluna atandı."
 
 #. L10N: This error is printed if <mark-message> cannot find a
 #. Message-ID for the currently selected message in the index.
-#: curs_main.c:2461
+#: curs_main.c:2499
 msgid "No message ID to macro."
 msgstr "Makrolanacak ileti kimliği yok."
 
 #. L10N: CHECK_ACL
-#: curs_main.c:2556 pager.c:3028
+#: curs_main.c:2594 pager.c:3050
 msgid "Cannot undelete message"
 msgstr "İletiler kurtarılamıyor"
 
 #: edit.c:42
 msgid ""
-"~~\t\tinsert a line beginning with a single ~\n"
-"~b addresses\tadd addresses to the Bcc: field\n"
-"~c addresses\tadd addresses to the Cc: field\n"
-"~f messages\tinclude messages\n"
-"~F messages\tsame as ~f, except also include headers\n"
-"~h\t\tedit the message header\n"
-"~m messages\tinclude and quote messages\n"
-"~M messages\tsame as ~m, except include headers\n"
-"~p\t\tprint the message\n"
+"~~              insert a line beginning with a single ~\n"
+"~b addresses    add addresses to the Bcc: field\n"
+"~c addresses    add addresses to the Cc: field\n"
+"~f messages     include messages\n"
+"~F messages     same as ~f, except also include headers\n"
+"~h              edit the message header\n"
+"~m messages     include and quote messages\n"
+"~M messages     same as ~m, except include headers\n"
+"~p              print the message\n"
 msgstr ""
 "~~\t\ttek bir ~ içeren bir satır ekle\n"
 "~b adresler\tGizli kopya: alanına adresler ekle\n"
@@ -2662,18 +2707,18 @@ msgstr ""
 
 #: edit.c:53
 msgid ""
-"~q\t\twrite file and quit editor\n"
-"~r file\t\tread a file into the editor\n"
-"~t users\tadd users to the To: field\n"
-"~u\t\trecall the previous line\n"
-"~v\t\tedit message with the $visual editor\n"
-"~w file\t\twrite message to file\n"
-"~x\t\tabort changes and quit editor\n"
-"~?\t\tthis message\n"
-".\t\ton a line by itself ends input\n"
+"~q              write file and quit editor\n"
+"~r file         read a file into the editor\n"
+"~t users        add users to the To: field\n"
+"~u              recall the previous line\n"
+"~v              edit message with the $visual editor\n"
+"~w file         write message to file\n"
+"~x              abort changes and quit editor\n"
+"~?              this message\n"
+".               on a line by itself ends input\n"
 msgstr ""
-"~q\t\tdosyayı kaydedip metin düzenleyiciden çık\n"
-"~r dosya\t\tdosyayı metin düzenleyiciyle aç\n"
+"~q\t\tdosyayı kaydedip metin düzenleyicisinden çık\n"
+"~r dosya\t\tdosyayı metin düzenleyicisiyle aç\n"
 "~t adlar\tadları gönderilenler (To:) listesine ekle\n"
 "~u\t\tönceki satırı yeniden çağır\n"
 "~v\t\tiletiyi $visual metin düzenleyiciyle düzenle\n"
@@ -2760,88 +2805,88 @@ msgstr "İleti dosyası açılamıyor: %s"
 msgid "Can't append to folder: %s"
 msgstr "Klasöre iliştirilemiyor: %s"
 
-#: flags.c:368
+#: flags.c:362
 msgid "Set flag"
 msgstr "Bayrağı ayarla"
 
-#: flags.c:368
+#: flags.c:362
 msgid "Clear flag"
 msgstr "Bayrağı sil"
 
-#: handler.c:1143
+#: handler.c:1144
 msgid "[-- Error:  Could not display any parts of Multipart/Alternative! --]\n"
 msgstr ""
 "[-- Hata: \"Multipart/Alternative\"e ait hiçbir bölüm görüntülenemiyor! --]\n"
 
-#: handler.c:1259
+#: handler.c:1262
 #, c-format
 msgid "[-- Attachment #%d"
 msgstr "[-- Ek #%d"
 
-#: handler.c:1271
+#: handler.c:1274
 #, c-format
 msgid "[-- Type: %s/%s, Encoding: %s, Size: %s --]\n"
 msgstr "[-- Tür: %s/%s, Kodlama: %s, Boyut: %s --]\n"
 
-#: handler.c:1287
+#: handler.c:1290
 msgid "One or more parts of this message could not be displayed"
 msgstr "Bu iletinin bir veya birden çok kısmı görüntülenemedi"
 
-#: handler.c:1342
+#: handler.c:1345
 #, c-format
 msgid "[-- Autoview using %s --]\n"
 msgstr "[-- %s ile görüntüleniyor --]\n"
 
-#: handler.c:1343
+#: handler.c:1346
 #, c-format
 msgid "Invoking autoview command: %s"
 msgstr "Kendiliğinden görüntüleme komutu çalıştırılıyor: %s"
 
-#: handler.c:1375
+#: handler.c:1378
 #, c-format
 msgid "[-- Can't run %s. --]\n"
 msgstr "[-- %s çalıştırılamıyor --]\n"
 
-#: handler.c:1410
+#: handler.c:1413
 #, c-format
 msgid "[-- Autoview stderr of %s --]\n"
 msgstr "[-- %s otomatik görüntüleme komutunun ürettiği hata --]\n"
 
-#: handler.c:1464
+#: handler.c:1467
 msgid "[-- Error: message/external-body has no access-type parameter --]\n"
 msgstr ""
 "[-- Hata: message/external-body, bir erişim türü parametresi içermiyor --]\n"
 
-#: handler.c:1485
+#: handler.c:1488
 #, c-format
 msgid "[-- This %s/%s attachment "
 msgstr "[-- Bu %s/%s eki "
 
-#: handler.c:1492
+#: handler.c:1495
 #, c-format
 msgid "(size %s bytes) "
 msgstr "(boyut %s bayt) "
 
-#: handler.c:1494
+#: handler.c:1497
 msgid "has been deleted --]\n"
 msgstr "silindi --]\n"
 
-#: handler.c:1499
+#: handler.c:1502
 #, c-format
 msgid "[-- on %s --]\n"
 msgstr "[-- %s tarihinde --]\n"
 
-#: handler.c:1504
+#: handler.c:1507
 #, c-format
 msgid "[-- name: %s --]\n"
 msgstr "[-- ad: %s --]\n"
 
-#: handler.c:1517 handler.c:1533
+#: handler.c:1520 handler.c:1536
 #, c-format
 msgid "[-- This %s/%s attachment is not included, --]\n"
 msgstr "[-- Bu %s/%s eki eklenmiyor --]\n"
 
-#: handler.c:1519
+#: handler.c:1522
 msgid ""
 "[-- and the indicated external source has --]\n"
 "[-- expired. --]\n"
@@ -2849,34 +2894,34 @@ msgstr ""
 "[-- ve belirtilen dış kaynak artık geçerli --]\n"
 "[-- değil. --]\n"
 
-#: handler.c:1537
+#: handler.c:1540
 #, c-format
 msgid "[-- and the indicated access-type %s is unsupported --]\n"
 msgstr "[-- ve belirtilen eAttachmentrişim türü %s desteklenmiyor --]\n"
 
-#: handler.c:1644
+#: handler.c:1647
 msgid "Unable to open temporary file!"
 msgstr "Geçici dosya açılamadı!"
 
-#: handler.c:1836
+#: handler.c:1839
 msgid "Error: multipart/signed has no protocol."
 msgstr "Hata: \"multipart/signed\"e ait bir protokol yok."
 
-#: handler.c:1892
+#: handler.c:1895
 msgid "[-- This is an attachment "
 msgstr "[-- Bu bir ek "
 
-#: handler.c:1894
+#: handler.c:1897
 #, c-format
 msgid "[-- %s/%s is unsupported "
 msgstr "[-- %s/%s desteklenmiyor "
 
-#: handler.c:1901
+#: handler.c:1904
 #, c-format
 msgid "(use '%s' to view this part)"
 msgstr "('%s' ile bu bölümü görüntüleyebilirsiniz)"
 
-#: handler.c:1903
+#: handler.c:1906
 msgid "(need 'view-attachments' bound to key!)"
 msgstr "('view-attachments' komutunun bir düğmeye atanması gerekiyor!)"
 
@@ -2944,7 +2989,7 @@ msgstr "posta kutusu kısayolu boş düzenli ifadeye genişletilmiş"
 msgid "badly formatted command string"
 msgstr "hatalı biçimlendirilmiş komut dizisi"
 
-#: hook.c:340 init.c:765 init.c:845 init.c:853 init.c:876
+#: hook.c:340 init.c:764 init.c:844 init.c:852 init.c:875
 msgid "not enough arguments"
 msgstr "argüman sayısı yetersiz"
 
@@ -2962,7 +3007,7 @@ msgstr "unhook: Bilinmeyen kanca: %s"
 msgid "unhook: Can't delete a %s from within a %s."
 msgstr "unhook: %s bir %s içindeyken silinemez."
 
-#: imap/auth.c:115 pop_auth.c:630 smtp.c:636
+#: imap/auth.c:115 pop_auth.c:652 smtp.c:642
 msgid "No authenticators available"
 msgstr "Kullanılabilir bir kimlik doğrulayıcı yok"
 
@@ -2982,11 +3027,11 @@ msgstr "Doğrulanıyor (CRAM-MD5)..."
 msgid "CRAM-MD5 authentication failed."
 msgstr "CRAM-MD5 doğrulaması başarısız."
 
-#: imap/auth_gss.c:165
+#: imap/auth_gss.c:164
 msgid "Authenticating (GSSAPI)..."
 msgstr "Doğrulanıyor (GSSAPI)..."
 
-#: imap/auth_gss.c:342
+#: imap/auth_gss.c:348
 msgid "GSSAPI authentication failed."
 msgstr "GSSAPI doğrulaması başarısız."
 
@@ -2994,19 +3039,19 @@ msgstr "GSSAPI doğrulaması başarısız."
 msgid "LOGIN disabled on this server."
 msgstr "Bu sunucuda LOGIN devre dışı."
 
-#: imap/auth_login.c:47 pop_auth.c:369
+#: imap/auth_login.c:47 pop_auth.c:391
 msgid "Logging in..."
 msgstr "Giriş yapılıyor..."
 
-#: imap/auth_login.c:70 pop_auth.c:412
+#: imap/auth_login.c:71 pop_auth.c:434
 msgid "Login failed."
 msgstr "Giriş başarısız."
 
 #. L10N:
 #. %s is the authentication type, such as XOAUTH2 or OAUTHBEARER
 #.
-#: imap/auth_oauth.c:39 imap/auth_sasl.c:109 imap/auth_sasl_gnu.c:55
-#: pop_auth.c:223 pop_auth.c:430 smtp.c:674 smtp.c:770 smtp.c:839
+#: imap/auth_oauth.c:39 imap/auth_sasl.c:108 imap/auth_sasl_gnu.c:54
+#: pop_auth.c:234 pop_auth.c:452 smtp.c:680 smtp.c:775 smtp.c:881
 #, c-format
 msgid "Authenticating (%s)..."
 msgstr "Kimlik doğrulanıyor (%s)..."
@@ -3019,11 +3064,11 @@ msgstr "Kimlik doğrulanıyor (%s)..."
 msgid "%s authentication failed."
 msgstr "%s kimlik doğrulaması başarısız."
 
-#: imap/auth_sasl.c:236 imap/auth_sasl_gnu.c:135 pop_auth.c:190 pop_auth.c:281
+#: imap/auth_sasl.c:235 imap/auth_sasl_gnu.c:134 pop_auth.c:202 pop_auth.c:303
 msgid "SASL authentication failed."
 msgstr "SASL kimlik doğrulaması başarısız oldu."
 
-#: imap/browse.c:60 imap/imap.c:786
+#: imap/browse.c:60 imap/imap.c:804
 #, c-format
 msgid "%s is an invalid IMAP path"
 msgstr "%s geçerli bir IMAP yolu değil"
@@ -3036,37 +3081,37 @@ msgstr "Dizin listesi alınıyor..."
 msgid "No such folder"
 msgstr "Böyle bir dizin yok"
 
-#: imap/browse.c:262
+#: imap/browse.c:261
 msgid "Create mailbox: "
 msgstr "Posta kutusu oluştur: "
 
-#: imap/browse.c:267 imap/browse.c:322
+#: imap/browse.c:266 imap/browse.c:320
 msgid "Mailbox must have a name."
 msgstr "Posta kutusunun bir adı olmalı."
 
-#: imap/browse.c:277
+#: imap/browse.c:276
 msgid "Mailbox created."
 msgstr "Posta kutusu oluşturuldu."
 
-#: imap/browse.c:310
+#: imap/browse.c:308
 msgid "Cannot rename root folder"
 msgstr "Kök dizin yeniden adlandırılamaz"
 
-#: imap/browse.c:314
+#: imap/browse.c:312
 #, c-format
 msgid "Rename mailbox %s to: "
 msgstr "%s posta kutusunu yeniden adlandır: "
 
-#: imap/browse.c:331
+#: imap/browse.c:329
 #, c-format
 msgid "Rename failed: %s"
 msgstr "Yeniden adlandırma başarısız: %s"
 
-#: imap/browse.c:338
+#: imap/browse.c:336
 msgid "Mailbox renamed."
 msgstr "Posta kutusu yeniden adlandırıldı."
 
-#: imap/command.c:269 imap/command.c:350
+#: imap/command.c:267 imap/command.c:348
 #, c-format
 msgid "Connection to %s timed out"
 msgstr "%s bağlantısı zaman aşımına uğradı"
@@ -3077,11 +3122,11 @@ msgstr "%s bağlantısı zaman aşımına uğradı"
 #. will try to reconnect and merge current changes back during
 #. mx_check_mailbox()
 #.
-#: imap/command.c:492
+#: imap/command.c:490
 msgid "A fatal error occurred.  Will attempt reconnection."
 msgstr "Onulmaz bir hata oluştu. Yeniden bağlanmaya çalışılacak."
 
-#: imap/command.c:504
+#: imap/command.c:502
 #, c-format
 msgid "Mailbox %s@%s closed"
 msgstr "Posta kutusu %s@%s kapatıldı"
@@ -3100,15 +3145,15 @@ msgstr "%s bağlantısı kapatılıyor..."
 msgid "This IMAP server is ancient. Mutt does not work with it."
 msgstr "Bu IMAP sunucusu çok eski. Mutt bu sunucuyla çalışmaz."
 
-#: imap/imap.c:499 pop_lib.c:296 smtp.c:518
+#: imap/imap.c:498 pop_lib.c:296 smtp.c:524
 msgid "Secure connection with TLS?"
 msgstr "TLS ile güvenli bağlanılsın mı?"
 
-#: imap/imap.c:509 pop_lib.c:316 smtp.c:530
+#: imap/imap.c:508 pop_lib.c:316 smtp.c:536
 msgid "Could not negotiate TLS connection"
 msgstr "TLS bağlantısı pazarlığı yapılamadı"
 
-#: imap/imap.c:525 imap/imap.c:543 pop_lib.c:337
+#: imap/imap.c:524 imap/imap.c:542 pop_lib.c:337
 msgid "Encrypted connection unavailable"
 msgstr "Şifrelenmiş bağlantı mevcut değil"
 
@@ -3116,122 +3161,132 @@ msgstr "Şifrelenmiş bağlantı mevcut değil"
 #. Message displayed when IMAP connection is lost and Mutt
 #. tries to reconnect.
 #.
-#: imap/imap.c:593
+#: imap/imap.c:592 imap/imap.c:622
 msgid "Trying to reconnect..."
 msgstr "Yeniden bağlanmaya çalışılıyor..."
+
+#. L10N:
+#. Message displayed when IMAP connection is lost and Mutt
+#. tries to reconnect but fails.  Mutt will try imap_reconnect_tries times
+#. and sleep imap_reconnect_sleep seconds between each retry.
+#.
+#: imap/imap.c:611
+#, c-format
+msgid "Reconnect failed. Sleeping %d seconds."
+msgstr "Yeniden bağlanma başarısız. %d saniye uyunuyor."
 
 #. L10N:
 #. Message when Mutt tries to reconnect to an IMAP mailbox but is
 #. unable to.
 #.
-#: imap/imap.c:698
+#: imap/imap.c:719
 msgid "Reconnect failed.  Mailbox closed."
 msgstr "Yeniden bağlanma başarısız. Posta kutusu kapatıldı."
 
 #. L10N:
 #. Message when Mutt reconnects to an IMAP mailbox after a fatal error.
 #.
-#: imap/imap.c:709
+#: imap/imap.c:730
 msgid "Reconnect succeeded."
 msgstr "Yeniden bağlanma başarılı."
 
-#: imap/imap.c:819
+#: imap/imap.c:837
 #, c-format
 msgid "Selecting %s..."
 msgstr "%s seçiliyor..."
 
-#: imap/imap.c:1001
+#: imap/imap.c:1019
 msgid "Error opening mailbox"
 msgstr "Posta kutusu açılırken hata!"
 
-#: imap/imap.c:1053 imap/imap.c:2568 imap/message.c:1584 muttlib.c:2022
+#: imap/imap.c:1076 imap/imap.c:2618 imap/message.c:1583 muttlib.c:2056
 #, c-format
 msgid "Create %s?"
 msgstr "%s oluşturulsun mu?"
 
-#: imap/imap.c:1481
+#: imap/imap.c:1507
 msgid "Expunge failed"
 msgstr "Silme işlemi başarısız"
 
-#: imap/imap.c:1494
+#: imap/imap.c:1520
 #, c-format
 msgid "Marking %d messages deleted..."
 msgstr "%d ileti silme için imlendi..."
 
-#: imap/imap.c:1551
+#: imap/imap.c:1577
 #, c-format
 msgid "Saving changed messages... [%d/%d]"
 msgstr "Değiştirilen iletiler kaydediliyor... [%d/%d]"
 
-#: imap/imap.c:1632
+#: imap/imap.c:1658
 msgid "Error saving flags. Close anyway?"
 msgstr "Bayraklar kaydedilirken hata. Yine de kapatılsın mı?"
 
-#: imap/imap.c:1640
+#: imap/imap.c:1666
 msgid "Error saving flags"
 msgstr "Bayraklar kaydedilirken hata"
 
-#: imap/imap.c:1664
+#: imap/imap.c:1690
 msgid "Expunging messages from server..."
 msgstr "İletiler sunucudan siliniyor..."
 
-#: imap/imap.c:1670
+#: imap/imap.c:1696
 msgid "imap_sync_mailbox: EXPUNGE failed"
 msgstr "imap_sync_mailbox: EXPUNGE başarısız"
 
-#: imap/imap.c:2212
+#: imap/imap.c:2239
 #, c-format
 msgid "Header search without header name: %s"
 msgstr "Üstbilgi adı olmadan üstbilgi araması: %s"
 
-#: imap/imap.c:2281
+#: imap/imap.c:2314
 msgid "Bad mailbox name"
 msgstr "Hatalı posta kutusu adı"
 
-#: imap/imap.c:2300
+#: imap/imap.c:2333
 #, c-format
 msgid "Subscribing to %s..."
 msgstr "%s posta kutusuna abone olunuyor..."
 
-#: imap/imap.c:2302
+#: imap/imap.c:2335
 #, c-format
 msgid "Unsubscribing from %s..."
 msgstr "%s aboneliğinden çıkılıyor..."
 
-#: imap/imap.c:2312
+#: imap/imap.c:2345
 #, c-format
 msgid "Subscribed to %s"
 msgstr "%s posta kutusuna abone olundu"
 
-#: imap/imap.c:2314
+#: imap/imap.c:2347
 #, c-format
 msgid "Unsubscribed from %s"
 msgstr "%s aboneliğinden çıkıldı"
 
-#: imap/imap.c:2553 imap/message.c:1548
+#: imap/imap.c:2603 imap/message.c:1547
 #, c-format
 msgid "Copying %d messages to %s..."
 msgstr "%d ileti %s posta kutusuna kopyalanıyor..."
 
 #. L10N: This prompt is made if the user hits Ctrl-C when opening
 #. * an IMAP mailbox
-#: imap/message.c:90
+#: imap/message.c:89
 msgid "Abort download and close mailbox?"
 msgstr "İndirme işleminden vazgeç ve posta kutusunu kapat?"
 
-#: imap/message.c:113 mx.c:1470
+#: imap/message.c:114 mx.c:1468
 msgid "Integer overflow -- can't allocate memory."
 msgstr "Tamsayı taşması -- bellek ayrılamıyor."
 
 #. L10N:
 #. Comparing the cached data with the IMAP server's data
-#: imap/message.c:460
+#: imap/message.c:461
 msgid "Evaluating cache..."
 msgstr "Önbellek inceleniyor..."
 
 #. L10N:
 #. Fetching IMAP flag changes, using the CONDSTORE extension
-#: imap/message.c:674
+#: imap/message.c:675
 msgid "Fetching flag updates..."
 msgstr "Bayrak güncellemeleri getiriliyor..."
 
@@ -3240,45 +3295,45 @@ msgstr "Bayrak güncellemeleri getiriliyor..."
 #. a quick sanity check.  If that fails, Mutt reopens the mailbox
 #. using a normal download.
 #.
-#: imap/message.c:821
+#: imap/message.c:822
 msgid "QRESYNC failed.  Reopening mailbox."
 msgstr "QRESYNC başarısız oldu. Posta kutusu yeniden açılıyor."
 
-#: imap/message.c:876
+#: imap/message.c:877
 msgid "Unable to fetch headers from this IMAP server version."
 msgstr "Bu IMAP sunucusu sürümünden üstbilgi alınamıyor."
 
-#: imap/message.c:889
+#: imap/message.c:890
 #, c-format
 msgid "Could not create temporary file %s"
 msgstr "Geçici dosya %s oluşturulamadı!"
 
-#: imap/message.c:897 pop.c:309
+#: imap/message.c:898 pop.c:310
 msgid "Fetching message headers..."
 msgstr "İleti üstbilgisi alınıyor..."
 
-#: imap/message.c:1113 imap/message.c:1192 pop.c:603
+#: imap/message.c:1114 imap/message.c:1193 pop.c:623
 msgid "Fetching message..."
 msgstr "İleti alınıyor..."
 
-#: imap/message.c:1177 pop.c:598
+#: imap/message.c:1178 pop.c:618
 msgid "The message index is incorrect. Try reopening the mailbox."
 msgstr "İleti indeksi yanlış. Posta kutusunu yeniden açmayı deneyin."
 
-#: imap/message.c:1361
+#: imap/message.c:1362
 msgid "Uploading message..."
 msgstr "İleti karşıya yükleniyor..."
 
-#: imap/message.c:1552
+#: imap/message.c:1551
 #, c-format
 msgid "Copying message %d to %s..."
 msgstr "%d ileti %s posta kutusuna kopyalanıyor..."
 
-#: imap/util.c:500
+#: imap/util.c:502
 msgid "Continue?"
 msgstr "Sürdürülsün mü?"
 
-#: init.c:60 init.c:2319 pager.c:58
+#: init.c:60 init.c:2316 pager.c:57
 msgid "Not available in this menu."
 msgstr "Öge bu menüde mevcut değil."
 
@@ -3291,157 +3346,157 @@ msgstr "Hatalı düzenli ifade: %s"
 msgid "Not enough subexpressions for template"
 msgstr "Şablon için yetersiz alt ifadeler"
 
-#: init.c:935
+#: init.c:934
 msgid "spam: no matching pattern"
 msgstr "spam: Eşleşen dizgi yok"
 
-#: init.c:937
+#: init.c:936
 msgid "nospam: no matching pattern"
 msgstr "nospam: Eşleşen dizgi yok"
 
-#: init.c:1138
+#: init.c:1137
 #, c-format
 msgid "%sgroup: missing -rx or -addr."
 msgstr "%sgrup: Eksik -rx veya -addr."
 
-#: init.c:1156
+#: init.c:1155
 #, c-format
 msgid "%sgroup: warning: bad IDN '%s'.\n"
 msgstr "%sgrup: Uyarı: Hatalı IDN '%s'.\n"
 
-#: init.c:1375
+#: init.c:1373
 msgid "attachments: no disposition"
 msgstr "ekler: Dispozisyon yok"
 
-#: init.c:1425
+#: init.c:1423
 msgid "attachments: invalid disposition"
 msgstr "ekler: Geçersiz dispozisyon"
 
-#: init.c:1452
+#: init.c:1450
 msgid "unattachments: no disposition"
 msgstr "ek olmayanlar: Dispozisyon yok"
 
-#: init.c:1499
+#: init.c:1497
 msgid "unattachments: invalid disposition"
 msgstr "ek olmayanlar: Geçersiz dispozisyon"
 
-#: init.c:1628
+#: init.c:1626
 msgid "alias: no address"
 msgstr "alias: Adres yok"
 
-#: init.c:1676
+#: init.c:1673
 #, c-format
 msgid "Warning: Bad IDN '%s' in alias '%s'.\n"
 msgstr "Uyarı: '%2$s' adresindeki '%1$s' IDN'si hatalı.\n"
 
-#: init.c:1801
+#: init.c:1796
 msgid "invalid header field"
 msgstr "geçersiz üstbilgi alanı"
 
-#: init.c:1827
+#: init.c:1822
 #, c-format
 msgid "%s: unknown sorting method"
 msgstr "%s: Bilinmeyen sıralama yöntemi"
 
-#: init.c:1945
+#: init.c:1940
 #, c-format
 msgid "mutt_restore_default(%s): error in regexp: %s\n"
 msgstr "mutt_restore_default(%s): hatalı düzenli ifade: %s\n"
 
-#: init.c:2197 init.c:2223 init.c:2366
+#: init.c:2194 init.c:2220 init.c:2363
 #, c-format
 msgid "%s is unset"
 msgstr "%s ayarlanmadı"
 
-#: init.c:2296 init.c:2413
+#: init.c:2293 init.c:2410
 #, c-format
 msgid "%s: unknown variable"
 msgstr "%s: Bilinmeyen değişken"
 
-#: init.c:2305
+#: init.c:2302
 msgid "prefix is illegal with reset"
 msgstr "\"reset\" komutunda önek kullanılamaz"
 
-#: init.c:2311
+#: init.c:2308
 msgid "value is illegal with reset"
 msgstr "\"reset\" komutunda değer kullanılamaz"
 
-#: init.c:2346 init.c:2358
+#: init.c:2343 init.c:2355
 msgid "Usage: set variable=yes|no"
 msgstr "Kullanım: set variable=yes|no"
 
-#: init.c:2366
+#: init.c:2363
 #, c-format
 msgid "%s is set"
 msgstr "%s ayarlandı"
 
-#: init.c:2494
+#: init.c:2491
 #, c-format
 msgid "Invalid value for option %s: \"%s\""
 msgstr "%s seçeneği için geçersiz değer: \"%s\""
 
-#: init.c:2637
+#: init.c:2634
 #, c-format
 msgid "%s: invalid mailbox type"
 msgstr "%s: Geçersiz posta kutusu türü"
 
-#: init.c:2667 init.c:2730
+#: init.c:2664 init.c:2727
 #, c-format
 msgid "%s: invalid value (%s)"
 msgstr "%s: Geçersiz değer (%s)"
 
-#: init.c:2668 init.c:2731
+#: init.c:2665 init.c:2728
 msgid "format error"
 msgstr "biçim hatası"
 
-#: init.c:2668 init.c:2731
+#: init.c:2665 init.c:2728
 msgid "number overflow"
 msgstr "sayı taşması"
 
-#: init.c:2765
+#: init.c:2762
 #, c-format
 msgid "%s: invalid value"
 msgstr "%s: Geçersiz değer"
 
-#: init.c:2812
+#: init.c:2809
 #, c-format
 msgid "%s: Unknown type."
 msgstr "%s: Bilinmeyen tür."
 
-#: init.c:2839
+#: init.c:2836
 #, c-format
 msgid "%s: unknown type"
 msgstr "%s: Bilinmeyen tür"
 
-#: init.c:2919
+#: init.c:2915
 #, c-format
 msgid "Error in %s, line %d: %s"
 msgstr "%s içinde hata, satır %d: %s"
 
-#: init.c:2943
+#: init.c:2939
 #, c-format
 msgid "source: errors in %s"
 msgstr "kaynak: %s içinde hatalar"
 
-#: init.c:2944
+#: init.c:2940
 #, c-format
 msgid "source: reading aborted due to too many errors in %s"
 msgstr "kaynak: %s içindeki pek çok hatadan dolayı okuma iptal edildi"
 
-#: init.c:2962 init.c:2985
+#: init.c:2958 init.c:2981
 #, c-format
 msgid "source: error at %s"
 msgstr "kaynak: %s konumunda hata"
 
-#: init.c:2967
+#: init.c:2963
 msgid "run: too many arguments"
 msgstr "run: Pek fazla argüman"
 
-#: init.c:2990
+#: init.c:2986
 msgid "source: too many arguments"
 msgstr "kaynak: Pek fazla argüman"
 
-#: init.c:3096
+#: init.c:3092
 #, c-format
 msgid "%s: unknown command"
 msgstr "%s: Bilinmeyen komut"
@@ -3456,40 +3511,42 @@ msgstr "%s: Bilinmeyen komut"
 #. '<Space>' by default.  If no keys are bound to <view-file>
 #. then %s will print the function name: '<view-file>'.
 #.
-#: init.c:3346
+#: init.c:3342
 #, c-format
 msgid "Use '%s' to select a directory"
 msgstr "Bir dizin seçmek için '%s' kullanın"
 
-#: init.c:3678
+#: init.c:3674
 #, c-format
 msgid "Error in command line: %s\n"
 msgstr "Komut satırında hata: %s\n"
 
-#: init.c:3782
+#: init.c:3778
 msgid "unable to determine home directory"
 msgstr "ev dizini belirlenemiyor"
 
-#: init.c:3790
+#: init.c:3786
 msgid "unable to determine username"
 msgstr "kullanıcı adı belirlenemiyor"
 
-#: init.c:3825
+#: init.c:3821
 msgid "unable to determine nodename via uname()"
 msgstr "uç adı uname() ile belirlenemiyor"
 
-#: init.c:4064
+#: init.c:4059
 msgid "-group: no group name"
 msgstr "-group: Grup adı yok"
 
-#: init.c:4074
+#: init.c:4069
 msgid "out of arguments"
 msgstr "argüman bitti"
 
 #. L10N:
 #. $attribution default value
+#. %d is the date and time of the message
+#. %n is the author's real name (or address if missing)
 #.
-#: init.h:407
+#: init.h:409
 #, c-format
 msgid "On %d, %n wrote:"
 msgstr "%d tarihinde %n şunları yazdı:"
@@ -3497,14 +3554,14 @@ msgstr "%d tarihinde %n şunları yazdı:"
 #. L10N:
 #. $compose_format default value
 #.
-#: init.h:686
+#: init.h:688
 msgid "-- Mutt: Compose  [Approx. msg size: %l   Atts: %a]%>-"
 msgstr "-- Mutt: Oluştur [Tahm. ileti boyutu: %l Ekler: %a]%>-"
 
 #. L10N:
 #. $forward_attribution_intro default value
 #.
-#: init.h:1328
+#: init.h:1330
 #, c-format
 msgid "----- Forwarded message from %f -----"
 msgstr "---- %f kişisinden iletilen ileti ----"
@@ -3512,7 +3569,7 @@ msgstr "---- %f kişisinden iletilen ileti ----"
 #. L10N:
 #. $forward_attribution_trailer default value
 #.
-#: init.h:1339
+#: init.h:1341
 msgid "----- End forwarded message -----"
 msgstr "------ İletilen ileti sonu ------"
 
@@ -3538,14 +3595,16 @@ msgstr "------ İletilen ileti sonu ------"
 #. can interfere with testing, so be sure to test with $header_cache
 #. unset.
 #.
-#: init.h:3285
+#: init.h:3305
 msgid "^(re)(\\[[0-9]+\\])*:[ \t]*"
 msgstr "^(re|ynt|cvp)(\\[[0-9]+\\])*:[ \t]*"
 
 #. L10N:
 #. $status_format default value
+#. See the documentation for this option for more information about all the
+#. expandos used.
 #.
-#: init.h:4464
+#: init.h:4526
 msgid ""
 "-%r-Mutt: %f [Msgs:%?M?%M/?%m%?n? New:%n?%?o? Old:%o?%?d? Del:%d?%?F? Flag:"
 "%F?%?t? Tag:%t?%?p? Post:%p?%?b? Inc:%b?%?B? Back:%B?%?l? %l?]---(%s/%?T?%T/?"
@@ -3558,14 +3617,40 @@ msgstr ""
 #. L10N:
 #. $ts_icon_format default value
 #.
-#: init.h:4668
+#. When $ts_enabled is set, mutt will use escape codes to update the
+#. window title and window "icon" to indicate when you have new
+#. mail.
+#.
+#. The $ts_icon_format is supposed to be a very short string indicating new mail.
+#.
+#. The format of this string uses the expandoes listed in the
+#. documentation for $status_format:
+#. <http://www.mutt.org/doc/manual/#status-format>.
+#.
+#. It also uses the very terse "if" "then" "else" syntax you can use in some
+#. format strings:
+#. "%?<sequence_char>?<if_string>&<else_string>?"
+#.
+#. If the value of sequence_char is non-zero, if_string will be expanded,
+#. otherwise else_string will be expanded.
+#.
+#. So this default starts with "M".  Then %?n? says to check the %n
+#. expando to see if it is non-zero.  %n is "number of new messages
+#. in the mailbox".  So if there are new messages in the mail box,
+#. it will follow up with "AIL", printing "MAIL".  Otherwise it will
+#. follow up with "ail", printing "Mail".
+#.
+#: init.h:4765
 msgid "M%?n?AIL&ail?"
 msgstr "M%?n?AIL&ail?"
 
 #. L10N:
 #. $ts_status_format default value
 #.
-#: init.h:4685
+#. See the L10N comments about $ts_icon_format for more information about the
+#. expandos and the "if" "then" "else" format used.
+#.
+#: init.h:4785
 msgid "Mutt with %?m?%m messages&no messages?%?n? [%n NEW]?"
 msgstr "Mutt, %?m?%m iletiler&no iletiler?%?n? [%n YENİ] ile?"
 
@@ -3691,12 +3776,12 @@ msgstr ""
 
 #: main.c:88
 msgid ""
-"Copyright (C) 1996-2022 Michael R. Elkins and others.\n"
+"Copyright (C) 1996-2026 Michael R. Elkins and others.\n"
 "Mutt comes with ABSOLUTELY NO WARRANTY; for details type `mutt -vv'.\n"
 "Mutt is free software, and you are welcome to redistribute it\n"
 "under certain conditions; type `mutt -vv' for details.\n"
 msgstr ""
-"Telif hakkı (C) 1996-2022 Michael R. Elkins ve diğerleri.\n"
+"Telif hakkı (C) 1996-2026 Michael R. Elkins ve diğerleri.\n"
 "Mutt KESİNLİKLE BİR GARANTİ sunmaz; ayrıntılar için 'mutt -vv' yazın.\n"
 "Mutt özgür yazılımdır ve belirli koşullar altında özgürce dağıtılabilir.\n"
 "Ayrıntılar için `mutt -vv' yazın.\n"
@@ -3791,7 +3876,7 @@ msgid ""
 "  -d <level>\tlog debugging output to ~/.muttdebug0\n"
 "\t\t0 => no debugging; <0 => do not rotate .muttdebug files"
 msgstr ""
-"  -d <düzey>\thata ayıklama bilgisini ~/.muttdebug0 dosyasına günlükle\n"
+"  -d <düzey> \thata ayıklama bilgisini ~/.muttdebug0 dosyasına günlükle\n"
 "\t\t0 => hata ayıklama yok; <0 => .muttdebug dosyalarını döndürme"
 
 #: main.c:160
@@ -3828,7 +3913,7 @@ msgid ""
 "  -Z\t\topen the first folder with new message, exit immediately if none\n"
 "  -h\t\tthis help message"
 msgstr ""
-"  -Q <değişken>\tyapılandırma değişkenini sorgula\n"
+"  -Q <değişken> yapılandırma değişkenini sorgula\n"
 "  -R\t\tposta kutusunu saltokunur aç\n"
 "  -s <konu>\tileti konusu (boşluk içeriyorsa çift tırnak içine alınmalı)\n"
 "  -v\t\tsürüm ve inşa bilgilerini gösterir\n"
@@ -3846,28 +3931,28 @@ msgstr ""
 "\n"
 "Derleme seçenekleri:"
 
-#: main.c:607
+#: main.c:614
 msgid "Error initializing terminal."
 msgstr "Uçbirim ilklendirilirken hata."
 
-#: main.c:765
+#: main.c:774
 #, c-format
 msgid "Debugging at level %d.\n"
 msgstr "Hata ayıklama için %d düzeyi kullanılıyor.\n"
 
-#: main.c:767
+#: main.c:776
 msgid "DEBUG was not defined during compilation.  Ignored.\n"
 msgstr "DEBUG seçeneği derleme sırasında tanımlanmamış. Yok sayıldı.\n"
 
-#: main.c:1014
+#: main.c:1023
 msgid "Failed to parse mailto: link\n"
 msgstr "mailto: bağlantısı ayrıştırılamadı\n"
 
-#: main.c:1029 main.c:1317
+#: main.c:1038 main.c:1326
 msgid "No recipients specified.\n"
 msgstr "Herhangi bir alıcı belirtilmemiş.\n"
 
-#: main.c:1059
+#: main.c:1068
 msgid "Cannot use -E flag with stdin\n"
 msgstr "stdin ile -E bayrağı kullanılamıyor\n"
 
@@ -3875,79 +3960,79 @@ msgstr "stdin ile -E bayrağı kullanılamıyor\n"
 #. Error when using -H command line argument, but reading the draft
 #. file fails for some reason.
 #.
-#: main.c:1166
+#: main.c:1175
 msgid "Cannot parse draft file\n"
 msgstr "Taslak dosyası ayrıştırılamıyor\n"
 
-#: main.c:1237
+#: main.c:1246
 #, c-format
 msgid "%s: unable to attach file.\n"
 msgstr "%s: Dosya eklenemiyor.\n"
 
-#: main.c:1334
+#: main.c:1343
 msgid "No mailbox with new mail."
 msgstr "Yeni posta içeren bir posta kutusu yok."
 
-#: main.c:1348
+#: main.c:1357
 msgid "No incoming mailboxes defined."
 msgstr "Gelen iletileri alacak posta kutuları tanımlanmamış."
 
-#: main.c:1376
+#: main.c:1385
 msgid "Mailbox is empty."
 msgstr "Posta kutusu boş."
 
-#: mbox.c:131 mbox.c:294 mh.c:1305 mx.c:657
+#: mbox.c:130 mbox.c:294 mh.c:1298 mx.c:656
 #, c-format
 msgid "Reading %s..."
 msgstr "%s okunuyor..."
 
-#: mbox.c:169 mbox.c:227
+#: mbox.c:168 mbox.c:226 mbox.c:443
 msgid "Mailbox is corrupt!"
 msgstr "Posta kutusu hasarlı!"
 
-#: mbox.c:485
+#: mbox.c:525
 #, c-format
 msgid "Couldn't lock %s\n"
 msgstr "%s kilitlenemedi\n"
 
-#: mbox.c:531 mbox.c:546
+#: mbox.c:571 mbox.c:586
 msgid "Can't write message"
 msgstr "İleti yazılamadı"
 
-#: mbox.c:787
+#: mbox.c:827
 msgid "Mailbox was corrupted!"
 msgstr "Posta kutusu hasar görmüş!"
 
-#: mbox.c:870 mbox.c:1126
+#: mbox.c:910 mbox.c:1166
 msgid "Fatal error!  Could not reopen mailbox!"
 msgstr "Onulmaz hata! Posta kutusu yeniden açılamadı!"
 
-#: mbox.c:922
+#: mbox.c:962
 msgid "sync: mbox modified, but no modified messages! (report this bug)"
 msgstr ""
 "sync: mbox değiştirilmiş; ancak herhangi bir iletiye dokunulmamış (bu hatayı "
 "bildirin)"
 
 #. L10N: Displayed before/as a mailbox is being synced
-#: mbox.c:945 mh.c:2018 mx.c:763
+#: mbox.c:985 mh.c:2007 mx.c:762
 #, c-format
 msgid "Writing %s..."
 msgstr "%s yazılıyor..."
 
-#: mbox.c:1076
+#: mbox.c:1116
 msgid "Committing changes..."
 msgstr "Değişiklikler işleniyor..."
 
-#: mbox.c:1110
+#: mbox.c:1150
 #, c-format
 msgid "Write failed!  Saved partial mailbox to %s"
 msgstr "Yazma başarısız! Posta kutusunun bir bölümü %s dosyasına yazıldı"
 
-#: mbox.c:1185
+#: mbox.c:1225
 msgid "Could not reopen mailbox!"
 msgstr "Posta kutusu yeniden açılamadı!"
 
-#: mbox.c:1214
+#: mbox.c:1254
 msgid "Reopening mailbox..."
 msgstr "Posta kutusu yeniden açılıyor..."
 
@@ -3960,7 +4045,7 @@ msgid "Invalid index number."
 msgstr "Geçersiz indeks numarası."
 
 #: menu.c:479 menu.c:501 menu.c:566 menu.c:609 menu.c:625 menu.c:636 menu.c:647
-#: menu.c:658 menu.c:671 menu.c:684 menu.c:1236
+#: menu.c:658 menu.c:671 menu.c:684 menu.c:1240
 msgid "No entries."
 msgstr "Girdi yok."
 
@@ -3980,44 +4065,44 @@ msgstr "İlk sayfadasınız."
 msgid "You are on the last page."
 msgstr "Son sayfadasınız."
 
-#: menu.c:896 pager.c:2410 pattern.c:2036
+#: menu.c:896 pager.c:2432 pattern.c:2034
 msgid "Search for: "
 msgstr "Ara: "
 
-#: menu.c:896 pager.c:2410 pattern.c:2036
+#: menu.c:896 pager.c:2432 pattern.c:2034
 msgid "Reverse search for: "
 msgstr "Ters ara: "
 
-#: menu.c:940 pager.c:2362 pager.c:2384 pager.c:2505 pattern.c:2158
+#: menu.c:940 pager.c:2384 pager.c:2406 pager.c:2527 pattern.c:2156
 msgid "Not found."
 msgstr "Bulunamadı."
 
-#: menu.c:1108
+#: menu.c:1112
 msgid "No tagged entries."
 msgstr "İmli öge yok."
 
-#: menu.c:1200
+#: menu.c:1204
 msgid "Search is not implemented for this menu."
 msgstr "Bu menüde arama özelliği şimdilik gerçeklenmemiş."
 
-#: menu.c:1205
+#: menu.c:1209
 msgid "Jumping is not implemented for dialogs."
 msgstr "Sorgu alanları arasında geçiş özelliği şimdilik gerçeklenmemiş."
 
-#: menu.c:1239
+#: menu.c:1243
 msgid "Tagging is not supported."
 msgstr "İmleme desteklenmiyor."
 
-#: mh.c:1285
+#: mh.c:1278
 #, c-format
 msgid "Scanning %s..."
 msgstr "%s taranıyor..."
 
-#: mh.c:1630 mh.c:1727
+#: mh.c:1622 mh.c:1719
 msgid "Could not flush message to disk"
 msgstr "İleti diske boşaltılamadı"
 
-#: mh.c:1681
+#: mh.c:1673
 msgid "_maildir_commit_message(): unable to set time on file"
 msgstr "_maildir_commit_message(): dosya tarihi ayarlanamıyor"
 
@@ -4055,120 +4140,116 @@ msgstr "MuttLisp: Eksik 'if' koşulu: %s"
 msgid "MuttLisp: no such function %s"
 msgstr "MuttLisp: Böyle bir işlev yok: %s"
 
-#: mutt_sasl.c:199
+#: mutt_sasl.c:198
 msgid "Unknown SASL profile"
 msgstr "Bilinmeyen SASL profili"
 
-#: mutt_sasl.c:235
+#: mutt_sasl.c:234
 msgid "Error allocating SASL connection"
 msgstr "SASL bağlantısına yer ayrılırken hata"
 
-#: mutt_sasl.c:246
+#: mutt_sasl.c:245
 msgid "Error setting SASL security properties"
 msgstr "SASL güvenlik özellikleri ayarlanırken hata"
 
-#: mutt_sasl.c:257
+#: mutt_sasl.c:256
 msgid "Error setting SASL external security strength"
 msgstr "SASL dış güvenlik kuvveti ayarlanırken hata"
 
-#: mutt_sasl.c:267
+#: mutt_sasl.c:266
 msgid "Error setting SASL external user name"
 msgstr "SASL dış kullanıcı adı ayarlanırken hata"
 
-#: mutt_socket.c:192
+#: mutt_socket.c:187
 #, c-format
 msgid "Connection to %s closed"
 msgstr "%s soketine yapılan bağlantı kapatıldı"
 
-#: mutt_socket.c:343
+#: mutt_socket.c:338
 msgid "SSL is unavailable."
 msgstr "SSL erişilir durumda değil."
 
-#: mutt_socket.c:375
+#: mutt_socket.c:370
 msgid "Preconnect command failed."
 msgstr "Önceden bağlanma komutu (preconnect) başarısız oldu."
 
-#: mutt_socket.c:481 mutt_socket.c:504
+#: mutt_socket.c:490 mutt_socket.c:513
 #, c-format
 msgid "Error talking to %s (%s)"
 msgstr "%s soketiyle konuşurken hata (%s)"
 
-#: mutt_socket.c:588 mutt_socket.c:647
+#: mutt_socket.c:597 mutt_socket.c:656
 #, c-format
 msgid "Bad IDN \"%s\"."
 msgstr "Hatalı IDN \"%s\"."
 
-#: mutt_socket.c:596 mutt_socket.c:655
+#: mutt_socket.c:605 mutt_socket.c:664
 #, c-format
 msgid "Looking up %s..."
 msgstr "%s aranıyor..."
 
-#: mutt_socket.c:606 mutt_socket.c:665
+#: mutt_socket.c:615 mutt_socket.c:674
 #, c-format
 msgid "Could not find the host \"%s\""
 msgstr "\"%s\" makinesi bulunamadı"
 
-#: mutt_socket.c:612 mutt_socket.c:671
+#: mutt_socket.c:621 mutt_socket.c:680
 #, c-format
 msgid "Connecting to %s..."
 msgstr "%s sunucusuna bağlanılıyor..."
 
-#: mutt_socket.c:695
+#: mutt_socket.c:704
 #, c-format
 msgid "Could not connect to %s (%s)."
 msgstr "%s sunucusuna bağlanılamadı (%s)."
+
+#: mutt_ssl.c:227
+msgid "Unable to create SSL context"
+msgstr "SSL bağlamı oluşturulamıyor"
+
+#: mutt_ssl.c:277
+msgid "Warning: error enabling ssl_verify_partial_chains"
+msgstr "Uyarı: ssl_verify_partial_chains etkinleştirilirken hata"
 
 #. L10N:
 #. The server is not supposed to send data immediately after
 #. confirming STARTTLS.  This warns the user that something
 #. weird is going on.
 #.
-#: mutt_ssl.c:201 mutt_ssl_gnutls.c:232
+#: mutt_ssl.c:332 mutt_ssl_gnutls.c:231
 msgid "Warning: clearing unexpected server data before TLS negotiation"
 msgstr "Uyarı: TLS el sıkışması öncesi beklenmedik sunucu verisi temizleniyor"
 
-#: mutt_ssl.c:276 mutt_ssl.c:558
-msgid "Warning: error enabling ssl_verify_partial_chains"
-msgstr "Uyarı: ssl_verify_partial_chains etkinleştirilirken hata"
-
-#: mutt_ssl.c:362
+#: mutt_ssl.c:397
 msgid "Failed to find enough entropy on your system"
 msgstr "Sisteminizde yeterli dağıntı bulunamadı"
 
-#: mutt_ssl.c:391
+#: mutt_ssl.c:426
 #, c-format
 msgid "Filling entropy pool: %s...\n"
 msgstr "Dağıntı havuzu dolduruluyor: %s...\n"
 
-#: mutt_ssl.c:399
+#: mutt_ssl.c:434
 #, c-format
 msgid "%s has insecure permissions!"
 msgstr "%s güvenilir erişim haklarına sahip değil!"
 
-#: mutt_ssl.c:415
+#: mutt_ssl.c:450
 msgid "SSL disabled due to the lack of entropy"
 msgstr "SSL, dağıntı olmamasından dolayı devre dışı bırakıldı"
-
-#. L10N: an SSL context is a data structure returned by the OpenSSL
-#. *       function SSL_CTX_new().  In this case it returned NULL: an
-#. *       error condition.
-#.
-#: mutt_ssl.c:495
-msgid "Unable to create SSL context"
-msgstr "SSL bağlamı oluşturulamıyor"
 
 #. L10N: This is a warning when trying to set the host name for
 #. * TLS Server Name Indication (SNI).  This allows the server to present
 #. * the correct certificate if it supports multiple hosts.
-#: mutt_ssl.c:621 mutt_ssl_gnutls.c:473
+#: mutt_ssl.c:588 mutt_ssl_gnutls.c:472
 msgid "Warning: unable to set TLS SNI host name"
 msgstr "Uyarı: TLS SNI makine adı ayarlanamıyor"
 
-#: mutt_ssl.c:632
+#: mutt_ssl.c:599
 msgid "I/O error"
 msgstr "Girdi-çıktı hatası"
 
-#: mutt_ssl.c:641
+#: mutt_ssl.c:608
 #, c-format
 msgid "SSL failed: %s"
 msgstr "SSL başarısız oldu: %s"
@@ -4177,83 +4258,87 @@ msgstr "SSL başarısız oldu: %s"
 #. %1$s is version (e.g. "TLSv1.2")
 #. %2$s is cipher_version (e.g. "TLSv1/SSLv3")
 #. %3$s is cipher_name (e.g. "ECDHE-RSA-AES128-GCM-SHA256")
-#: mutt_ssl.c:651
+#: mutt_ssl.c:618
 #, c-format
 msgid "%s connection using %s (%s)"
 msgstr "%2$s kullanarak %1$s bağlantısı (%3$s)"
 
-#: mutt_ssl.c:781
+#: mutt_ssl.c:744
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: mutt_ssl.c:794 mutt_ssl_gnutls.c:661
+#: mutt_ssl.c:757 mutt_ssl_gnutls.c:660
 #, c-format
 msgid "[unable to calculate]"
 msgstr "[hesaplanamıyor]"
 
-#: mutt_ssl.c:812 mutt_ssl_gnutls.c:684
+#: mutt_ssl.c:775 mutt_ssl_gnutls.c:683
 msgid "[invalid date]"
 msgstr "[geçersiz tarih]"
 
-#: mutt_ssl.c:881
+#: mutt_ssl.c:844
 msgid "Server certificate is not yet valid"
 msgstr "Sunucu sertifikası henüz geçerli değil"
 
-#: mutt_ssl.c:891
+#: mutt_ssl.c:854
 msgid "Server certificate has expired"
 msgstr "Sunucu sertifikasının süresi dolmuş"
 
-#: mutt_ssl.c:1040
-msgid "cannot get certificate subject"
-msgstr "sertifika konusu alınamıyor"
-
-#: mutt_ssl.c:1050 mutt_ssl.c:1059
-msgid "cannot get certificate common name"
-msgstr "ortak sertifika adı alınamıyor"
-
-#: mutt_ssl.c:1074
+#: mutt_ssl.c:1001 mutt_ssl.c:1046
 #, c-format
 msgid "certificate owner does not match hostname %s"
 msgstr "sertifika sahibi %s makine adı ile uyuşmuyor"
 
-#: mutt_ssl.c:1181
+#: mutt_ssl.c:1012
+msgid "cannot get certificate subject"
+msgstr "sertifika konusu alınamıyor"
+
+#: mutt_ssl.c:1022 mutt_ssl.c:1031
+msgid "cannot get certificate common name"
+msgstr "ortak sertifika adı alınamıyor"
+
+#: mutt_ssl.c:1151
 #, c-format
 msgid "Certificate host check failed: %s"
 msgstr "Sertifika sahibi denetimi başarısız: %s"
 
-#: mutt_ssl.c:1243 mutt_ssl_gnutls.c:931
+#: mutt_ssl.c:1212 mutt_ssl_gnutls.c:882
+msgid "Untrusted server certificate"
+msgstr "Güvenilmeyen sunucu sertifikası"
+
+#: mutt_ssl.c:1221 mutt_ssl_gnutls.c:937
 msgid "This certificate belongs to:"
 msgstr "Sertifikanın sahibi:"
 
-#: mutt_ssl.c:1252 mutt_ssl_gnutls.c:973
+#: mutt_ssl.c:1230 mutt_ssl_gnutls.c:979
 msgid "This certificate was issued by:"
 msgstr "Sertifikayı veren:"
 
-#: mutt_ssl.c:1261 mutt_ssl_gnutls.c:986
+#: mutt_ssl.c:1239 mutt_ssl_gnutls.c:992
 msgid "This certificate is valid"
 msgstr "Bu sertifika geçerli"
 
-#: mutt_ssl.c:1262 mutt_ssl_gnutls.c:989
+#: mutt_ssl.c:1240 mutt_ssl_gnutls.c:995
 #, c-format
 msgid "   from %s"
 msgstr "   %s tarihinden"
 
-#: mutt_ssl.c:1265 mutt_ssl_gnutls.c:994
+#: mutt_ssl.c:1243 mutt_ssl_gnutls.c:1000
 #, c-format
 msgid "     to %s"
 msgstr "     %s tarihine değin"
 
-#: mutt_ssl.c:1272 mutt_ssl_gnutls.c:1001
+#: mutt_ssl.c:1250 mutt_ssl_gnutls.c:1007
 #, c-format
 msgid "SHA1 Fingerprint: %s"
 msgstr "SHA1 Parmak izi: %s"
 
-#: mutt_ssl.c:1278 mutt_ssl.c:1281 mutt_ssl_gnutls.c:1007
-#: mutt_ssl_gnutls.c:1010
+#: mutt_ssl.c:1256 mutt_ssl.c:1259 mutt_ssl_gnutls.c:1013
+#: mutt_ssl_gnutls.c:1016
 msgid "SHA256 Fingerprint: "
 msgstr "SHA256 Parmak izi: "
 
-#: mutt_ssl.c:1285 mutt_ssl_gnutls.c:1031
+#: mutt_ssl.c:1263 mutt_ssl_gnutls.c:1037
 #, c-format
 msgid "SSL Certificate check (certificate %d of %d in chain)"
 msgstr "SSL Sertifikası denetimi (zincirdeki %d/%d sertifika)"
@@ -4264,31 +4349,31 @@ msgstr "SSL Sertifikası denetimi (zincirdeki %d/%d sertifika)"
 #. * These prompts are the interactive certificate confirmation prompts for
 #. * an OpenSSL connection.
 #.
-#: mutt_ssl.c:1311
+#: mutt_ssl.c:1289
 msgid "roas"
 msgstr "rbha"
 
-#: mutt_ssl.c:1315
+#: mutt_ssl.c:1293
 msgid "(r)eject, accept (o)nce, (a)ccept always, (s)kip"
 msgstr "(r)eddet, (b)ir kez kabul et, (h)er zaman kabul et, (a)tla"
 
-#: mutt_ssl.c:1317 mutt_ssl_gnutls.c:1040
+#: mutt_ssl.c:1295 mutt_ssl_gnutls.c:1046
 msgid "(r)eject, accept (o)nce, (a)ccept always"
 msgstr "(r)eddet, (b)ir kez kabul et, (h)er zaman kabul et"
 
-#: mutt_ssl.c:1322
+#: mutt_ssl.c:1300
 msgid "(r)eject, accept (o)nce, (s)kip"
 msgstr "(r)eddet, (b)ir kez kabul et, (a)tla"
 
-#: mutt_ssl.c:1324 mutt_ssl_gnutls.c:1051
+#: mutt_ssl.c:1302 mutt_ssl_gnutls.c:1057
 msgid "(r)eject, accept (o)nce"
 msgstr "(r)eddet, (b)ir kez kabul et"
 
-#: mutt_ssl.c:1362 mutt_ssl_gnutls.c:1114
+#: mutt_ssl.c:1340 mutt_ssl_gnutls.c:1120
 msgid "Warning: Couldn't save certificate"
 msgstr "Uyarı: Sertifika kaydedilemedi"
 
-#: mutt_ssl.c:1367 mutt_ssl_gnutls.c:1119
+#: mutt_ssl.c:1345 mutt_ssl_gnutls.c:1125
 msgid "Certificate saved"
 msgstr "Sertifika kaydedildi"
 
@@ -4300,57 +4385,57 @@ msgstr "Sertifika kaydedildi"
 #. When using a $ssl_client_cert, GNUTLS may prompt for the password
 #. to decrypt the cert.  %s is the hostname.
 #.
-#: mutt_ssl.c:1428 mutt_ssl_gnutls.c:1278
+#: mutt_ssl.c:1406 mutt_ssl_gnutls.c:1284
 #, c-format
 msgid "Password for %s client cert: "
 msgstr "%s istemci sertifikası için parola: "
 
-#: mutt_ssl_gnutls.c:143 mutt_ssl_gnutls.c:171
+#: mutt_ssl_gnutls.c:142 mutt_ssl_gnutls.c:170
 msgid "Error: no TLS socket open"
 msgstr "Hata: Açık TLS soketi yok"
 
-#: mutt_ssl_gnutls.c:353 mutt_ssl_gnutls.c:397
+#: mutt_ssl_gnutls.c:352 mutt_ssl_gnutls.c:396
 msgid "All available protocols for TLS/SSL connection disabled"
 msgstr "SSL/TLS bağlantısı için mevcut bütün protokoller devre dışı"
 
-#: mutt_ssl_gnutls.c:403
+#: mutt_ssl_gnutls.c:402
 msgid "Explicit ciphersuite selection via $ssl_ciphers not supported"
 msgstr "$ssl_ciphers ile açık ciphersuite seçimi desteklenmiyor"
 
-#: mutt_ssl_gnutls.c:525
+#: mutt_ssl_gnutls.c:524
 #, c-format
 msgid "SSL/TLS connection using %s (%s/%s/%s)"
 msgstr "%s (%s/%s/%s) kullanarak SSL/TLS bağlantısı kuruluyor"
 
-#: mutt_ssl_gnutls.c:755 mutt_ssl_gnutls.c:883
+#: mutt_ssl_gnutls.c:754 mutt_ssl_gnutls.c:889
 msgid "Error initialising gnutls certificate data"
 msgstr "Gnutls sertifika verisi ilklendirilirken hata"
 
-#: mutt_ssl_gnutls.c:762 mutt_ssl_gnutls.c:890
+#: mutt_ssl_gnutls.c:761 mutt_ssl_gnutls.c:896
 msgid "Error processing certificate data"
 msgstr "Sertifika verisi işlenirken hata"
 
-#: mutt_ssl_gnutls.c:1017
+#: mutt_ssl_gnutls.c:1023
 msgid "WARNING: Server certificate is not yet valid"
 msgstr "UYARI: Sunucu sertifikası henüz geçerli değil"
 
-#: mutt_ssl_gnutls.c:1019
+#: mutt_ssl_gnutls.c:1025
 msgid "WARNING: Server certificate has expired"
 msgstr "UYARI: Sunucu sertifikasının süresi dolmuş"
 
-#: mutt_ssl_gnutls.c:1021
+#: mutt_ssl_gnutls.c:1027
 msgid "WARNING: Server certificate has been revoked"
 msgstr "UYARI: Sunucu sertifikası yürürlükten kaldırılmış"
 
-#: mutt_ssl_gnutls.c:1023
+#: mutt_ssl_gnutls.c:1029
 msgid "WARNING: Server hostname does not match certificate"
 msgstr "UYARI: Sunucu makine adı ile sertifika uyuşmuyor"
 
-#: mutt_ssl_gnutls.c:1025
+#: mutt_ssl_gnutls.c:1031
 msgid "WARNING: Signer of server certificate is not a CA"
 msgstr "UYARI: Sunucu sertifikasını imzalayan bir CA değil"
 
-#: mutt_ssl_gnutls.c:1028
+#: mutt_ssl_gnutls.c:1034
 msgid "Warning: Server certificate was signed using an insecure algorithm"
 msgstr "Uyarı: Sunucu sertifikası güvenli olmayan bir algoritma ile imzalanmış"
 
@@ -4360,7 +4445,7 @@ msgstr "Uyarı: Sunucu sertifikası güvenli olmayan bir algoritma ile imzalanm�
 #. * This is an interactive certificate confirmation prompt for
 #. * a GNUTLS connection.
 #.
-#: mutt_ssl_gnutls.c:1047
+#: mutt_ssl_gnutls.c:1053
 msgid "roa"
 msgstr "rbh"
 
@@ -4370,15 +4455,15 @@ msgstr "rbh"
 #. * These is an interactive certificate confirmation prompt for
 #. * a GNUTLS connection.
 #.
-#: mutt_ssl_gnutls.c:1058
+#: mutt_ssl_gnutls.c:1064
 msgid "ro"
 msgstr "rb"
 
-#: mutt_ssl_gnutls.c:1175 mutt_ssl_gnutls.c:1213
+#: mutt_ssl_gnutls.c:1181 mutt_ssl_gnutls.c:1219
 msgid "Unable to get certificate from peer"
 msgstr "Karşı taraftan sertifika alınamadı"
 
-#: mutt_ssl_gnutls.c:1177
+#: mutt_ssl_gnutls.c:1183
 #, c-format
 msgid "Certificate verification error (%s)"
 msgstr "Sertifika doğrulama hatası (%s)"
@@ -4399,46 +4484,60 @@ msgid "Tunnel error talking to %s: %s"
 msgstr "%s ile konuşurken tünel hatası: %s"
 
 #. L10N:
+#. * A percentage value, for example 32%.  This is used in
+#. * the index status line and pager status line.
+#. * Note the %d is the number and %% is a percentage sign.
+#. * You can reverse the order and/or substitute a different symbol
+#. * that your locale uses, for example:
+#. *   "%%%d"  which would generate "%32"
+#. *   "%d %%" which would generate "32 %"
+#.
+#: muttlib.c:1224
+#, c-format
+msgid "%d%%"
+msgstr "%%%d"
+
+#. L10N:
 #. Means "The path you specified as the destination file is a directory."
 #. See the msgid "Save to file: " (alias.c, recvattach.c)
-#: muttlib.c:1282
+#: muttlib.c:1306
 msgid "File is a directory, save under it? [(y)es, (n)o, (a)ll]"
 msgstr ""
 "Dosya bir dizin; bu dizinin altına kaydedilsin mi? [(e)vet, (h)ayır, (t)ümü]"
 
-#: muttlib.c:1282
+#: muttlib.c:1306
 msgid "yna"
 msgstr "eht"
 
 #. L10N:
 #. Means "The path you specified as the destination file is a directory."
 #. See the msgid "Save to file: " (alias.c, recvattach.c)
-#: muttlib.c:1301
+#: muttlib.c:1325
 msgid "File is a directory, save under it?"
 msgstr "Dosya bir dizin; bu dizin altına kaydedilsin mi?"
 
-#: muttlib.c:1306
+#: muttlib.c:1330
 msgid "File under directory: "
 msgstr "Dosyayı dizin altına kaydet: "
 
-#: muttlib.c:1320
+#: muttlib.c:1344
 msgid "File exists, (o)verwrite, (a)ppend, or (c)ancel?"
 msgstr "Dosya zaten var, ü(z)erine yaz, (e)kle, i(p)tal?"
 
-#: muttlib.c:1320
+#: muttlib.c:1344
 msgid "oac"
 msgstr "zep"
 
-#: muttlib.c:1984
+#: muttlib.c:2018
 msgid "Can't save message to POP mailbox."
 msgstr "İleti POP posta kutusuna kaydedilemiyor."
 
-#: muttlib.c:1994
+#: muttlib.c:2028
 #, c-format
 msgid "Append message(s) to %s?"
 msgstr "İleti(ler) %s ögesine iliştirilsin mi?"
 
-#: muttlib.c:2008
+#: muttlib.c:2042
 #, c-format
 msgid "%s is not a mailbox!"
 msgstr "%s bir posta kutusu değil!"
@@ -4472,12 +4571,12 @@ msgid "Waiting for flock attempt... %d"
 msgstr "\"flock\" kilidi için bekleniyor... %d"
 
 #. L10N: Displayed if a mailbox sync fails
-#: mx.c:770
+#: mx.c:769
 #, c-format
 msgid "Unable to write %s!"
 msgstr "%s yazılamıyor!"
 
-#: mx.c:805
+#: mx.c:804
 msgid "message(s) not deleted"
 msgstr "ileti(ler) silinmedi"
 
@@ -4485,99 +4584,99 @@ msgstr "ileti(ler) silinmedi"
 #. Displayed if appending to $trash fails when syncing or closing
 #. a mailbox.
 #.
-#: mx.c:834
+#: mx.c:833
 msgid "Unable to append to trash folder"
 msgstr "Çöp dizinine iliştirilemiyor"
 
-#: mx.c:843
+#: mx.c:842
 msgid "Can't open trash folder"
 msgstr "Çöp klasörü açılamıyor"
 
-#: mx.c:912
+#: mx.c:911
 #, c-format
 msgid "Move %d read messages to %s?"
 msgstr "Okunmuş %d ileti %s konumuna taşınsın mı?"
 
-#: mx.c:929 mx.c:1244
+#: mx.c:928 mx.c:1243
 #, c-format
 msgid "Purge %d deleted message?"
 msgstr "Silinmiş %d ileti tümüyle kaldırılsın mı?"
 
-#: mx.c:929 mx.c:1244
+#: mx.c:928 mx.c:1243
 #, c-format
 msgid "Purge %d deleted messages?"
 msgstr "Silinmiş %d ileti tümüyle kaldırılsın mı?"
 
-#: mx.c:950
+#: mx.c:949
 #, c-format
 msgid "Moving read messages to %s..."
 msgstr "Okunmuş iletiler %s posta kutusuna taşınıyor..."
 
-#: mx.c:1011 mx.c:1235
+#: mx.c:1010 mx.c:1234
 msgid "Mailbox is unchanged."
 msgstr "Posta kutusunda değişiklik yok."
 
-#: mx.c:1067
+#: mx.c:1066
 #, c-format
 msgid "%d kept, %d moved, %d deleted."
 msgstr "%d kaldı, %d taşındı, %d silindi."
 
-#: mx.c:1070 mx.c:1296
+#: mx.c:1069 mx.c:1295
 #, c-format
 msgid "%d kept, %d deleted."
 msgstr "%d kaldı, %d silindi."
 
-#: mx.c:1219
+#: mx.c:1218
 #, c-format
 msgid " Press '%s' to toggle write"
 msgstr " Yazılabilir yapmak için '%s' düğmesine basın"
 
-#: mx.c:1221
+#: mx.c:1220
 msgid "Use 'toggle-write' to re-enable write!"
 msgstr "'toggle-write' komutunu kullanarak yeniden yazılabilir yapabilirsiniz!"
 
-#: mx.c:1223
+#: mx.c:1222
 #, c-format
 msgid "Mailbox is marked unwritable. %s"
 msgstr "Posta kutusu yazılamaz yapıldı. %s"
 
-#: mx.c:1290
+#: mx.c:1289
 msgid "Mailbox checkpointed."
 msgstr "Posta kutusu denetlendi."
 
-#: pager.c:1738
+#: pager.c:1754
 msgid "PrevPg"
 msgstr "ÖnckSyf"
 
-#: pager.c:1739
+#: pager.c:1755
 msgid "NextPg"
 msgstr "SonrSyf"
 
-#: pager.c:1743
+#: pager.c:1759
 msgid "View Attachm."
 msgstr "Eki Aç"
 
-#: pager.c:1746
+#: pager.c:1762
 msgid "Next"
 msgstr "Sonraki"
 
-#: pager.c:2262 pager.c:2293 pager.c:2326 pager.c:2687
+#: pager.c:2284 pager.c:2315 pager.c:2348 pager.c:2709
 msgid "Bottom of message is shown."
 msgstr "İletinin sonu gösteriliyor."
 
-#: pager.c:2278 pager.c:2300 pager.c:2307 pager.c:2315
+#: pager.c:2300 pager.c:2322 pager.c:2329 pager.c:2337
 msgid "Top of message is shown."
 msgstr "İletinin başı gösteriliyor."
 
-#: pager.c:2551
+#: pager.c:2573
 msgid "Help is currently being shown."
 msgstr "Şu anda yardım gösteriliyor."
 
-#: pager.c:2594 pager.c:2627
+#: pager.c:2616 pager.c:2649
 msgid "No more unquoted text after quoted text."
 msgstr "Alıntı metnini takip eden normal metnin sonu."
 
-#: pager.c:2611
+#: pager.c:2633
 msgid "No more quoted text."
 msgstr "Alıntı metni sonu."
 
@@ -4585,7 +4684,7 @@ msgstr "Alıntı metni sonu."
 #. Displayed if <skip-headers> is invoked in the pager, but we are
 #. already past the headers
 #.
-#: pager.c:2648
+#: pager.c:2670
 msgid "Already skipped past headers."
 msgstr "Üstbilgiden sonrasına zaten atlandı."
 
@@ -4595,221 +4694,222 @@ msgstr "Üstbilgiden sonrasına zaten atlandı."
 #. (I don't think this is actually possible in Mutt's code, but
 #. display some kind of message in case it somehow occurs.)
 #.
-#: pager.c:2667
+#: pager.c:2689
 msgid "No text past headers."
 msgstr "Üstbilgi sonrasında metin yok."
 
-#: parse.c:715
+#: parse.c:720
 msgid "multipart message has no boundary parameter!"
 msgstr "çok parçalı iletinin sınırlama parametresi yok!"
 
 #. L10N:
 #. Pattern Completion Menu description for ~A
 #.
-#: pattern.c:71
+#: pattern.c:70
 msgid "all messages"
 msgstr "tüm iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~b
 #.
-#: pattern.c:76
+#: pattern.c:75
 msgid "messages whose body matches EXPR"
 msgstr "gövdesi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~B
 #.
-#: pattern.c:81
+#: pattern.c:80
 msgid "messages whose body or headers match EXPR"
 msgstr "gövdesi veya üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~c
 #.
-#: pattern.c:86
+#: pattern.c:85
 msgid "messages whose CC header matches EXPR"
 msgstr "Kopya üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~C
 #.
-#: pattern.c:91
+#: pattern.c:90
 msgid "messages whose recipient matches EXPR"
 msgstr "alıcısı İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~d
 #.
-#: pattern.c:96
+#: pattern.c:95
 msgid "messages sent in DATERANGE"
 msgstr "TARİHERİMİ aralığında gönderilen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~D
 #.
-#: pattern.c:101
+#: pattern.c:100
 msgid "deleted messages"
 msgstr "silinen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~e
 #.
-#: pattern.c:106
+#: pattern.c:105
 msgid "messages whose Sender header matches EXPR"
 msgstr "Gönderen üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~E
 #.
-#: pattern.c:111
+#: pattern.c:110
 msgid "expired messages"
 msgstr "süresi dolmuş iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~f
 #.
-#: pattern.c:116
+#: pattern.c:115
 msgid "messages whose From header matches EXPR"
 msgstr "Kimden üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~F
 #.
-#: pattern.c:121
+#: pattern.c:120
 msgid "flagged messages"
 msgstr "bayraklı iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~g
 #.
-#: pattern.c:126
+#: pattern.c:125
 msgid "cryptographically signed messages"
 msgstr "şifreyle imzalanan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~G
 #.
-#: pattern.c:131
+#: pattern.c:130
 msgid "cryptographically encrypted messages"
 msgstr "şifrelenmiş iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~h
 #.
-#: pattern.c:136
+#: pattern.c:135
 msgid "messages whose header matches EXPR"
 msgstr "üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~H
 #.
-#: pattern.c:141
+#: pattern.c:140
 msgid "messages whose spam tag matches EXPR"
 msgstr "istenmeyen etiketi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~i
 #.
-#: pattern.c:146
+#: pattern.c:145
 msgid "messages whose Message-ID matches EXPR"
 msgstr "Message-ID'si İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~k
 #.
-#: pattern.c:151
+#: pattern.c:150
 msgid "messages which contain PGP key"
 msgstr "PGP anahtarı içeren iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~l
 #.
-#: pattern.c:156
+#: pattern.c:155
 msgid "messages addressed to known mailing lists"
 msgstr "bilinen posta listelerine hitap eden iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~L
 #.
-#: pattern.c:161
-msgid "messages whose From/Sender/To/CC matches EXPR"
-msgstr "Kimden/Gönderen/Kime/Kopya bilgileri İFADE ile eşleşen iletiler"
+#: pattern.c:160
+msgid "messages whose From/Sender/To/CC/BCC matches EXPR"
+msgstr ""
+"Kimden/Gönderen/Kime/Kopya/Gizli Kopya bilgileri İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~m
 #.
-#: pattern.c:166
+#: pattern.c:165
 msgid "messages whose number is in RANGE"
 msgstr "numarası ERİM içinde olan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~M
 #.
-#: pattern.c:171
+#: pattern.c:170
 msgid "messages with a Content-Type matching EXPR"
 msgstr "Content-Type'ı İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~n
 #.
-#: pattern.c:176
+#: pattern.c:175
 msgid "messages whose score is in RANGE"
 msgstr "skoru ERİM içinde olan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~N
 #.
-#: pattern.c:181
+#: pattern.c:180
 msgid "new messages"
 msgstr "yeni iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~O
 #.
-#: pattern.c:186
+#: pattern.c:185
 msgid "old messages"
 msgstr "eski iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~p
 #.
-#: pattern.c:191
+#: pattern.c:190
 msgid "messages addressed to you"
 msgstr "size gönderilen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~P
 #.
-#: pattern.c:196
+#: pattern.c:195
 msgid "messages from you"
 msgstr "sizden gelen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~Q
 #.
-#: pattern.c:201
+#: pattern.c:200
 msgid "messages which have been replied to"
 msgstr "yanıtlanan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~r
 #.
-#: pattern.c:206
+#: pattern.c:205
 msgid "messages received in DATERANGE"
 msgstr "TARİHERİMİ aralığında alınan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~R
 #.
-#: pattern.c:211
+#: pattern.c:210
 msgid "already read messages"
 msgstr "halihazırda okunmuş iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~s
 #.
-#: pattern.c:216
+#: pattern.c:215
 msgid "messages whose Subject header matches EXPR"
 msgstr "konu üstbilgisi İFADE ile eşleşen iletiler"
 
@@ -4824,114 +4924,114 @@ msgstr "konu üstbilgisi İFADE ile eşleşen iletiler"
 #. The ~S pattern will select those "out of date/incorrect" emails
 #. referenced by another email's Supersedes header.
 #.
-#: pattern.c:229
+#: pattern.c:228
 msgid "superseded messages"
 msgstr "yerine başkası gelen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~t
 #.
-#: pattern.c:234
+#: pattern.c:233
 msgid "messages whose To header matches EXPR"
 msgstr "kime üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~T
 #.
-#: pattern.c:239
+#: pattern.c:238
 msgid "tagged messages"
 msgstr "imli iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~u
 #.
-#: pattern.c:244
+#: pattern.c:243
 msgid "messages addressed to subscribed mailing lists"
 msgstr "abone olunmuş posta listelerine hitap eden iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~U
 #.
-#: pattern.c:249
+#: pattern.c:248
 msgid "unread messages"
 msgstr "okunmamış iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~v
 #.
-#: pattern.c:254
+#: pattern.c:253
 msgid "messages in collapsed threads"
 msgstr "kapalı ilmeklerdeki iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~V
 #.
-#: pattern.c:259
+#: pattern.c:258
 msgid "cryptographically verified messages"
 msgstr "şifreli olarak doğrulanan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~x
 #.
-#: pattern.c:264
+#: pattern.c:263
 msgid "messages whose References header matches EXPR"
 msgstr "Başvurular üstbilgisi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~X
 #.
-#: pattern.c:269
+#: pattern.c:268
 msgid "messages with RANGE attachments"
 msgstr "ERİM eki olan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~y
 #.
-#: pattern.c:274
+#: pattern.c:273
 msgid "messages whose X-Label header matches EXPR"
 msgstr "X-Label etiketi İFADE ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~z
 #.
-#: pattern.c:279
+#: pattern.c:278
 msgid "messages whose size is in RANGE"
 msgstr "boyutu ERİM içinde olan iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~=
 #.
-#: pattern.c:284
+#: pattern.c:283
 msgid "duplicated messages"
 msgstr "yinelenmiş iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~$
 #.
-#: pattern.c:289
+#: pattern.c:288
 msgid "unreferenced messages"
 msgstr "başvurulmamış iletiler"
 
-#: pattern.c:537 pattern.c:1028
+#: pattern.c:535 pattern.c:1026
 #, c-format
 msgid "Error in expression: %s"
 msgstr "İfadede hata: %s"
 
-#: pattern.c:543 pattern.c:1033
+#: pattern.c:541 pattern.c:1031
 msgid "Empty expression"
 msgstr "Boş ifade"
 
-#: pattern.c:695 pattern.c:710
+#: pattern.c:693 pattern.c:708
 #, c-format
 msgid "Invalid day of month: %s"
 msgstr "Geçersiz ayın günü: %s"
 
-#: pattern.c:700 pattern.c:724
+#: pattern.c:698 pattern.c:722
 #, c-format
 msgid "Invalid month: %s"
 msgstr "Geçersiz ay: %s"
 
-#: pattern.c:886
+#: pattern.c:884
 #, c-format
 msgid "Invalid relative date: %s"
 msgstr "Geçersiz göreceli tarih: %s"
@@ -4941,7 +5041,7 @@ msgstr "Geçersiz göreceli tarih: %s"
 #. was invoked when Mutt was compiled without crypto support.
 #. %c is the pattern character, i.e. "g".
 #.
-#: pattern.c:1094
+#: pattern.c:1092
 #, c-format
 msgid "Pattern modifier '~%c' is disabled."
 msgstr "Dizgi değiştiricisi '~%c' devre dışı."
@@ -4950,88 +5050,88 @@ msgstr "Dizgi değiştiricisi '~%c' devre dışı."
 #. An unknown pattern modifier was somehow invoked.  This
 #. shouldn't be possible unless there is a bug.
 #.
-#: pattern.c:1102 pattern.c:1800
+#: pattern.c:1100 pattern.c:1798
 #, c-format
 msgid "error: unknown op %d (report this error)."
 msgstr "hata: Bilinmeyen işlem kodu %d (bu hatayı bildirin)."
 
-#: pattern.c:1168 pattern.c:1390
+#: pattern.c:1166 pattern.c:1388
 msgid "empty pattern"
 msgstr "boş dizgi"
 
-#: pattern.c:1198 pattern.c:1382
+#: pattern.c:1196 pattern.c:1380
 #, c-format
 msgid "error in pattern at: %s"
 msgstr "dizgideki hata konumu: %s"
 
-#: pattern.c:1225
+#: pattern.c:1223
 #, c-format
 msgid "missing pattern: %s"
 msgstr "eksik dizgi: %s"
 
-#: pattern.c:1244
+#: pattern.c:1242
 #, c-format
 msgid "mismatched brackets: %s"
 msgstr "eşleşmeyen ayraçlar: %s"
 
-#: pattern.c:1304
+#: pattern.c:1302
 #, c-format
 msgid "%c: invalid pattern modifier"
 msgstr "%c: Geçersiz dizgi değiştiricisi"
 
-#: pattern.c:1310
+#: pattern.c:1308
 #, c-format
 msgid "%c: not supported in this mode"
 msgstr "%c: Bu kipte desteklenmiyor"
 
-#: pattern.c:1327
+#: pattern.c:1325
 msgid "missing parameter"
 msgstr "eksik parametre"
 
-#: pattern.c:1355
+#: pattern.c:1353
 #, c-format
 msgid "mismatched parenthesis: %s"
 msgstr "eşleşmeyen parantezler: %s"
 
-#: pattern.c:1891 pattern.c:2059
+#: pattern.c:1889 pattern.c:2057
 msgid "Compiling search pattern..."
 msgstr "Arama dizgisi derleniyor..."
 
-#: pattern.c:1910
+#: pattern.c:1908
 msgid "Executing command on matching messages..."
 msgstr "Komut, eşleşen bütün iletilerde çalıştırılıyor..."
 
-#: pattern.c:1993
+#: pattern.c:1991
 msgid "No messages matched criteria."
 msgstr "Dizgiye uygun ileti bulunamadı."
 
-#: pattern.c:2008 pattern.c:2150
+#: pattern.c:2006 pattern.c:2148
 msgid "Search interrupted."
 msgstr "Arama iptal edildi."
 
-#: pattern.c:2094
+#: pattern.c:2092
 msgid "Searching..."
 msgstr "Aranıyor..."
 
-#: pattern.c:2107
+#: pattern.c:2105
 msgid "Search hit bottom without finding match"
 msgstr "Arama hiçbir şey bulunamadan sona erişti"
 
-#: pattern.c:2118
+#: pattern.c:2116
 msgid "Search hit top without finding match"
 msgstr "Arama hiçbir şey bulunamadan başa erişti"
 
 #. L10N:
 #. Pattern completion menu title
 #.
-#: pattern.c:2236
+#: pattern.c:2234
 msgid "Patterns"
 msgstr "Dizgiler"
 
 #. L10N:
 #. Pattern Completion Menu argument type: a regular expression
 #.
-#: pattern.c:2258
+#: pattern.c:2256
 msgid "EXPR"
 msgstr "İFADE"
 
@@ -5039,7 +5139,7 @@ msgstr "İFADE"
 #. Pattern Completion Menu argument type: a numeric range.
 #. Used by ~m, ~n, ~X, ~z.
 #.
-#: pattern.c:2265
+#: pattern.c:2263
 msgid "RANGE"
 msgstr "ERİM"
 
@@ -5047,7 +5147,7 @@ msgstr "ERİM"
 #. Pattern Completion Menu argument type: a date range
 #. Used by ~d, ~r.
 #.
-#: pattern.c:2272
+#: pattern.c:2270
 msgid "DATERANGE"
 msgstr "TARİHERİMİ"
 
@@ -5055,44 +5155,44 @@ msgstr "TARİHERİMİ"
 #. Pattern Completion Menu argument type: a nested pattern.
 #. Used by ~(), ~<(), ~>().
 #.
-#: pattern.c:2288
+#: pattern.c:2286
 msgid "PATTERN"
 msgstr "DİZGİ"
 
 #. L10N:
 #. Pattern Completion Menu description for ~()
 #.
-#: pattern.c:2297
+#: pattern.c:2295
 msgid "messages in threads containing messages matching PATTERN"
 msgstr "ilmeklerdeki DİZGİ ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~<()
 #.
-#: pattern.c:2307
+#: pattern.c:2305
 msgid "messages whose immediate parent matches PATTERN"
 msgstr "ilk üst ögesi DİZGİ ile eşleşen iletiler"
 
 #. L10N:
 #. Pattern Completion Menu description for ~>()
 #.
-#: pattern.c:2317
+#: pattern.c:2315
 msgid "messages having an immediate child matching PATTERN"
 msgstr "ilk alt ögesi DİZGİ ile eşleşen iletiler"
 
-#: pgp.c:89
+#: pgp.c:86
 msgid "Enter PGP passphrase:"
 msgstr "PGP anahtar parolasını girin:"
 
-#: pgp.c:103
+#: pgp.c:100
 msgid "PGP passphrase forgotten."
 msgstr "PGP anahtar parolası unutuldu."
 
-#: pgp.c:529
+#: pgp.c:521
 msgid "[-- Error: unable to create PGP subprocess! --]\n"
 msgstr "[-- Hata: PGP alt süreci oluşturulamadı! --]\n"
 
-#: pgp.c:580 pgp.c:862 pgp.c:1165
+#: pgp.c:572 pgp.c:868 pgp.c:1170
 msgid ""
 "[-- End of PGP output --]\n"
 "\n"
@@ -5100,7 +5200,7 @@ msgstr ""
 "[-- PGP çıktısı sonu --]\n"
 "\n"
 
-#: pgp.c:603 pgp.c:663
+#: pgp.c:595 pgp.c:669
 msgid "Could not decrypt PGP message"
 msgstr "Şifrelenmiş PGP iletisi çözülemedi"
 
@@ -5108,15 +5208,15 @@ msgstr "Şifrelenmiş PGP iletisi çözülemedi"
 #. (not encrypting) something and (2) it is a plaintext. So the
 #. message does not mean "You failed to encrypt the message."
 #.
-#: pgp.c:669
+#: pgp.c:675
 msgid "PGP message is not encrypted."
 msgstr "PGP iletisi şifrelenmemiş."
 
-#: pgp.c:914
+#: pgp.c:920
 msgid "Internal error.  Please submit a bug report."
 msgstr "İç hata. Lütfen bir hata kaydı açın."
 
-#: pgp.c:977
+#: pgp.c:981
 msgid ""
 "[-- Error: could not create a PGP subprocess! --]\n"
 "\n"
@@ -5124,11 +5224,11 @@ msgstr ""
 "[-- Hata: PGP alt süreci oluşturulamadı! --]\n"
 "\n"
 
-#: pgp.c:1012 pgp.c:1032 smime.c:1964
+#: pgp.c:1016 pgp.c:1037 smime.c:1962
 msgid "Decryption failed"
 msgstr "Şifre çözme başarısız"
 
-#: pgp.c:1224
+#: pgp.c:1229
 msgid ""
 "[-- Error: decryption failed --]\n"
 "\n"
@@ -5136,26 +5236,26 @@ msgstr ""
 "[-- Hata: Şifre çözülemedi --]\n"
 "\n"
 
-#: pgp.c:1281
+#: pgp.c:1297
 msgid "Can't open PGP subprocess!"
 msgstr "PGP alt süreci açılamıyor!"
 
-#: pgp.c:1720
+#: pgp.c:1763
 msgid "Can't invoke PGP"
 msgstr "PGP çalıştırılamıyor"
 
-#: pgp.c:1831
+#: pgp.c:1875
 #, c-format
 msgid "PGP (s)ign, sign (a)s, %s format, (c)lear, or (o)ppenc mode off? "
 msgstr ""
 "PGP im(z)ala, f(a)rklı imzala, %s biçimi, (t)emizle veya (o)ppenc kipi "
 "kapalı? "
 
-#: pgp.c:1832 pgp.c:1862 pgp.c:1884
+#: pgp.c:1876 pgp.c:1906 pgp.c:1928
 msgid "PGP/M(i)ME"
 msgstr "PGP/M(i)ME"
 
-#: pgp.c:1832 pgp.c:1862 pgp.c:1884
+#: pgp.c:1876 pgp.c:1906 pgp.c:1928
 msgid "(i)nline"
 msgstr "satır(i)çi"
 
@@ -5163,19 +5263,19 @@ msgstr "satır(i)çi"
 #. 'clear'.  Please use a corresponding letter in your language.
 #. Alternatively, you may duplicate the letter 'c' is translated to.
 #. This comment also applies to the five following letter sequences.
-#: pgp.c:1838
+#: pgp.c:1882
 msgid "safcoi"
 msgstr "zatto"
 
-#: pgp.c:1843
+#: pgp.c:1887
 msgid "PGP (s)ign, sign (a)s, (c)lear, or (o)ppenc mode off? "
 msgstr "PGP im(z)ala, f(a)rklı imzala, (t)emizle veya (o)ppenc kipi kapalı? "
 
-#: pgp.c:1844
+#: pgp.c:1888
 msgid "safco"
 msgstr "zatto"
 
-#: pgp.c:1861
+#: pgp.c:1905
 #, c-format
 msgid ""
 "PGP (e)ncrypt, (s)ign, sign (a)s, (b)oth, %s format, (c)lear, or (o)ppenc "
@@ -5184,36 +5284,36 @@ msgstr ""
 "PGP şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, %s biçimi, (t)emizle "
 "veya (o)ppenc kipi? "
 
-#: pgp.c:1864
+#: pgp.c:1908
 msgid "esabfcoi"
 msgstr "rzakttoi"
 
-#: pgp.c:1869
+#: pgp.c:1913
 msgid "PGP (e)ncrypt, (s)ign, sign (a)s, (b)oth, (c)lear, or (o)ppenc mode? "
 msgstr ""
 "PGP şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, (t)emizle veya "
 "(o)ppenc kipi? "
 
-#: pgp.c:1870
+#: pgp.c:1914
 msgid "esabfco"
 msgstr "rzaktto"
 
-#: pgp.c:1883
+#: pgp.c:1927
 #, c-format
 msgid "PGP (e)ncrypt, (s)ign, sign (a)s, (b)oth, %s format, or (c)lear? "
 msgstr ""
 "PGP şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de, %s biçimi veya "
 "(t)emizle? "
 
-#: pgp.c:1886
+#: pgp.c:1930
 msgid "esabfci"
 msgstr "rzaktti"
 
-#: pgp.c:1891
+#: pgp.c:1935
 msgid "PGP (e)ncrypt, (s)ign, sign (a)s, (b)oth, or (c)lear? "
 msgstr "PGP şif(r)ele, im(z)ala, f(a)rklı imzala, i(k)isi de veya (t)emizle? "
 
-#: pgp.c:1892
+#: pgp.c:1936
 msgid "esabfc"
 msgstr "rzaktt"
 
@@ -5221,26 +5321,26 @@ msgstr "rzaktt"
 msgid "Fetching PGP key..."
 msgstr "PGP anahtarı getiriliyor..."
 
-#: pgpkey.c:492
+#: pgpkey.c:495
 msgid "All matching keys are expired, revoked, or disabled."
 msgstr ""
 "Eşleşen tüm anahtarların süresi dolmuş, yürürlükten kalkmış veya devre dışı."
 
-#: pgpkey.c:534
+#: pgpkey.c:537
 #, c-format
 msgid "PGP keys matching <%s>."
 msgstr "<%s> ile eşleşen PGP anahtarları."
 
-#: pgpkey.c:536
+#: pgpkey.c:539
 #, c-format
 msgid "PGP keys matching \"%s\"."
 msgstr "\"%s\" ile eşleşen PGP anahtarları."
 
-#: pgpkey.c:553 pgpkey.c:748
+#: pgpkey.c:556 pgpkey.c:751
 msgid "Can't open /dev/null"
 msgstr "/dev/null açılamıyor"
 
-#: pgpkey.c:779
+#: pgpkey.c:782
 #, c-format
 msgid "PGP Key %s."
 msgstr "PGP Anahtarı %s."
@@ -5253,63 +5353,63 @@ msgstr "TOP komutu sunucu tarafından desteklenmiyor."
 msgid "Can't write header to temporary file!"
 msgstr "Geçici dosyaya üstbilgi yazılamıyor!"
 
-#: pop.c:304 pop_lib.c:213
+#: pop.c:305 pop_lib.c:213
 msgid "Command UIDL is not supported by server."
 msgstr "UIDL komutu sunucu tarafından desteklenmiyor."
 
-#: pop.c:324
+#: pop.c:325
 #, c-format
 msgid "%d message(s) have been lost. Try reopening the mailbox."
 msgstr "%d ileti kayboldu. Posta kutusunu yeniden açmayı deneyin."
 
-#: pop.c:439 pop.c:882
+#: pop.c:440 pop.c:902
 #, c-format
 msgid "%s is an invalid POP path"
 msgstr "%s geçerli bir POP yolu değil"
 
-#: pop.c:483
+#: pop.c:484
 msgid "Fetching list of messages..."
 msgstr "İleti listesi getiriliyor..."
 
-#: pop.c:658
+#: pop.c:678
 msgid "Can't write message to temporary file!"
 msgstr "İleti geçici bir dosyaya yazılamıyor!"
 
-#: pop.c:743
+#: pop.c:763
 msgid "Marking messages deleted..."
 msgstr "İletiler silindi olarak imleniyor..."
 
-#: pop.c:821 pop.c:902
+#: pop.c:841 pop.c:922
 msgid "Checking for new messages..."
 msgstr "Yeni iletiler denetleniyor..."
 
-#: pop.c:866
+#: pop.c:886
 msgid "POP host is not defined."
 msgstr "POP sunucusu tanımlanmamış."
 
-#: pop.c:930
+#: pop.c:950
 msgid "No new mail in POP mailbox."
 msgstr "POP posta kutusunda yeni posta yok."
 
-#: pop.c:937
+#: pop.c:957
 msgid "Delete messages from server?"
 msgstr "İletiler sunucudan silinsin mi?"
 
-#: pop.c:939
+#: pop.c:959
 #, c-format
 msgid "Reading new messages (%d bytes)..."
 msgstr "Yeni iletiler okunuyor (%d bayt)..."
 
-#: pop.c:981
+#: pop.c:1001
 msgid "Error while writing mailbox!"
 msgstr "Posta kutusu yazılırken hata!"
 
-#: pop.c:985
+#: pop.c:1005
 #, c-format
 msgid "%s [%d of %d messages read]"
 msgstr "%1$s [ %3$d iletiden %2$d ileti okundu]"
 
-#: pop.c:1008 pop_lib.c:379
+#: pop.c:1029 pop_lib.c:379
 msgid "Server closed connection!"
 msgstr "Sunucu bağlantıyı kesti!"
 
@@ -5317,23 +5417,23 @@ msgstr "Sunucu bağlantıyı kesti!"
 msgid "Authenticating (SASL)..."
 msgstr "Doğrulanıyor (SASL)..."
 
-#: pop_auth.c:322
+#: pop_auth.c:344
 msgid "POP timestamp is invalid!"
 msgstr "POP zaman damgası geçersiz!"
 
-#: pop_auth.c:327
+#: pop_auth.c:349
 msgid "Authenticating (APOP)..."
 msgstr "Doğrulanıyor (APOP)..."
 
-#: pop_auth.c:350
+#: pop_auth.c:372
 msgid "APOP authentication failed."
 msgstr "APOP doğrulaması başarısız oldu."
 
-#: pop_auth.c:389
+#: pop_auth.c:411
 msgid "Command USER is not supported by server."
 msgstr "Sunucu USER komutunu desteklemiyor."
 
-#: pop_auth.c:478
+#: pop_auth.c:500
 msgid "Authentication failed."
 msgstr "Kimlik doğrulaması başarısız."
 
@@ -5399,15 +5499,15 @@ msgstr "Arma Oluştur"
 msgid "Waiting for response..."
 msgstr "Yanıt bekleniyor..."
 
-#: query.c:272 query.c:301
+#: query.c:280 query.c:309
 msgid "Query command not defined."
 msgstr "Sorgulama komutu tanımlı değil."
 
-#: query.c:331 query.c:364
+#: query.c:339 query.c:372
 msgid "Query: "
 msgstr "Sorgu: "
 
-#: query.c:339 query.c:373
+#: query.c:347 query.c:381
 #, c-format
 msgid "Query '%s'"
 msgstr "'%s' ögesini sorgula"
@@ -5430,11 +5530,11 @@ msgstr "Yazdır"
 msgid "Convert attachment from %s to %s?"
 msgstr "Ek kodlaması %s -> %s olarak dönüştürülsün mü?"
 
-#: recvattach.c:592
+#: recvattach.c:611
 msgid "Saving..."
 msgstr "Kaydediliyor..."
 
-#: recvattach.c:596 recvattach.c:742
+#: recvattach.c:615 recvattach.c:767
 msgid "Attachment saved."
 msgstr "Ek kaydedildi."
 
@@ -5444,71 +5544,71 @@ msgstr "Ek kaydedildi."
 #. doesn't point to a directory, or the value didn't exist but
 #. couldn't be created.
 #.
-#: recvattach.c:667
+#: recvattach.c:691
 #, c-format
 msgid "Unable to save attachments to %s.  Using cwd"
 msgstr "Posta ekleri %s konumuna kaydedilemiyor; cwd kullanılıyor"
 
-#: recvattach.c:766
+#: recvattach.c:792
 #, c-format
 msgid "WARNING!  You are about to overwrite %s, continue?"
 msgstr "UYARI! %s dosyasının üzerine yazılacak, sürdürülsün mü?"
 
-#: recvattach.c:783
+#: recvattach.c:809
 msgid "Attachment filtered."
 msgstr "Ek, süzgeçten geçirildi."
 
-#: recvattach.c:920
+#: recvattach.c:946
 msgid "Filter through: "
 msgstr "Şuradan süz: "
 
-#: recvattach.c:920
+#: recvattach.c:946
 msgid "Pipe to: "
 msgstr "Şuraya veri yolu yap: "
 
-#: recvattach.c:965
+#: recvattach.c:991
 #, c-format
 msgid "I don't know how to print %s attachments!"
 msgstr "%s ekin nasıl yazdırılacağını bilmiyorum!"
 
-#: recvattach.c:1035
+#: recvattach.c:1061
 msgid "Print tagged attachment(s)?"
 msgstr "İmli ek(ler) yazdırılsın mı?"
 
-#: recvattach.c:1035
+#: recvattach.c:1061
 msgid "Print attachment?"
 msgstr "Ek yazdırılsın mı?"
 
-#: recvattach.c:1095
+#: recvattach.c:1121
 msgid "Structural changes to decrypted attachments are not supported"
 msgstr "Şifresi çözülen eklere yapısal değişiklik yapılması desteklenmiyor"
 
-#: recvattach.c:1253
+#: recvattach.c:1279
 msgid "Can't decrypt encrypted message!"
 msgstr "Şifrelenmiş ileti çözülemiyor!"
 
-#: recvattach.c:1380
+#: recvattach.c:1406
 msgid "Attachments"
 msgstr "Ekler"
 
-#: recvattach.c:1424
+#: recvattach.c:1450
 msgid "There are no subparts to show!"
 msgstr "Gösterilecek bir alt bölüm yok!"
 
-#: recvattach.c:1479
+#: recvattach.c:1505
 msgid "Can't delete attachment from POP server."
 msgstr "Ek, POP sunucusundan silinemiyor."
 
-#: recvattach.c:1487
+#: recvattach.c:1513
 msgid "Deletion of attachments from encrypted messages is unsupported."
 msgstr "Şifrelenmiş iletilerden eklerin silinmesi desteklenmiyor."
 
-#: recvattach.c:1493
+#: recvattach.c:1519
 msgid ""
 "Deletion of attachments from signed messages may invalidate the signature."
 msgstr "İmzalanmış iletilerdeki eklerin silinmesi imzayı geçersiz kılabilir."
 
-#: recvattach.c:1510 recvattach.c:1527
+#: recvattach.c:1536 recvattach.c:1553
 msgid "Only deletion of multipart attachments is supported."
 msgstr "Yalnızca çok parçalı eklerin silinmesi destekleniyor."
 
@@ -5557,7 +5657,7 @@ msgstr "Yalnızca message/rfc822 bölümleriyle göndericiye yazabilirsiniz."
 msgid "Can't find any tagged messages."
 msgstr "İmli hiçbir ileti bulunamıyor."
 
-#: recvcmd.c:873 send.c:883
+#: recvcmd.c:873 send.c:881
 msgid "No mailing lists found!"
 msgstr "Herhangi bir posta listesi bulunamadı!"
 
@@ -5628,7 +5728,7 @@ msgstr "İleti gönderilirken hata, alt süreç %d ile sonlandı.\n"
 msgid "Error sending message."
 msgstr "İleti gönderilirken hata."
 
-#: rfc1524.c:196
+#: rfc1524.c:195
 #, c-format
 msgid "Improperly formatted entry for type %s in \"%s\" line %d"
 msgstr ""
@@ -5669,15 +5769,15 @@ msgstr "puan: Argüman sayısı pek fazla"
 msgid "Error: score: invalid number"
 msgstr "Hata: Puan: Geçersiz sayı"
 
-#: send.c:241 send.c:2458
+#: send.c:240 send.c:2435
 msgid "No recipients were specified."
 msgstr "Bir alıcı belirtilmemiş."
 
-#: send.c:268
+#: send.c:267
 msgid "No subject, abort?"
 msgstr "Konu girilmedi, iptal edilsin mi?"
 
-#: send.c:270
+#: send.c:269
 msgid "No subject, aborting."
 msgstr "Konu girilmedi, iptal ediliyor."
 
@@ -5689,44 +5789,44 @@ msgstr "Konu girilmedi, iptal ediliyor."
 #. message contents, but other attachment, such as PDF files, will also
 #. be added as attachments to the new mail, if this is answered yes.
 #.
-#: send.c:454
+#: send.c:453
 msgid "Forward attachments?"
 msgstr "Posta ekleri de iletilsin mi?"
 
 #. L10N:
 #. Asks whether the user wishes respects the reply-to header when replying.
 #.
-#: send.c:641
+#: send.c:640
 #, c-format
 msgid "Reply to %s%s?"
 msgstr "Yanıt için %s%s adresi mi kullanılsın? [Reply-To]"
 
-#: send.c:673
+#: send.c:672
 #, c-format
 msgid "Follow-up to %s%s?"
 msgstr "Yanıt için %s%s adresi mi kullanılsın? [Mail-Followup-To]"
 
-#: send.c:858
+#: send.c:856
 msgid "No tagged messages are visible!"
 msgstr "İmli iletilerin hiçbiri görünmüyor!"
 
-#: send.c:912
+#: send.c:910
 msgid "Include message in reply?"
 msgstr "İleti yanıta dahil edilsin mi?"
 
-#: send.c:917
+#: send.c:915
 msgid "Including quoted message..."
 msgstr "Alıntı metni dahil ediliyor..."
 
-#: send.c:927 send.c:955 send.c:972
+#: send.c:925 send.c:953 send.c:970
 msgid "Could not include all requested messages!"
 msgstr "Bildirilen iletilerin hepsi dahil edilemedi!"
 
-#: send.c:941
+#: send.c:939
 msgid "Forward as attachment?"
 msgstr "Ek olarak iletilsin mi?"
 
-#: send.c:945
+#: send.c:943
 msgid "Preparing forwarded message..."
 msgstr "İletilecek ileti hazırlanıyor..."
 
@@ -5735,7 +5835,7 @@ msgstr "İletilecek ileti hazırlanıyor..."
 #. Answering yes generates an alternative content using
 #. $send_multipart_alternative_filter
 #.
-#: send.c:1152
+#: send.c:1149
 msgid "Generate multipart/alternative content?"
 msgstr "Çok parçalı/alternatif içerik oluşturulsun mu?"
 
@@ -5743,25 +5843,20 @@ msgstr "Çok parçalı/alternatif içerik oluşturulsun mu?"
 #. Message when saving fcc after sending.
 #. %s is the mailbox name.
 #.
-#: send.c:1260
+#: send.c:1257
 #, c-format
 msgid "Saving Fcc to %s"
 msgstr "Fcc %s konumuna kaydediliyor"
 
-#: send.c:1282
-msgid "Warning: Fcc to an IMAP mailbox is not supported in batch mode"
-msgstr "Uyarı: Toplu iş kipinde bir IMAP posta kutusuna Fcc desteklenmiyor"
-
 #. L10N:
-#. Printed after the "Fcc to an IMAP mailbox is not supported" message.
-#. To make it clearer that the message doesn't mean Mutt is aborting
-#. sending the mail too.
-#. %s is the full mailbox URL, including imap(s)://
+#. Printed when a FCC in batch mode fails.  Batch mode will abort
+#. if $fcc_before_send is set.
+#. %s is the mailbox name.
 #.
-#: send.c:1289
+#: send.c:1274
 #, c-format
-msgid "Skipping Fcc to %s"
-msgstr "Fcc %s konumuna atlanıyor"
+msgid "Warning: Fcc to %s failed"
+msgstr "Uyarı: %s kişisine Fcc başarısız"
 
 #. L10N:
 #. Called when saving to $record or Fcc failed after sending.
@@ -5769,7 +5864,7 @@ msgstr "Fcc %s konumuna atlanıyor"
 #. alternate (m)ailbox prompts for a different mailbox to try.
 #. (s)kip aborts saving.
 #.
-#: send.c:1306
+#: send.c:1289
 msgid "Fcc failed. (r)etry, alternate (m)ailbox, or (s)kip? "
 msgstr ""
 "Fcc başarısız oldu. (y)eniden dene, alternatif (p)osta kutusu veya (a)tla? "
@@ -5779,7 +5874,7 @@ msgstr ""
 #. (r)etry, alternate (m)ailbox, or (s)kip.
 #. Any similarity to famous leaders of the FSF is coincidental.
 #.
-#: send.c:1312
+#: send.c:1295
 msgid "rms"
 msgstr "ypa"
 
@@ -5787,69 +5882,73 @@ msgstr "ypa"
 #. This is the prompt to enter an "alternate (m)ailbox" when the
 #. initial Fcc fails.
 #.
-#: send.c:1320
+#: send.c:1303
 msgid "Fcc mailbox"
 msgstr "Posta kutusunu kopyala (Fcc)"
 
-#: send.c:1386
+#: send.c:1369
 msgid "Save attachments in Fcc?"
 msgstr "Ekleri Fcc içine kaydet?"
 
-#: send.c:1633
+#: send.c:1616
 msgid "Cannot postpone.  $postponed is unset"
 msgstr "Ertelenemiyor, $postponed ayarlanmamış"
 
-#: send.c:1876
+#: send.c:1859
 msgid "Recall postponed message?"
 msgstr "Ertelenen ileti açılsın mı?"
 
-#: send.c:2184
+#: send.c:2168
 msgid "Edit forwarded message?"
 msgstr "İletilen ileti düzenlensin mi?"
 
-#: send.c:2248
+#: send.c:2232
 msgid "Abort unmodified message?"
 msgstr "Değiştirilmeyen ileti iptal edilsin mi?"
 
-#: send.c:2250
+#: send.c:2234
 msgid "Aborted unmodified message."
 msgstr "Değiştirilmeyen ileti iptal edildi."
 
-#: send.c:2368
+#: send.c:2352
 msgid "No crypto backend configured.  Disabling message security setting."
 msgstr ""
 "Hiçbir kripto arka uç yapılandırılmamış. İleti güvenlik ayarı devre dışı "
 "bırakılıyor."
 
-#: send.c:2437
+#: send.c:2421
 msgid "Message postponed."
 msgstr "İleti ertelendi."
 
-#: send.c:2453
-msgid "No recipients are specified!"
-msgstr "Alıcı belirtilmedi!"
-
-#: send.c:2474
+#: send.c:2443
 msgid "No subject, abort sending?"
 msgstr "Konu girilmedi, gönderme iptal edilsin mi?"
 
-#: send.c:2478
+#: send.c:2447
 msgid "No subject specified."
 msgstr "Konu girilmedi."
 
-#: send.c:2492
+#: send.c:2461
 msgid "No attachments, abort sending?"
 msgstr "Ek eklenmemiş, gönderme iptal edilsin mi?"
 
-#: send.c:2495
+#: send.c:2464
 msgid "Attachment referenced in message is missing"
 msgstr "İletide başvurulan ek eksik"
 
-#: send.c:2567 smtp.c:240
+#: send.c:2544 smtp.c:245
 msgid "Sending message..."
 msgstr "İleti gönderiliyor..."
 
-#: send.c:2610
+#. L10N:
+#. In batch mode with $fcc_before_send set, Mutt will abort if any of
+#. the Fcc's fails.
+#.
+#: send.c:2555
+msgid "Fcc failed.  Aborting sending."
+msgstr "Fcc başarısız oldu. Gönderme iptal ediliyor."
+
+#: send.c:2564
 msgid "Could not send the message."
 msgstr "İleti gönderilemedi."
 
@@ -5859,15 +5958,15 @@ msgstr "İleti gönderilemedi."
 #. Background sending may cause the original mailbox to be reopened,
 #. so this message was added in case that takes some time.
 #.
-#: send.c:2638 send.c:2664
+#: send.c:2622 send.c:2648
 msgid "Setting reply flags."
 msgstr "Yanıt bayrakları ayarlanıyor."
 
-#: send.c:2709
+#: send.c:2693
 msgid "Mail sent."
 msgstr "E-posta gönderildi."
 
-#: send.c:2709
+#: send.c:2693
 msgid "Sending in background."
 msgstr "Ardalanda gönderiliyor."
 
@@ -5875,32 +5974,32 @@ msgstr "Ardalanda gönderiliyor."
 #. Message displayed when the user chooses to background
 #. editing from the landing page.
 #.
-#: send.c:2774
+#: send.c:2758
 msgid "Editing backgrounded."
 msgstr "Düzenleme ardalana alındı."
 
-#: sendlib.c:459
+#: sendlib.c:472
 msgid "No boundary parameter found! [report this error]"
 msgstr "Sınırlandırma parametresi bulunamadı! [bu hatayı bildirin]"
 
-#: sendlib.c:490
+#: sendlib.c:521
 #, c-format
 msgid "%s no longer exists!"
 msgstr "%s artık mevcut değil!"
 
-#: sendlib.c:915
+#: sendlib.c:946
 #, c-format
 msgid "%s isn't a regular file."
 msgstr "%s düzgün bir dosya değil."
 
-#: sendlib.c:1086
+#: sendlib.c:1116
 #, c-format
 msgid "Could not open %s"
 msgstr "%s açılamadı"
 
 #. L10N: Prompt for $forward_decrypt when attaching or forwarding
 #. a message
-#: sendlib.c:1321
+#: sendlib.c:1351
 msgid "Decrypt message attachment?"
 msgstr "İleti eki şifresi çözülsün mü?"
 
@@ -5909,7 +6008,7 @@ msgstr "İleti eki şifresi çözülsün mü?"
 #. the message.  If they answer yes the message will be
 #. forwarded without decoding.
 #.
-#: sendlib.c:1402
+#: sendlib.c:1432
 msgid ""
 "There was a problem decoding the message for attachment.  Try again with "
 "decoding turned off?"
@@ -5922,7 +6021,7 @@ msgstr ""
 #. the message.  If they answer yes the message will be attached
 #. without decrypting it.
 #.
-#: sendlib.c:1410
+#: sendlib.c:1440
 msgid ""
 "There was a problem decrypting the message for attachment.  Try again with "
 "decryption turned off?"
@@ -5935,7 +6034,7 @@ msgstr ""
 #. should be a mime type, e.g. text/html.  This error is generated
 #. if that is missing.
 #.
-#: sendlib.c:1495
+#: sendlib.c:1525
 #, c-format
 msgid "Missing mime type from output of \"%s\"!"
 msgstr "\"%s\" çıktısından mime türü eksik!"
@@ -5945,7 +6044,7 @@ msgstr "\"%s\" çıktısından mime türü eksik!"
 #. should be a blank line.  This error is generated if the blank line
 #. is missing.
 #.
-#: sendlib.c:1507
+#: sendlib.c:1537
 #, c-format
 msgid "Missing blank line separator from output of \"%s\"!"
 msgstr "\"%s\" çıktısından boş satır ayırıcısı eksik!"
@@ -5958,7 +6057,7 @@ msgstr "\"%s\" çıktısından boş satır ayırıcısı eksik!"
 #. reports, this error is displayed, and the generation is blocked
 #. at the filter level.
 #.
-#: sendlib.c:1541
+#: sendlib.c:1571
 msgid ""
 "$send_multipart_alternative_filter does not support multipart type "
 "generation."
@@ -5966,20 +6065,20 @@ msgstr ""
 "$send_multipart_alternative_filter çok parçalı tür oluşturmasını "
 "desteklemiyor."
 
-#: sendlib.c:2705
+#: sendlib.c:2759
 msgid "$sendmail must be set in order to send mail."
 msgstr "E-posta gönderebilmek için $sendmail ayarlı olmalıdır."
 
-#: sendlib.c:2806
+#: sendlib.c:2860
 #, c-format
 msgid "Error sending message, child exited %d (%s)."
 msgstr "İleti gönderilirken hata, alt süreç %d ile sonlandı (%s)."
 
-#: sendlib.c:2812
+#: sendlib.c:2866
 msgid "Output of the delivery process"
 msgstr "Teslim sürecinin ürettiği çıktı"
 
-#: sendlib.c:2984
+#: sendlib.c:3038
 #, c-format
 msgid "Bad IDN %s while preparing resent-from."
 msgstr "resent-from hazırlanırken hatalı IDN %s."
@@ -6003,85 +6102,85 @@ msgstr "Sinyal alındı: "
 msgid "...  Exiting.\n"
 msgstr "... Çıkılıyor.\n"
 
-#: smime.c:154
+#: smime.c:151
 msgid "Enter S/MIME passphrase:"
 msgstr "S/MIME parolasını girin:"
 
-#: smime.c:406
+#: smime.c:403
 msgid "Trusted   "
 msgstr "Güvenilir   "
 
-#: smime.c:409
+#: smime.c:406
 msgid "Verified  "
 msgstr "Doğrulanan  "
 
-#: smime.c:412
+#: smime.c:409
 msgid "Unverified"
 msgstr "Doğrulanamayan"
 
-#: smime.c:415
+#: smime.c:412
 msgid "Expired   "
 msgstr "Süresi Dolmuş   "
 
-#: smime.c:418
+#: smime.c:415
 msgid "Revoked   "
 msgstr "Yürürlükten Kalkmış   "
 
-#: smime.c:421
+#: smime.c:418
 msgid "Invalid   "
 msgstr "Geçersiz   "
 
-#: smime.c:424
+#: smime.c:421
 msgid "Unknown   "
 msgstr "Bilinmiyor   "
 
-#: smime.c:456
+#: smime.c:453
 #, c-format
 msgid "S/MIME certificates matching \"%s\"."
 msgstr "\"%s\" ile uyuşan S/MIME anahtarları."
 
-#: smime.c:500
+#: smime.c:497
 msgid "ID is not trusted."
 msgstr "Kimlik güvenilir değil."
 
-#: smime.c:793
+#: smime.c:790
 msgid "Enter keyID: "
 msgstr "keyID girin: "
 
-#: smime.c:914
+#: smime.c:911
 #, c-format
 msgid "No (valid) certificate found for %s."
 msgstr "%s için (geçerli) sertifika bulunamadı."
 
-#: smime.c:971 smime.c:1001 smime.c:1070 smime.c:1106 smime.c:1182 smime.c:1264
+#: smime.c:968 smime.c:998 smime.c:1067 smime.c:1103 smime.c:1179 smime.c:1261
 msgid "Error: unable to create OpenSSL subprocess!"
 msgstr "[-- Hata: OpenSSL alt süreci oluşturulamadı! --]"
 
-#: smime.c:1252
+#: smime.c:1249
 msgid "Label for certificate: "
 msgstr "Sertifika etiketi: "
 
-#: smime.c:1344
+#: smime.c:1341
 msgid "no certfile"
 msgstr "sertifika dosyası yok"
 
-#: smime.c:1347
+#: smime.c:1344
 msgid "no mbox"
 msgstr "mbox yok"
 
-#: smime.c:1490 smime.c:1664
+#: smime.c:1488 smime.c:1662
 msgid "No output from OpenSSL..."
 msgstr "OpenSSL bir çıktı üretmedi..."
 
-#: smime.c:1575
+#: smime.c:1573
 msgid "Can't sign: No key specified. Use Sign As."
 msgstr "İmzalanamıyor: Anahtar belirtilmedi. \"farklı imzala\"yı seçin."
 
-#: smime.c:1628
+#: smime.c:1626
 msgid "Can't open OpenSSL subprocess!"
 msgstr "OpenSSL alt süreci açılamıyor!"
 
-#: smime.c:1827 smime.c:1946
+#: smime.c:1825 smime.c:1944
 msgid ""
 "[-- End of OpenSSL output --]\n"
 "\n"
@@ -6089,19 +6188,19 @@ msgstr ""
 "[-- OpenSSL çıktısı sonu --]\n"
 "\n"
 
-#: smime.c:1906 smime.c:1916
+#: smime.c:1904 smime.c:1914
 msgid "[-- Error: unable to create OpenSSL subprocess! --]\n"
 msgstr "[-- Hata: OpenSSL alt süreci oluşturulamadı! --]\n"
 
-#: smime.c:1950
+#: smime.c:1948
 msgid "[-- The following data is S/MIME encrypted --]\n"
 msgstr "[-- Aşağıdaki bilgi S/MIME ile şifrelenmiştir --]\n"
 
-#: smime.c:1953
+#: smime.c:1951
 msgid "[-- The following data is S/MIME signed --]\n"
 msgstr "[-- Aşağıdaki bilgi imzalanmıştır --]\n"
 
-#: smime.c:2050
+#: smime.c:2048
 msgid ""
 "\n"
 "[-- End of S/MIME encrypted data. --]\n"
@@ -6109,7 +6208,7 @@ msgstr ""
 "\n"
 "[-- S/MIME ile şifrelenmiş bilginin sonu --]\n"
 
-#: smime.c:2052
+#: smime.c:2050
 msgid ""
 "\n"
 "[-- End of S/MIME signed data. --]\n"
@@ -6117,7 +6216,7 @@ msgstr ""
 "\n"
 "[-- S/MIME ile imzalanmış bilginin sonu --]\n"
 
-#: smime.c:2207
+#: smime.c:2205
 msgid ""
 "S/MIME (s)ign, encrypt (w)ith, sign (a)s, (c)lear, or (o)ppenc mode off? "
 msgstr ""
@@ -6128,11 +6227,11 @@ msgstr ""
 #. 'clear'.  Please use a corresponding letter in your language.
 #. Alternatively, you may duplicate the letter 'c' is translated to.
 #. This comment also applies to the two following letter sequences.
-#: smime.c:2212
+#: smime.c:2210
 msgid "swafco"
 msgstr "zeatto"
 
-#: smime.c:2221
+#: smime.c:2219
 msgid ""
 "S/MIME (e)ncrypt, (s)ign, encrypt (w)ith, sign (a)s, (b)oth, (c)lear, or "
 "(o)ppenc mode? "
@@ -6140,107 +6239,112 @@ msgstr ""
 "S/MIME şif(r)ele, im(z)ala, şununla şifr(e)le, f(a)rklı imzala, i(k)isi de, "
 "(t)emizle veya (o)ppenc kipi? "
 
-#: smime.c:2222
+#: smime.c:2220
 msgid "eswabfco"
 msgstr "rzeaktto"
 
-#: smime.c:2230
+#: smime.c:2228
 msgid ""
 "S/MIME (e)ncrypt, (s)ign, encrypt (w)ith, sign (a)s, (b)oth, or (c)lear? "
 msgstr ""
 "S/MIME şif(r)ele, im(z)ala, şununla şifr(e)le, f(a)rklı imzala, i(k)isi de "
 "veya (t)emizle? "
 
-#: smime.c:2231
+#: smime.c:2229
 msgid "eswabfc"
 msgstr "rzeaktt"
 
-#: smime.c:2252
+#: smime.c:2250
 msgid "Choose algorithm family: 1: DES, 2: RC2, 3: AES, or (c)lear? "
 msgstr "Algoritma ailesini seçin: 1: DES, 2: RC2, 3: AES, şifr(e)si? "
 
-#: smime.c:2255
+#: smime.c:2253
 msgid "drac"
 msgstr "drae"
 
-#: smime.c:2258
+#: smime.c:2256
 msgid "1: DES, 2: Triple-DES "
 msgstr "1: DES, 2: Triple-DES "
 
-#: smime.c:2259
+#: smime.c:2257
 msgid "dt"
 msgstr "dt"
 
-#: smime.c:2271
+#: smime.c:2269
 msgid "1: RC2-40, 2: RC2-64, 3: RC2-128 "
 msgstr "1: RC2-40, 2: RC2-64, 3: RC2-128 "
 
-#: smime.c:2272
+#: smime.c:2270
 msgid "468"
 msgstr "468"
 
-#: smime.c:2287
+#: smime.c:2285
 msgid "1: AES128, 2: AES192, 3: AES256 "
 msgstr "1: AES128, 2: AES192, 3: AES256 "
 
-#: smime.c:2288
+#: smime.c:2286
 msgid "895"
 msgstr "895"
 
 #: smtp.c:159
 #, c-format
 msgid "SMTP session failed: %s"
-msgstr "SMTP oturumu başarısız oldu: %s"
+msgstr "SMTP oturumu başarısız: %s"
 
-#: smtp.c:235
+#: smtp.c:217
+#, c-format
+msgid "SMTP session failed: cannot add recipient <%s>"
+msgstr "SMTP oturumu başarısız: <%s> alıcısı eklenemiyor"
+
+#: smtp.c:240
 #, c-format
 msgid "SMTP session failed: unable to open %s"
-msgstr "SMTP oturumu başarısız oldu: %s açılamıyor"
+msgstr "SMTP oturumu başarısız: %s açılamıyor"
 
-#: smtp.c:346
+#: smtp.c:357
 msgid "No from address given"
 msgstr "Hiçbir Kimden: adresi verilmedi"
 
-#: smtp.c:408
+#: smtp.c:414
 msgid "SMTP session failed: read error"
 msgstr "SMTP oturumu başarısız oldu: Okuma hatası"
 
-#: smtp.c:410
+#: smtp.c:416
 msgid "SMTP session failed: write error"
 msgstr "SMTP oturumu başarısız oldu: Yazma hatası"
 
-#: smtp.c:412
+#: smtp.c:418
 msgid "Invalid server response"
 msgstr "Geçersiz sunucu yanıtı"
 
-#: smtp.c:435
+#: smtp.c:441
 #, c-format
 msgid "Invalid SMTP URL: %s"
 msgstr "Geçersiz SMTP URL'si: %s"
 
-#: smtp.c:597
+#: smtp.c:603
 #, c-format
 msgid "SMTP authentication method %s requires SASL"
 msgstr "SMTP kimlik doğrulama yöntemi %s, SASL gerektiriyor"
 
-#: smtp.c:604
+#: smtp.c:610
 #, c-format
 msgid "%s authentication failed, trying next method"
 msgstr "%s kimlik doğrulaması başarısız oldu, sonraki yöntem deneniyor"
 
-#: smtp.c:620
+#: smtp.c:626
 msgid "SMTP authentication requires SASL"
 msgstr "SMTP kimlik doğrulaması SASL gerektiriyor"
 
-#: smtp.c:631
+#: smtp.c:637
 msgid "SASL authentication failed"
 msgstr "SASL kimlik doğrulaması başarısız oldu"
 
-#: sort.c:265
+#: sort.c:266
 msgid "Could not find sorting function! [report this bug]"
 msgstr "Sıralama işlevi bulunamadı! [bu hatayı bildirin]"
 
-#: sort.c:298
+#: sort.c:299
 msgid "Sorting mailbox..."
 msgstr "Posta kutusu sıralanıyor..."
 
@@ -6248,15 +6352,15 @@ msgstr "Posta kutusu sıralanıyor..."
 msgid "(no mailbox)"
 msgstr "(posta kutusu yok)"
 
-#: thread.c:1283
+#: thread.c:1285
 msgid "Parent message is not available."
 msgstr "Ana ileti mevcut değil."
 
-#: thread.c:1289
+#: thread.c:1291
 msgid "Root message is not visible in this limited view."
 msgstr "Kök ileti bu sınırlı görünümde görüntülenemez."
 
-#: thread.c:1291
+#: thread.c:1293
 msgid "Parent message is not visible in this limited view."
 msgstr "Ana ileti bu sınırlı görünümde görüntülenemez."
 
@@ -7871,14 +7975,40 @@ msgstr "geçerli ilmeği aç/sar"
 msgid "collapse/uncollapse all threads"
 msgstr "bütün ilmekleri aç/sar"
 
+#. L10N: Help screen description for OP_MAIN_OPEN_THREAD
+#. index menu: <open-thread>
+#.
+#: OPS:1200
+msgid "uncollapse current thread"
+msgstr "geçerli ilmeği aç"
+
+#. L10N: Help screen description for OP_MAIN_OPEN_ALL_THREADS
+#. index menu: <open-all-threads>
+#.
+#: OPS:1205
+msgid "uncollapse all threads"
+msgstr "bütün ilmekleri aç"
+
+#. L10N: Help screen description for OP_MAIN_CLOSE_THREAD
+#. index menu: <close-thread>
+#.
+#: OPS:1210
+msgid "collapse current thread"
+msgstr "geçerli ilmeği sar"
+
+#. L10N: Help screen description for OP_MAIN_CLOSE_ALL_THREADS
+#. index menu: <close-all-threads>
+#.
+#: OPS:1215
+msgid "collapse all threads"
+msgstr "bütün ilmekleri sar"
+
 #. L10N: Help screen description for OP_DESCEND_DIRECTORY
 #. browser menu: <descend-directory>
 #.
-#: OPS:1200
-#, fuzzy
-#| msgid "%s is not a directory."
+#: OPS:1220
 msgid "descend into a directory"
-msgstr "%s bir dizin değil."
+msgstr "bir dizine in"
 
 #. L10N: Help screen description for OP_DECRYPT_SAVE
 #. index menu: <decrypt-save>

@@ -28,26 +28,34 @@
  *       file than everywhere that includes mutt_curses.h.
  */
 
-#if !defined(USE_SLANG_CURSES) && defined(HAVE_TERM_H)
-#include <term.h>
+#if !defined(USE_SLANG_CURSES) && \
+  (defined(HAVE_TERM_H) || defined(HAVE_NCURSESW_TERM_H) || defined(HAVE_NCURSES_TERM_H))
 
-const char *mutt_tigetstr (const char *capname)
+#if defined(HAVE_NCURSESW_TERM_H)
+  #include <ncursesw/term.h>
+#elif defined(HAVE_NCURSES_TERM_H)
+  #include <ncurses/term.h>
+#else
+  #include <term.h>
+#endif
+
+const char *mutt_tigetstr(const char *capname)
 {
-  return tigetstr (capname);
+  return tigetstr(capname);
 }
 
-int mutt_tigetflag (const char *capname)
+int mutt_tigetflag(const char *capname)
 {
-  return tigetflag (capname);
+  return tigetflag(capname);
 }
 
 #else
-const char *mutt_tigetstr (const char *capname)
+const char *mutt_tigetstr(const char *capname)
 {
   return NULL;
 }
 
-int mutt_tigetflag (const char *capname)
+int mutt_tigetflag(const char *capname)
 {
   return 0;
 }

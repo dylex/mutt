@@ -73,16 +73,16 @@ static int AnsiColors = 0;
 
 static const struct mapping_t Colors[] =
 {
-  { "black",	COLOR_BLACK },
-  { "blue",	COLOR_BLUE },
-  { "cyan",	COLOR_CYAN },
-  { "green",	COLOR_GREEN },
-  { "magenta",	COLOR_MAGENTA },
-  { "red",	COLOR_RED },
-  { "white",	COLOR_WHITE },
-  { "yellow",	COLOR_YELLOW },
-#if defined (USE_SLANG_CURSES) || defined (HAVE_USE_DEFAULT_COLORS)
-  { "default",	COLOR_DEFAULT },
+  { "black",    COLOR_BLACK },
+  { "blue",     COLOR_BLUE },
+  { "cyan",     COLOR_CYAN },
+  { "green",    COLOR_GREEN },
+  { "magenta",  COLOR_MAGENTA },
+  { "red",      COLOR_RED },
+  { "white",    COLOR_WHITE },
+  { "yellow",   COLOR_YELLOW },
+#if defined(USE_SLANG_CURSES) || defined(HAVE_USE_DEFAULT_COLORS)
+  { "default",  COLOR_DEFAULT },
 #endif
   { 0, 0 }
 };
@@ -91,34 +91,34 @@ static const struct mapping_t Colors[] =
 
 static const struct mapping_t Fields[] =
 {
-  { "hdrdefault",	MT_COLOR_HDEFAULT },
-  { "quoted",		MT_COLOR_QUOTED },
-  { "signature",	MT_COLOR_SIGNATURE },
-  { "indicator",	MT_COLOR_INDICATOR },
-  { "status",		MT_COLOR_STATUS },
-  { "tree",		MT_COLOR_TREE },
-  { "error",		MT_COLOR_ERROR },
-  { "normal",		MT_COLOR_NORMAL },
-  { "tilde",		MT_COLOR_TILDE },
-  { "markers",		MT_COLOR_MARKERS },
-  { "header",		MT_COLOR_HEADER },
-  { "body",		MT_COLOR_BODY },
-  { "message",		MT_COLOR_MESSAGE },
-  { "attachment",	MT_COLOR_ATTACHMENT },
-  { "search",		MT_COLOR_SEARCH },
-  { "bold",		MT_COLOR_BOLD },
-  { "underline",	MT_COLOR_UNDERLINE },
-  { "index",		MT_COLOR_INDEX },
-  { "prompt",		MT_COLOR_PROMPT },
+  { "hdrdefault",       MT_COLOR_HDEFAULT },
+  { "quoted",           MT_COLOR_QUOTED },
+  { "signature",        MT_COLOR_SIGNATURE },
+  { "indicator",        MT_COLOR_INDICATOR },
+  { "status",           MT_COLOR_STATUS },
+  { "tree",             MT_COLOR_TREE },
+  { "error",            MT_COLOR_ERROR },
+  { "normal",           MT_COLOR_NORMAL },
+  { "tilde",            MT_COLOR_TILDE },
+  { "markers",          MT_COLOR_MARKERS },
+  { "header",           MT_COLOR_HEADER },
+  { "body",             MT_COLOR_BODY },
+  { "message",          MT_COLOR_MESSAGE },
+  { "attachment",       MT_COLOR_ATTACHMENT },
+  { "search",           MT_COLOR_SEARCH },
+  { "bold",             MT_COLOR_BOLD },
+  { "underline",        MT_COLOR_UNDERLINE },
+  { "index",            MT_COLOR_INDEX },
+  { "prompt",           MT_COLOR_PROMPT },
 #ifdef USE_SIDEBAR
-  { "sidebar_divider",	MT_COLOR_DIVIDER },
-  { "sidebar_flagged",	MT_COLOR_FLAGGED },
+  { "sidebar_divider",  MT_COLOR_DIVIDER },
+  { "sidebar_flagged",  MT_COLOR_FLAGGED },
   { "sidebar_highlight",MT_COLOR_HIGHLIGHT },
   { "sidebar_indicator",MT_COLOR_SB_INDICATOR },
-  { "sidebar_new",	MT_COLOR_NEW },
+  { "sidebar_new",      MT_COLOR_NEW },
   { "sidebar_spoolfile",MT_COLOR_SB_SPOOLFILE },
 #endif
-  { NULL,		0 }
+  { NULL,               0 }
 };
 
 static const struct mapping_t ComposeFields[] =
@@ -131,22 +131,22 @@ static const struct mapping_t ComposeFields[] =
   { NULL,                   0 }
 };
 
-#define COLOR_QUOTE_INIT	8
+#define COLOR_QUOTE_INIT        8
 
 #ifdef NCURSES_VERSION
 #define ATTR_MASK (A_ATTRIBUTES ^ A_COLOR)
-#elif defined (USE_SLANG_CURSES)
+#elif defined(USE_SLANG_CURSES)
 #define ATTR_MASK (~(unsigned int)A_NORMAL ^ (A_CHARTEXT | A_UNUSED | A_COLOR))
 #endif
 
 #ifdef HAVE_COLOR
-static void mutt_free_color (int pair);
+static void mutt_free_color(int pair);
 #endif
 
 
-static COLOR_LINE *mutt_new_color_line (void)
+static COLOR_LINE *mutt_new_color_line(void)
 {
-  COLOR_LINE *p = safe_calloc (1, sizeof (COLOR_LINE));
+  COLOR_LINE *p = safe_calloc(1, sizeof(COLOR_LINE));
 
   p->fg = p->bg = COLOR_UNSET;
 
@@ -154,7 +154,7 @@ static COLOR_LINE *mutt_new_color_line (void)
 }
 
 static void mutt_free_color_line(COLOR_LINE **l,
-				 int free_colors)
+                                 int free_colors)
 {
   COLOR_LINE *tmp;
 
@@ -165,7 +165,7 @@ static void mutt_free_color_line(COLOR_LINE **l,
 
 #ifdef HAVE_COLOR
   if (free_colors && tmp->color.pair)
-    mutt_free_color (tmp->color.pair);
+    mutt_free_color(tmp->color.pair);
 #endif
 
   /* we should really introduce a container
@@ -174,24 +174,24 @@ static void mutt_free_color_line(COLOR_LINE **l,
 
   regfree(&tmp->rx);
   mutt_pattern_free(&tmp->color_pattern);
-  FREE (&tmp->pattern);
-  FREE (l);		/* __FREE_CHECKED__ */
+  FREE(&tmp->pattern);
+  FREE(l);             /* __FREE_CHECKED__ */
 }
 
 #if defined(HAVE_COLOR) && defined(HAVE_USE_DEFAULT_COLORS)
-static void init_default_colors (void)
+static void init_default_colors(void)
 {
   DefaultColorsInit = 1;
-  if (use_default_colors () == OK)
+  if (use_default_colors() == OK)
     HaveDefaultColors = 1;
 }
 #endif /* defined(HAVE_COLOR) && defined(HAVE_USE_DEFAULT_COLORS) */
 
-void ci_start_color (void)
+void ci_start_color(void)
 {
-  memset (ColorDefs, 0, sizeof (COLOR_ATTR) * MT_COLOR_MAX);
-  ColorQuote = (COLOR_ATTR *) safe_malloc (COLOR_QUOTE_INIT * sizeof (COLOR_ATTR));
-  memset (ColorQuote, 0, sizeof (COLOR_ATTR) * COLOR_QUOTE_INIT);
+  memset(ColorDefs, 0, sizeof(COLOR_ATTR) * MT_COLOR_MAX);
+  ColorQuote = (COLOR_ATTR *) safe_malloc(COLOR_QUOTE_INIT * sizeof(COLOR_ATTR));
+  memset(ColorQuote, 0, sizeof(COLOR_ATTR) * COLOR_QUOTE_INIT);
   ColorQuoteSize = COLOR_QUOTE_INIT;
   ColorQuoteUsed = 0;
 
@@ -208,14 +208,14 @@ void ci_start_color (void)
   ColorDefs[MT_COLOR_UNDERLINE].attrs = 0;
 
 #ifdef HAVE_COLOR
-  start_color ();
+  start_color();
 #endif
 }
 
 #ifdef HAVE_COLOR
 
 #ifdef USE_SLANG_CURSES
-static char *get_color_name (char *dest, size_t destlen, int val)
+static char *get_color_name(char *dest, size_t destlen, int val)
 {
   static const char * const missing[3] = {"brown", "lightgray", "default"};
   int i;
@@ -223,15 +223,15 @@ static char *get_color_name (char *dest, size_t destlen, int val)
   switch (val)
   {
     case COLOR_YELLOW:
-      strfcpy (dest, missing[0], destlen);
+      strfcpy(dest, missing[0], destlen);
       return dest;
 
     case COLOR_WHITE:
-      strfcpy (dest, missing[1], destlen);
+      strfcpy(dest, missing[1], destlen);
       return dest;
 
     case COLOR_DEFAULT:
-      strfcpy (dest, missing[2], destlen);
+      strfcpy(dest, missing[2], destlen);
       return dest;
   }
 
@@ -239,7 +239,7 @@ static char *get_color_name (char *dest, size_t destlen, int val)
   {
     if (Colors[i].value == val)
     {
-      strfcpy (dest, Colors[i].name, destlen);
+      strfcpy(dest, Colors[i].name, destlen);
       return dest;
     }
   }
@@ -248,12 +248,12 @@ static char *get_color_name (char *dest, size_t destlen, int val)
    * Slang can handle this itself, so just return 'colorN'
    */
 
-  snprintf (dest, destlen, "color%d", val);
+  snprintf(dest, destlen, "color%d", val);
   return dest;
 }
 #endif
 
-static COLOR_LIST *find_color_list_entry_by_pair (int pair)
+static COLOR_LIST *find_color_list_entry_by_pair(int pair)
 {
   COLOR_LIST *p = ColorList;
 
@@ -271,7 +271,7 @@ static COLOR_LIST *find_color_list_entry_by_pair (int pair)
 
 #endif /* HAVE_COLOR */
 
-COLOR_ATTR mutt_merge_colors (COLOR_ATTR source, COLOR_ATTR overlay)
+COLOR_ATTR mutt_merge_colors(COLOR_ATTR source, COLOR_ATTR overlay)
 {
 #ifdef HAVE_COLOR
   COLOR_LIST *source_color_entry, *overlay_color_entry;
@@ -282,12 +282,12 @@ COLOR_ATTR mutt_merge_colors (COLOR_ATTR source, COLOR_ATTR overlay)
 #ifdef HAVE_COLOR
   merged.pair = overlay.pair;
 
-  overlay_color_entry = find_color_list_entry_by_pair (overlay.pair);
+  overlay_color_entry = find_color_list_entry_by_pair(overlay.pair);
 
   if (overlay_color_entry &&
       (overlay_color_entry->fg < 0 || overlay_color_entry->bg < 0))
   {
-    source_color_entry = find_color_list_entry_by_pair (source.pair);
+    source_color_entry = find_color_list_entry_by_pair(source.pair);
     if (source_color_entry)
     {
       merged_fg = overlay_color_entry->fg < 0 ?
@@ -296,7 +296,7 @@ COLOR_ATTR mutt_merge_colors (COLOR_ATTR source, COLOR_ATTR overlay)
       merged_bg = overlay_color_entry->bg < 0 ?
         source_color_entry->bg :
         overlay_color_entry->bg;
-      merged.pair = mutt_alloc_overlay_color (merged_fg, merged_bg);
+      merged.pair = mutt_alloc_overlay_color(merged_fg, merged_bg);
     }
   }
 #endif /* HAVE_COLOR */
@@ -306,24 +306,24 @@ COLOR_ATTR mutt_merge_colors (COLOR_ATTR source, COLOR_ATTR overlay)
   return merged;
 }
 
-void mutt_attrset_cursor (COLOR_ATTR source, COLOR_ATTR cursor)
+void mutt_attrset_cursor(COLOR_ATTR source, COLOR_ATTR cursor)
 {
   COLOR_ATTR merged = cursor;
 
-  if (option (OPTCURSOROVERLAY))
-    merged = mutt_merge_colors (source, cursor);
+  if (option(OPTCURSOROVERLAY))
+    merged = mutt_merge_colors(source, cursor);
 
-  ATTRSET (merged);
+  ATTRSET(merged);
 }
 
 #ifdef HAVE_COLOR
 
-static int _mutt_alloc_color (int fg, int bg, int type)
+static int _mutt_alloc_color(int fg, int bg, int type)
 {
   COLOR_LIST *p, **last;
   int pair;
 
-#if defined (USE_SLANG_CURSES)
+#if defined(USE_SLANG_CURSES)
   char fgc[SHORT_STRING], bgc[SHORT_STRING];
 #endif
 
@@ -380,7 +380,7 @@ static int _mutt_alloc_color (int fg, int bg, int type)
 
   UserColors++;
 
-  p = (COLOR_LIST *) safe_calloc (1, sizeof (COLOR_LIST));
+  p = (COLOR_LIST *) safe_calloc(1, sizeof(COLOR_LIST));
   p->next = *last;
   *last = p;
 
@@ -397,53 +397,52 @@ static int _mutt_alloc_color (int fg, int bg, int type)
   else
     p->count = 1;
 
-#if defined (USE_SLANG_CURSES)
+#if defined(USE_SLANG_CURSES)
   if (fg == COLOR_DEFAULT || bg == COLOR_DEFAULT)
   {
-    SLtt_set_color (pair, NULL,
-                    get_color_name (fgc, sizeof (fgc), fg),
-                    get_color_name (bgc, sizeof (bgc), bg));
+    SLtt_set_color(pair, NULL,
+                   get_color_name(fgc, sizeof(fgc), fg),
+                   get_color_name(bgc, sizeof(bgc), bg));
   }
   else
 #endif
 
   /* NOTE: this may be the "else" clause of the SLANG #if block above. */
   {
-    init_pair (p->pair, fg, bg);
+    init_pair(p->pair, fg, bg);
   }
 
-  dprint (3, (debugfile,"mutt_alloc_color(): Color pairs used so far: %d\n",
-	      UserColors));
+  muttdbg(3, "Color pairs used so far: %d", UserColors);
 
   return p->pair;
 }
 
-int mutt_alloc_color (int fg, int bg)
+int mutt_alloc_color(int fg, int bg)
 {
-  return _mutt_alloc_color (fg, bg, MUTT_COLOR_TYPE_NORMAL);
+  return _mutt_alloc_color(fg, bg, MUTT_COLOR_TYPE_NORMAL);
 }
 
-int mutt_alloc_ansi_color (int fg, int bg)
+int mutt_alloc_ansi_color(int fg, int bg)
 {
   if (fg == COLOR_DEFAULT || bg == COLOR_DEFAULT)
   {
-#if defined (HAVE_USE_DEFAULT_COLORS)
+#if defined(HAVE_USE_DEFAULT_COLORS)
     if (!DefaultColorsInit)
-      init_default_colors ();
+      init_default_colors();
 
     if (!HaveDefaultColors)
       return 0;
-#elif !defined (USE_SLANG_CURSES)
+#elif !defined(USE_SLANG_CURSES)
     return 0;
 #endif
   }
 
-  return _mutt_alloc_color (fg, bg, MUTT_COLOR_TYPE_ANSI);
+  return _mutt_alloc_color(fg, bg, MUTT_COLOR_TYPE_ANSI);
 }
 
-int mutt_alloc_overlay_color (int fg, int bg)
+int mutt_alloc_overlay_color(int fg, int bg)
 {
-  return _mutt_alloc_color (fg, bg, MUTT_COLOR_TYPE_OVERLAY);
+  return _mutt_alloc_color(fg, bg, MUTT_COLOR_TYPE_OVERLAY);
 }
 
 
@@ -451,7 +450,7 @@ int mutt_alloc_overlay_color (int fg, int bg)
  * Overlay colors are currently allowed to accumulate.
  * Ansi colors are deleted all at once, upon exiting the pager.
  */
-static void mutt_free_color (int pair)
+static void mutt_free_color(int pair)
 {
   COLOR_LIST *p, **last;
 
@@ -468,11 +467,10 @@ static void mutt_free_color (int pair)
         return;
 
       UserColors--;
-      dprint(1,(debugfile,"mutt_free_color(): Color pairs used so far: %d\n",
-                UserColors));
+      muttdbg(1, "Color pairs used so far: %d", UserColors);
 
       *last = p->next;
-      FREE (&p);
+      FREE(&p);
       return;
     }
     if (p->pair > pair)
@@ -483,7 +481,7 @@ static void mutt_free_color (int pair)
   }
 }
 
-void mutt_free_all_ansi_colors (void)
+void mutt_free_all_ansi_colors(void)
 {
   COLOR_LIST *p, **last;
 
@@ -502,7 +500,7 @@ void mutt_free_all_ansi_colors (void)
         UserColors--;
 
         *last = p->next;
-        FREE (&p);
+        FREE(&p);
         p = *last;
         continue;
       }
@@ -519,31 +517,31 @@ void mutt_free_all_ansi_colors (void)
 #ifdef HAVE_COLOR
 
 static int
-parse_color_name (const char *s, int *col, int *attr, int is_fg, BUFFER *err)
+parse_color_name(const char *s, int *col, int *attr, int is_fg, BUFFER *err)
 {
   char *eptr;
   int is_bright = 0, is_light = 0;
 
-  if (ascii_strncasecmp (s, "bright", 6) == 0)
+  if (ascii_strncasecmp(s, "bright", 6) == 0)
   {
     is_bright = 1;
     s += 6;
   }
-  else if (ascii_strncasecmp (s, "light", 5) == 0)
+  else if (ascii_strncasecmp(s, "light", 5) == 0)
   {
     is_light = 1;
     s += 5;
   }
 
   /* allow aliases for xterm color resources */
-  if (ascii_strncasecmp (s, "color", 5) == 0)
+  if (ascii_strncasecmp(s, "color", 5) == 0)
   {
     s += 5;
-    *col = strtol (s, &eptr, 10);
+    *col = strtol(s, &eptr, 10);
     if (!*s || *eptr || *col < 0 ||
-	(*col >= COLORS && !option(OPTNOCURSES) && has_colors()))
+        (*col >= COLORS && !option(OPTNOCURSES) && has_colors()))
     {
-      snprintf (err->data, err->dsize, _("%s: color not supported by term"), s);
+      snprintf(err->data, err->dsize, _("%s: color not supported by term"), s);
       return (-1);
     }
   }
@@ -551,10 +549,10 @@ parse_color_name (const char *s, int *col, int *attr, int is_fg, BUFFER *err)
   {
     /* Note: mutt_getvaluebyname() returns -1 for "not found".
      * Since COLOR_DEFAULT is -1, we need to use this function instead. */
-    const struct mapping_t *entry = mutt_get_mapentry_by_name (s, Colors);
+    const struct mapping_t *entry = mutt_get_mapentry_by_name(s, Colors);
     if (!entry)
     {
-      snprintf (err->data, err->dsize, _("%s: no such color"), s);
+      snprintf(err->data, err->dsize, _("%s: no such color"), s);
       return (-1);
     }
     *col = entry->value;
@@ -597,40 +595,40 @@ parse_color_name (const char *s, int *col, int *attr, int is_fg, BUFFER *err)
 
 
 /* usage: uncolor index pattern [pattern...]
- * 	  unmono  index pattern [pattern...]
+ *        unmono  index pattern [pattern...]
  */
 
 static int
-_mutt_parse_uncolor (BUFFER *buf, BUFFER *s, BUFFER *err, short parse_uncolor);
+_mutt_parse_uncolor(BUFFER *buf, BUFFER *s, BUFFER *err, short parse_uncolor);
 
 
 #ifdef HAVE_COLOR
 
-int mutt_parse_uncolor (BUFFER *buf, BUFFER *s, union pointer_long_t udata,
-			BUFFER *err)
+int mutt_parse_uncolor(BUFFER *buf, BUFFER *s, union pointer_long_t udata,
+                       BUFFER *err)
 {
   return _mutt_parse_uncolor(buf, s, err, 1);
 }
 
 #endif
 
-int mutt_parse_unmono (BUFFER *buf, BUFFER *s, union pointer_long_t udata,
-		       BUFFER *err)
+int mutt_parse_unmono(BUFFER *buf, BUFFER *s, union pointer_long_t udata,
+                      BUFFER *err)
 {
   return _mutt_parse_uncolor(buf, s, err, 0);
 }
 
-static int _mutt_parse_uncolor (BUFFER *buf, BUFFER *s, BUFFER *err, short parse_uncolor)
+static int _mutt_parse_uncolor(BUFFER *buf, BUFFER *s, BUFFER *err, short parse_uncolor)
 {
   int object = 0, is_index = 0, do_cache = 0;
   COLOR_LINE *tmp, *last = NULL;
   COLOR_LINE **list;
 
-  mutt_extract_token (buf, s, 0);
+  mutt_extract_token(buf, s, 0);
 
-  if ((object = mutt_getvaluebyname (buf->data, Fields)) == -1)
+  if ((object = mutt_getvaluebyname(buf->data, Fields)) == -1)
   {
-    snprintf (err->data, err->dsize, _("%s: no such object"), buf->data);
+    snprintf(err->data, err->dsize, _("%s: no such object"), buf->data);
     return (-1);
   }
 
@@ -645,23 +643,23 @@ static int _mutt_parse_uncolor (BUFFER *buf, BUFFER *s, BUFFER *err, short parse
     list = &ColorHdrList;
   else
   {
-    snprintf (err->data, err->dsize,
-	      _("%s: command valid only for index, body, header objects"),
-	      parse_uncolor ? "uncolor" : "unmono");
+    snprintf(err->data, err->dsize,
+             _("%s: command valid only for index, body, header objects"),
+             parse_uncolor ? "uncolor" : "unmono");
     return (-1);
   }
 
-  if (!MoreArgs (s))
+  if (!MoreArgs(s))
   {
-    snprintf (err->data, err->dsize,
-	      _("%s: too few arguments"), parse_uncolor ? "uncolor" : "unmono");
+    snprintf(err->data, err->dsize,
+             _("%s: too few arguments"), parse_uncolor ? "uncolor" : "unmono");
     return (-1);
   }
 
   if (
 #ifdef HAVE_COLOR
     /* we're running without curses */
-    option (OPTNOCURSES)
+    option(OPTNOCURSES)
     || /* we're parsing an uncolor command, and have no colors */
     (parse_uncolor && !has_colors())
     /* we're parsing an unmono command, and have colors */
@@ -674,24 +672,24 @@ static int _mutt_parse_uncolor (BUFFER *buf, BUFFER *s, BUFFER *err, short parse
   {
     /* just eat the command, but don't do anything real about it */
     do
-      mutt_extract_token (buf, s, 0);
-    while (MoreArgs (s));
+      mutt_extract_token(buf, s, 0);
+    while (MoreArgs(s));
 
     return 0;
   }
 
   do
   {
-    mutt_extract_token (buf, s, 0);
-    if (!mutt_strcmp ("*", buf->data))
+    mutt_extract_token(buf, s, 0);
+    if (!mutt_strcmp("*", buf->data))
     {
       for (tmp = *list; tmp; )
       {
         if (!do_cache)
-	  do_cache = 1;
-	last = tmp;
-	tmp = tmp->next;
-	mutt_free_color_line(&last, parse_uncolor);
+          do_cache = 1;
+        last = tmp;
+        tmp = tmp->next;
+        mutt_free_color_line(&last, parse_uncolor);
       }
       *list = NULL;
     }
@@ -699,29 +697,28 @@ static int _mutt_parse_uncolor (BUFFER *buf, BUFFER *s, BUFFER *err, short parse
     {
       for (last = NULL, tmp = *list; tmp; last = tmp, tmp = tmp->next)
       {
-	if (!mutt_strcmp (buf->data, tmp->pattern))
-	{
+        if (!mutt_strcmp(buf->data, tmp->pattern))
+        {
           if (!do_cache)
-	    do_cache = 1;
-	  dprint(1,(debugfile,"Freeing pattern \"%s\" from color list\n",
-                    tmp->pattern));
-	  if (last)
-	    last->next = tmp->next;
-	  else
-	    *list = tmp->next;
-	  mutt_free_color_line(&tmp, parse_uncolor);
-	  break;
-	}
+            do_cache = 1;
+          muttdbg(1, "Freeing pattern \"%s\" from color list", tmp->pattern);
+          if (last)
+            last->next = tmp->next;
+          else
+            *list = tmp->next;
+          mutt_free_color_line(&tmp, parse_uncolor);
+          break;
+        }
       }
     }
   }
-  while (MoreArgs (s));
+  while (MoreArgs(s));
 
 
-  if (is_index && do_cache && !option (OPTNOCURSES))
+  if (is_index && do_cache && !option(OPTNOCURSES))
   {
     int i;
-    mutt_set_menu_redraw_full (MENU_MAIN);
+    mutt_set_menu_redraw_full(MENU_MAIN);
     /* force re-caching of index colors */
     for (i = 0; Context && i < Context->msgcount; i++)
     {
@@ -734,9 +731,9 @@ static int _mutt_parse_uncolor (BUFFER *buf, BUFFER *s, BUFFER *err, short parse
 
 
 static int
-add_pattern (COLOR_LINE **top, const char *s, int sensitive,
-	     int fg, int bg, int attr, BUFFER *err,
-	     int is_index)
+add_pattern(COLOR_LINE **top, const char *s, int sensitive,
+            int fg, int bg, int attr, BUFFER *err,
+            int is_index)
 {
 
   /* is_index used to store compiled pattern
@@ -749,13 +746,13 @@ add_pattern (COLOR_LINE **top, const char *s, int sensitive,
   {
     if (sensitive)
     {
-      if (mutt_strcmp (s, tmp->pattern) == 0)
-	break;
+      if (mutt_strcmp(s, tmp->pattern) == 0)
+        break;
     }
     else
     {
-      if (mutt_strcasecmp (s, tmp->pattern) == 0)
-	break;
+      if (mutt_strcasecmp(s, tmp->pattern) == 0)
+        break;
     }
     tmp = tmp->next;
   }
@@ -767,13 +764,13 @@ add_pattern (COLOR_LINE **top, const char *s, int sensitive,
     {
       if (tmp->fg != fg || tmp->bg != bg)
       {
-	mutt_free_color (tmp->color.pair);
-	tmp->fg = fg;
-	tmp->bg = bg;
-        tmp->color.pair = mutt_alloc_color (fg, bg);
+        mutt_free_color(tmp->color.pair);
+        tmp->fg = fg;
+        tmp->bg = bg;
+        tmp->color.pair = mutt_alloc_color(fg, bg);
       }
       else
-	attr |= (tmp->color.attrs & ~A_BOLD);
+        attr |= (tmp->color.attrs & ~A_BOLD);
     }
 #endif /* HAVE_COLOR */
     tmp->color.attrs = attr;
@@ -783,34 +780,34 @@ add_pattern (COLOR_LINE **top, const char *s, int sensitive,
     int r;
     BUFFER *buf = NULL;
 
-    tmp = mutt_new_color_line ();
+    tmp = mutt_new_color_line();
     if (is_index)
     {
-      buf = mutt_buffer_pool_get ();
+      buf = mutt_buffer_pool_get();
       mutt_buffer_strcpy(buf, NONULL(s));
-      mutt_check_simple (buf, NONULL(SimpleSearch));
-      tmp->color_pattern = mutt_pattern_comp (buf->data, MUTT_FULL_MSG, err);
-      mutt_buffer_pool_release (&buf);
+      mutt_check_simple(buf, NONULL(SimpleSearch));
+      tmp->color_pattern = mutt_pattern_comp(buf->data, MUTT_FULL_MSG, err);
+      mutt_buffer_pool_release(&buf);
       if (tmp->color_pattern == NULL)
       {
-	mutt_free_color_line(&tmp, 1);
-	return -1;
+        mutt_free_color_line(&tmp, 1);
+        return -1;
       }
     }
-    else if ((r = REGCOMP (&tmp->rx, s, (sensitive ? mutt_which_case (s) : REG_ICASE))) != 0)
+    else if ((r = REGCOMP(&tmp->rx, s, (sensitive ? mutt_which_case(s) : REG_ICASE))) != 0)
     {
-      regerror (r, &tmp->rx, err->data, err->dsize);
+      regerror(r, &tmp->rx, err->data, err->dsize);
       mutt_free_color_line(&tmp, 1);
       return (-1);
     }
     tmp->next = *top;
-    tmp->pattern = safe_strdup (s);
+    tmp->pattern = safe_strdup(s);
 #ifdef HAVE_COLOR
     if (fg != COLOR_UNSET && bg != COLOR_UNSET)
     {
       tmp->fg = fg;
       tmp->bg = bg;
-      tmp->color.pair = mutt_alloc_color (fg, bg);
+      tmp->color.pair = mutt_alloc_color(fg, bg);
     }
 #endif
     tmp->color.attrs = attr;
@@ -852,8 +849,8 @@ parse_object(BUFFER *buf, BUFFER *s, int *o, int *ql, BUFFER *err)
       *ql = strtol(buf->data + 6, &eptr, 10);
       if (*eptr || q_level < 0)
       {
-	snprintf(err->data, err->dsize, _("%s: no such object"), buf->data);
-	return -1;
+        snprintf(err->data, err->dsize, _("%s: no such object"), buf->data);
+        return -1;
       }
     }
     else
@@ -871,15 +868,15 @@ parse_object(BUFFER *buf, BUFFER *s, int *o, int *ql, BUFFER *err)
 
     mutt_extract_token(buf, s, 0);
 
-    if ((*o = mutt_getvaluebyname (buf->data, ComposeFields)) == -1)
+    if ((*o = mutt_getvaluebyname(buf->data, ComposeFields)) == -1)
     {
-      snprintf (err->data, err->dsize, _("%s: no such object"), buf->data);
+      snprintf(err->data, err->dsize, _("%s: no such object"), buf->data);
       return (-1);
     }
   }
-  else if ((*o = mutt_getvaluebyname (buf->data, Fields)) == -1)
+  else if ((*o = mutt_getvaluebyname(buf->data, Fields)) == -1)
   {
-    snprintf (err->data, err->dsize, _("%s: no such object"), buf->data);
+    snprintf(err->data, err->dsize, _("%s: no such object"), buf->data);
     return (-1);
   }
 
@@ -895,43 +892,43 @@ parse_color_pair(BUFFER *buf, BUFFER *s, int *fg, int *bg, int *attr, BUFFER *er
 {
   FOREVER
   {
-    if (! MoreArgs (s))
+    if (! MoreArgs(s))
     {
-      strfcpy (err->data, _("color: too few arguments"), err->dsize);
+      strfcpy(err->data, _("color: too few arguments"), err->dsize);
       return (-1);
     }
 
-    mutt_extract_token (buf, s, 0);
+    mutt_extract_token(buf, s, 0);
 
-    if (ascii_strcasecmp ("bold", buf->data) == 0)
+    if (ascii_strcasecmp("bold", buf->data) == 0)
       *attr |= A_BOLD;
-    else if (ascii_strcasecmp ("underline", buf->data) == 0)
+    else if (ascii_strcasecmp("underline", buf->data) == 0)
       *attr |= A_UNDERLINE;
-    else if (ascii_strcasecmp ("none", buf->data) == 0)
+    else if (ascii_strcasecmp("none", buf->data) == 0)
       *attr = A_NORMAL;
-    else if (ascii_strcasecmp ("reverse", buf->data) == 0)
+    else if (ascii_strcasecmp("reverse", buf->data) == 0)
       *attr |= A_REVERSE;
-    else if (ascii_strcasecmp ("standout", buf->data) == 0)
+    else if (ascii_strcasecmp("standout", buf->data) == 0)
       *attr |= A_STANDOUT;
-    else if (ascii_strcasecmp ("normal", buf->data) == 0)
+    else if (ascii_strcasecmp("normal", buf->data) == 0)
       *attr = A_NORMAL; /* needs use = instead of |= to clear other bits */
     else
     {
-      if (parse_color_name (buf->data, fg, attr, 1, err) != 0)
+      if (parse_color_name(buf->data, fg, attr, 1, err) != 0)
         return (-1);
       break;
     }
   }
 
-  if (! MoreArgs (s))
+  if (! MoreArgs(s))
   {
-    strfcpy (err->data, _("color: too few arguments"), err->dsize);
+    strfcpy(err->data, _("color: too few arguments"), err->dsize);
     return (-1);
   }
 
-  mutt_extract_token (buf, s, 0);
+  mutt_extract_token(buf, s, 0);
 
-  if (parse_color_name (buf->data, bg, attr, 0, err) != 0)
+  if (parse_color_name(buf->data, bg, attr, 0, err) != 0)
     return (-1);
 
   return 0;
@@ -946,53 +943,53 @@ parse_attr_spec(BUFFER *buf, BUFFER *s, int *fg, int *bg, int *attr, BUFFER *err
   if (fg) *fg = COLOR_UNSET;
   if (bg) *bg = COLOR_UNSET;
 
-  if (! MoreArgs (s))
+  if (! MoreArgs(s))
   {
-    strfcpy (err->data, _("mono: too few arguments"), err->dsize);
+    strfcpy(err->data, _("mono: too few arguments"), err->dsize);
     return (-1);
   }
 
-  mutt_extract_token (buf, s, 0);
+  mutt_extract_token(buf, s, 0);
 
-  if (ascii_strcasecmp ("bold", buf->data) == 0)
+  if (ascii_strcasecmp("bold", buf->data) == 0)
     *attr |= A_BOLD;
-  else if (ascii_strcasecmp ("underline", buf->data) == 0)
+  else if (ascii_strcasecmp("underline", buf->data) == 0)
     *attr |= A_UNDERLINE;
-  else if (ascii_strcasecmp ("none", buf->data) == 0)
+  else if (ascii_strcasecmp("none", buf->data) == 0)
     *attr = A_NORMAL;
-  else if (ascii_strcasecmp ("reverse", buf->data) == 0)
+  else if (ascii_strcasecmp("reverse", buf->data) == 0)
     *attr |= A_REVERSE;
-  else if (ascii_strcasecmp ("standout", buf->data) == 0)
+  else if (ascii_strcasecmp("standout", buf->data) == 0)
     *attr |= A_STANDOUT;
-  else if (ascii_strcasecmp ("normal", buf->data) == 0)
+  else if (ascii_strcasecmp("normal", buf->data) == 0)
     *attr = A_NORMAL; /* needs use = instead of |= to clear other bits */
   else
   {
-    snprintf (err->data, err->dsize, _("%s: no such attribute"), buf->data);
+    snprintf(err->data, err->dsize, _("%s: no such attribute"), buf->data);
     return (-1);
   }
 
   return 0;
 }
 
-static COLOR_ATTR fgbgattr_to_color (int fg, int bg, int attr)
+static COLOR_ATTR fgbgattr_to_color(int fg, int bg, int attr)
 {
   COLOR_ATTR color_attr = {0};
 #ifdef HAVE_COLOR
   if (fg != COLOR_UNSET && bg != COLOR_UNSET)
-    color_attr.pair = mutt_alloc_color (fg, bg);
+    color_attr.pair = mutt_alloc_color(fg, bg);
 #endif
   color_attr.attrs = attr;
   return color_attr;
 }
 
 /* usage: color <object> <fg> <bg> [ <regexp> ]
- * 	  mono  <object> <attr> [ <regexp> ]
+ *        mono  <object> <attr> [ <regexp> ]
  */
 
 static int
-_mutt_parse_color (BUFFER *buf, BUFFER *s, BUFFER *err,
-		   parser_callback_t callback, short dry_run)
+_mutt_parse_color(BUFFER *buf, BUFFER *s, BUFFER *err,
+                  parser_callback_t callback, short dry_run)
 {
   int object = 0, attr = 0, fg = 0, bg = 0, q_level = 0;
   int r = 0;
@@ -1007,18 +1004,18 @@ _mutt_parse_color (BUFFER *buf, BUFFER *s, BUFFER *err,
 
   if (object == MT_COLOR_HEADER || object == MT_COLOR_BODY || object == MT_COLOR_INDEX)
   {
-    if (!MoreArgs (s))
+    if (!MoreArgs(s))
     {
-      strfcpy (err->data, _("too few arguments"), err->dsize);
+      strfcpy(err->data, _("too few arguments"), err->dsize);
       return (-1);
     }
 
-    mutt_extract_token (buf, s, 0);
+    mutt_extract_token(buf, s, 0);
   }
 
-  if (MoreArgs (s))
+  if (MoreArgs(s))
   {
-    strfcpy (err->data, _("too many arguments"), err->dsize);
+    strfcpy(err->data, _("too many arguments"), err->dsize);
     return (-1);
   }
 
@@ -1028,35 +1025,35 @@ _mutt_parse_color (BUFFER *buf, BUFFER *s, BUFFER *err,
 
 
 #if defined(HAVE_COLOR) && defined(HAVE_USE_DEFAULT_COLORS)
-  if (!option (OPTNOCURSES) &&
+  if (!option(OPTNOCURSES) &&
       has_colors() &&
       (fg == COLOR_DEFAULT || bg == COLOR_DEFAULT))
   {
     /* delay use_default_colors() until needed, since it initializes things */
     if (!DefaultColorsInit)
-      init_default_colors ();
+      init_default_colors();
     if (!HaveDefaultColors)
     {
-      strfcpy (err->data, _("default colors not supported"), err->dsize);
+      strfcpy(err->data, _("default colors not supported"), err->dsize);
       return (-1);
     }
   }
 #endif  /* defined(HAVE_COLOR) && defined(HAVE_USE_DEFAULT_COLORS) */
 
   if (object == MT_COLOR_HEADER)
-    r = add_pattern (&ColorHdrList, buf->data, 0, fg, bg, attr, err,0);
+    r = add_pattern(&ColorHdrList, buf->data, 0, fg, bg, attr, err,0);
   else if (object == MT_COLOR_BODY)
-    r = add_pattern (&ColorBodyList, buf->data, 1, fg, bg, attr, err, 0);
+    r = add_pattern(&ColorBodyList, buf->data, 1, fg, bg, attr, err, 0);
   else if (object == MT_COLOR_INDEX)
   {
-    r = add_pattern (&ColorIndexList, buf->data, 1, fg, bg, attr, err, 1);
-    mutt_set_menu_redraw_full (MENU_MAIN);
+    r = add_pattern(&ColorIndexList, buf->data, 1, fg, bg, attr, err, 1);
+    mutt_set_menu_redraw_full(MENU_MAIN);
   }
   else if (object == MT_COLOR_QUOTED)
   {
     if (q_level >= ColorQuoteSize)
     {
-      safe_realloc (&ColorQuote, (ColorQuoteSize += 2) * sizeof (COLOR_ATTR));
+      safe_realloc(&ColorQuote, (ColorQuoteSize += 2) * sizeof(COLOR_ATTR));
       ColorQuote[ColorQuoteSize-2] = ColorDefs[MT_COLOR_QUOTED];
       ColorQuote[ColorQuoteSize-1] = ColorDefs[MT_COLOR_QUOTED];
     }
@@ -1069,8 +1066,8 @@ _mutt_parse_color (BUFFER *buf, BUFFER *s, BUFFER *err,
       ColorQuote[0] = ColorDefs[MT_COLOR_QUOTED];
       for (q_level = 1; q_level < ColorQuoteUsed; q_level++)
       {
-	if (ColorQuote[q_level].pair == 0 && ColorQuote[q_level].attrs == 0)
-	  ColorQuote[q_level] = ColorDefs[MT_COLOR_QUOTED];
+        if (ColorQuote[q_level].pair == 0 && ColorQuote[q_level].attrs == 0)
+          ColorQuote[q_level] = ColorDefs[MT_COLOR_QUOTED];
       }
     }
     else

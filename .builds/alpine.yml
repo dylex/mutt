@@ -10,25 +10,36 @@ packages:
 - ncurses-dev
 - openssl-dev
 - perl
+- shellcheck
+- tcc
+- tcc-libs-static
 sources:
-- https://git.sr.ht/~kevin8t8/mutt
+- https://git.sr.ht/~mutt/mutt
+environment:
+  NPROC: '8'
 tasks:
-- configure: |
+- check: |
     cd mutt
-    autoreconf -if
-    ./configure \
-        --enable-gpgme \
-        --enable-pop \
-        --enable-imap \
-        --enable-smtp \
-        --enable-hcache \
-        --enable-sidebar \
-        --without-included-gettext \
-        --with-mailpath=/var/spool/mail \
-        --with-curses \
-        --with-ssl \
-        --with-sasl \
-        --with-idn2
-- build: |
+    autoreconf --version
+    ./prepare
+    make check-local
+
+- default: |
     cd mutt
-    make
+    ./.builds/build default
+
+- without-wc-funcs: |
+    cd mutt
+    ./.builds/build without_wc_funcs
+
+- original: |
+    cd mutt
+    ./.builds/build original
+
+- tcc: |
+    cd mutt
+    ./.builds/build tcc
+
+- lto: |
+    cd mutt
+    ./.builds/build lto

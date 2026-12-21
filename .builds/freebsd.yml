@@ -1,39 +1,43 @@
 image: freebsd/latest
 packages:
-- automake
 - autoconf
-- mime-support
-- urlview
-- indexinfo
+- automake
+- gettext-runtime
+- gettext-tools
 - gpgme
-- libgpg-error
+- hs-ShellCheck
+- indexinfo
+- kyotocabinet
 - libassuan
+- libgpg-error
+- libiconv
 - libidn2
 - libunistring
-- db5
-- kyotocabinet
-- libiconv
-- gettext-runtime
+- mime-support
+- urlview
 sources:
-- https://git.sr.ht/~kevin8t8/mutt
+- https://git.sr.ht/~mutt/mutt
+environment:
+  NPROC: '8'
 tasks:
-- configure: |
+- check: |
     cd mutt
-    autoreconf -if
-    ./configure \
-        --enable-gpgme \
-        --enable-pop \
-        --enable-imap \
-        --enable-smtp \
-        --enable-hcache \
-        --enable-sidebar \
-        --with-kyotocabinet=/usr/local \
-        --with-mailpath=/var/spool/mail \
-        --with-curses \
-        --with-ssl \
-        --without-sasl \
-        --with-libiconv-prefix=/usr/local \
-        --with-libintl-prefix=/usr/local
-- build: |
+    autoreconf --version
+    ./prepare
+    make check-local
+
+- default: |
     cd mutt
-    make
+    ./.builds/build default
+
+- without-wc-funcs: |
+    cd mutt
+    ./.builds/build without_wc_funcs
+
+- original_freebsd: |
+    cd mutt
+    ./.builds/build original_freebsd
+
+- lto: |
+    cd mutt
+    ./.builds/build lto

@@ -101,8 +101,6 @@ struct timespec
 #define INITVAL(x)
 #endif
 
-#define WHERE_DEFINED 1
-
 #include "mutt_regex.h"
 
 /* flags for mutt_enter_string() */
@@ -136,7 +134,7 @@ typedef struct
 } event_t;
 
 /* flags for _mutt_system() */
-#define MUTT_DETACH_PROCESS	1	/* detach subprocess from group */
+#define MUTT_DETACH_PROCESS     1       /* detach subprocess from group */
 
 /* flags for mutt_get_stat_timespec */
 typedef enum
@@ -349,18 +347,18 @@ enum
 };
 
 /* flags to mutt_send_message() */
-#define SENDREPLY	(1<<0)
-#define SENDGROUPREPLY	(1<<1)
-#define SENDLISTREPLY	(1<<2)
-#define SENDFORWARD	(1<<3)
-#define SENDPOSTPONED	(1<<4)
-#define SENDBATCH	(1<<5)
-#define SENDMAILX	(1<<6)
-#define SENDKEY		(1<<7)
-#define SENDRESEND	(1<<8)
-#define SENDPOSTPONEDFCC	(1<<9) /* used by mutt_get_postponed() to signal that the x-mutt-fcc header field was present */
-#define SENDNOFREEHEADER	(1<<10)   /* Used by the -E flag */
-#define SENDDRAFTFILE		(1<<11)   /* Used by the -H flag */
+#define SENDREPLY       (1<<0)
+#define SENDGROUPREPLY  (1<<1)
+#define SENDLISTREPLY   (1<<2)
+#define SENDFORWARD     (1<<3)
+#define SENDPOSTPONED   (1<<4)
+#define SENDBATCH       (1<<5)
+#define SENDMAILX       (1<<6)
+#define SENDKEY         (1<<7)
+#define SENDRESEND      (1<<8)
+#define SENDPOSTPONEDFCC        (1<<9) /* used by mutt_get_postponed() to signal that the x-mutt-fcc header field was present */
+#define SENDNOFREEHEADER        (1<<10)   /* Used by the -E flag */
+#define SENDDRAFTFILE           (1<<11)   /* Used by the -H flag */
 #define SENDTOSENDER            (1<<12)
 #define SENDGROUPCHATREPLY      (1<<13)
 #define SENDBACKGROUNDEDIT      (1<<14)  /* Allow background editing */
@@ -371,10 +369,11 @@ enum
 #define MUTT_EDIT_HEADERS_RESUME      2
 
 /* flags to _mutt_select_file() */
-#define MUTT_SEL_BUFFY  (1<<0)
-#define MUTT_SEL_MULTI  (1<<1)
-#define MUTT_SEL_FOLDER (1<<2)
-#define MUTT_SEL_DIRECTORY (1<<3)  /* Allow directories to be selected
+#define MUTT_SEL_BUFFY     (1<<0)
+#define MUTT_SEL_MULTI     (1<<1)
+#define MUTT_SEL_MAILBOX   (1<<2)  /* Use LastMailboxDir state */
+#define MUTT_SEL_FILE      (1<<3)  /* Use LastFileDir state */
+#define MUTT_SEL_DIRECTORY (1<<4)  /* Allow directories to be selected
                                     * via <view-file> */
 
 /* flags for parse_spam_list */
@@ -383,7 +382,11 @@ enum
 
 /* flags for _mutt_set_flag() */
 #define MUTT_SET_FLAG_UPDATE_CONTEXT  (1<<0)
-#define MUTT_SET_FLAG_UPDATE_COLOR    (1<<1)
+
+/* flags for _mutt_buffer_expand_path() */
+#define MUTT_EXPAND_PATH_RX                     (1<<0)
+#define MUTT_EXPAND_PATH_EXPAND_RELATIVE        (1<<1)
+#define MUTT_EXPAND_PATH_REMOVE_TRAILING_SLASH  (1<<2)
 
 /* boolean vars */
 enum
@@ -497,12 +500,12 @@ enum
   OPTMAILDIRCHECKCUR,
   OPTMARKERS,
   OPTMARKOLD,
-  OPTMENUSCROLL,	/* scroll menu instead of implicit next-page */
-  OPTMENUMOVEOFF,	/* allow menu to scroll past last entry */
+  OPTMENUSCROLL,        /* scroll menu instead of implicit next-page */
+  OPTMENUMOVEOFF,       /* allow menu to scroll past last entry */
 #if defined(USE_IMAP) || defined(USE_POP)
   OPTMESSAGECACHECLEAN,
 #endif
-  OPTMETAKEY,		/* interpret ALT-x as ESC-x */
+  OPTMETAKEY,           /* interpret ALT-x as ESC-x */
   OPTMETOO,
   OPTMHPURGE,
   OPTMIMEFORWDECODE,
@@ -580,7 +583,7 @@ enum
   OPTWEED,
   OPTWRAP,
   OPTWRAPSEARCH,
-  OPTWRITEBCC,		/* write out a bcc header? */
+  OPTWRITEBCC,          /* write out a bcc header? */
   OPTXMAILER,
 
   OPTCRYPTUSEGPGME,
@@ -620,37 +623,38 @@ enum
 
   /* pseudo options */
 
-  OPTAUXSORT,		/* (pseudo) using auxiliary sort function */
-  OPTFORCEREFRESH,	/* (pseudo) refresh even during macros */
-  OPTLOCALES,		/* (pseudo) set if user has valid locale definition */
-  OPTNOCURSES,		/* (pseudo) when sending in batch mode */
-  OPTSEARCHREVERSE,	/* (pseudo) used by ci_search_command */
-  OPTMSGERR,		/* (pseudo) used by mutt_error/mutt_message */
-  OPTSEARCHINVALID,	/* (pseudo) used to invalidate the search pat */
-  OPTSIGNALSBLOCKED,	/* (pseudo) using by mutt_block_signals () */
-  OPTSYSSIGNALSBLOCKED,	/* (pseudo) using by mutt_block_signals_system () */
-  OPTNEEDRESORT,	/* (pseudo) used to force a re-sort */
-  OPTRESORTINIT,	/* (pseudo) used to force the next resort to be from scratch */
-  OPTVIEWATTACH,	/* (pseudo) signals that we are viewing attachments */
-  OPTSORTSUBTHREADS,	/* (pseudo) used when $sort_aux changes */
-  OPTNEEDRESCORE,	/* (pseudo) set when the `score' command is used */
-  OPTATTACHMSG,		/* (pseudo) used by attach-message */
-  OPTKEEPQUIET,		/* (pseudo) shut up the message and refresh
-			 * 	    functions while we are executing an
-			 * 	    external program.
-			 */
-  OPTMENUCALLER,	/* (pseudo) tell menu to give caller a take */
-  OPTREDRAWTREE,	/* (pseudo) redraw the thread tree */
-  OPTPGPCHECKTRUST,	/* (pseudo) used by pgp_select_key () */
-  OPTDONTHANDLEPGPKEYS,	/* (pseudo) used to extract PGP keys */
+  OPTAUXSORT,           /* (pseudo) using auxiliary sort function */
+  OPTFORCEREFRESH,      /* (pseudo) refresh even during macros */
+  OPTLOCALES,           /* (pseudo) set if user has valid locale definition */
+  OPTNOCURSES,          /* (pseudo) when sending in batch mode */
+  OPTSEARCHREVERSE,     /* (pseudo) used by ci_search_command */
+  OPTMSGERR,            /* (pseudo) used by mutt_error/mutt_message */
+  OPTSEARCHINVALID,     /* (pseudo) used to invalidate the search pat */
+  OPTSIGNALSBLOCKED,    /* (pseudo) using by mutt_block_signals () */
+  OPTSYSSIGNALSBLOCKED, /* (pseudo) using by mutt_block_signals_system () */
+  OPTNEEDRESORT,        /* (pseudo) used to force a re-sort */
+  OPTRESORTINIT,        /* (pseudo) used to force the next resort to be from scratch */
+  OPTVIEWATTACH,        /* (pseudo) signals that we are viewing attachments */
+  OPTSORTSUBTHREADS,    /* (pseudo) used when $sort_aux changes */
+  OPTNEEDRESCORE,       /* (pseudo) set when the `score' command is used */
+  OPTATTACHMSG,         /* (pseudo) used by attach-message */
+  OPTKEEPQUIET,         /* (pseudo) shut up the message and refresh
+                         *          functions while we are executing an
+                         *          external program.
+                         */
+  OPTMENUCALLER,        /* (pseudo) tell menu to give caller a take */
+  OPTREDRAWTREE,        /* (pseudo) redraw the thread tree */
+  OPTPGPCHECKTRUST,     /* (pseudo) used by pgp_select_key () */
+  OPTDONTHANDLEPGPKEYS, /* (pseudo) used to extract PGP keys */
   OPTIGNOREMACROEVENTS, /* (pseudo) don't process macro/push/exec events while set */
   OPTAUTOCRYPTGPGME,    /* (pseudo) use Autocrypt context inside crypt-gpgme.c */
   OPTMENUPOPCLEARSCREEN, /* (pseudo) clear the screen when popping the last menu. */
+  OPTMANUALABORT,       /* (pseudo) indicates user manually aborted an operation */
 
   OPTMAX
 };
 
-#define mutt_bit_alloc(n) calloc ((n + 7) / 8, sizeof (char))
+#define mutt_bit_alloc(n) calloc((n + 7) / 8, sizeof(char))
 #define mutt_bit_set(v,n) v[n/8] |= (1 << (n % 8))
 #define mutt_bit_unset(v,n) v[n/8] &= ~(1 << (n % 8))
 #define mutt_bit_toggle(v,n) v[n/8] ^= (1 << (n % 8))
@@ -681,27 +685,27 @@ typedef struct replace_list_t
   struct replace_list_t *next;
 } REPLACE_LIST;
 
-#define mutt_new_list() safe_calloc (1, sizeof (LIST))
-#define mutt_new_rx_list() safe_calloc (1, sizeof (RX_LIST))
-#define mutt_new_replace_list() safe_calloc (1, sizeof (REPLACE_LIST))
-void mutt_free_list (LIST **);
-void mutt_free_list_generic (LIST **list, void (*data_free)(char **));
-void mutt_free_rx_list (RX_LIST **);
-void mutt_free_replace_list (REPLACE_LIST **);
-LIST *mutt_copy_list (LIST *);
-int mutt_matches_ignore (const char *, LIST *);
+#define mutt_new_list() safe_calloc(1, sizeof(LIST))
+#define mutt_new_rx_list() safe_calloc(1, sizeof(RX_LIST))
+#define mutt_new_replace_list() safe_calloc(1, sizeof(REPLACE_LIST))
+void mutt_free_list(LIST **);
+void mutt_free_list_generic(LIST **list, void(*data_free)(char **));
+void mutt_free_rx_list(RX_LIST **);
+void mutt_free_replace_list(REPLACE_LIST **);
+LIST *mutt_copy_list(LIST *);
+int mutt_matches_ignore(const char *, LIST *);
 
 /* add an element to a list */
-LIST *mutt_add_list (LIST *, const char *);
-LIST *mutt_add_list_n (LIST*, const void *, size_t);
-LIST *mutt_find_list (LIST *, const char *);
-int mutt_remove_from_rx_list (RX_LIST **l, const char *str);
+LIST *mutt_add_list(LIST *, const char *);
+LIST *mutt_add_list_n(LIST*, const void *, size_t);
+LIST *mutt_find_list(LIST *, const char *);
+int mutt_remove_from_rx_list(RX_LIST **l, const char *str);
 
-void mutt_init (int, LIST *);
+void mutt_init(int, LIST *);
 
 typedef struct alias
 {
-  struct alias *self;		/* XXX - ugly hack */
+  struct alias *self;           /* XXX - ugly hack */
   char *name;
   ADDRESS *addr;
   struct alias *next;
@@ -753,9 +757,9 @@ typedef struct envelope
   char *expires;
   char *x_label;
   BUFFER *spam;
-  LIST *references;		/* message references (in reverse order) */
-  LIST *in_reply_to;		/* in-reply-to header content */
-  LIST *userhdrs;		/* user defined headers */
+  LIST *references;             /* message references (in reverse order) */
+  LIST *in_reply_to;            /* in-reply-to header content */
+  LIST *userhdrs;               /* user defined headers */
 #ifdef USE_AUTOCRYPT
   AUTOCRYPTHDR *autocrypt;
   AUTOCRYPTHDR *autocrypt_gossip;
@@ -777,7 +781,7 @@ typedef struct content
   long hibin;              /* 8-bit characters */
   long lobin;              /* unprintable 7-bit chars (eg., control chars) */
   long nulbin;             /* null characters (0x0) */
-  long crlf;		   /* '\r' and '\n' characters */
+  long crlf;               /* '\r' and '\n' characters */
   long ascii;              /* number of ascii chars */
   long linemax;            /* length of the longest line in the file */
   unsigned int space : 1;  /* whitespace at the end of lines? */
@@ -789,45 +793,45 @@ typedef struct content
 
 typedef struct body
 {
-  char *xtype;			/* content-type if x-unknown */
+  char *xtype;                  /* content-type if x-unknown */
   char *subtype;                /* content-type subtype */
   PARAMETER *parameter;         /* parameters of the content-type */
   char *description;            /* content-description */
-  char *form_name;		/* Content-Disposition form-data name param */
+  char *form_name;              /* Content-Disposition form-data name param */
   LOFF_T hdr_offset;            /* offset in stream where the headers begin.
-				 * this info is used when invoking metamail,
-				 * where we need to send the headers of the
-				 * attachment
-				 */
+                                 * this info is used when invoking metamail,
+                                 * where we need to send the headers of the
+                                 * attachment
+                                 */
   LOFF_T offset;                /* offset where the actual data begins */
   LOFF_T length;                /* length (in bytes) of attachment */
   char *filename;               /* when sending a message, this is the file
-				 * to which this structure refers
-				 */
-  char *d_filename;		/* filename to be used for the
-				 * content-disposition header.
-				 * If NULL, filename is used
-				 * instead.
-				 */
+                                 * to which this structure refers
+                                 */
+  char *d_filename;             /* filename to be used for the
+                                 * content-disposition header.
+                                 * If NULL, filename is used
+                                 * instead.
+                                 */
   char *charset;                /* send mode: charset of attached file as stored
                                  * on disk.  the charset used in the generated
                                  * message is stored in parameter. */
   CONTENT *content;             /* structure used to store detailed info about
-				 * the content of the attachment.  this is used
-				 * to determine what content-transfer-encoding
-				 * is required when sending mail.
-				 */
+                                 * the content of the attachment.  this is used
+                                 * to determine what content-transfer-encoding
+                                 * is required when sending mail.
+                                 */
   struct body *next;            /* next attachment in the list */
   struct body *parts;           /* parts of a multipart or message/rfc822 */
-  struct header *hdr;		/* header information for message/rfc822 */
+  struct header *hdr;           /* header information for message/rfc822 */
 
-  struct attachptr *aptr;	/* Menu information, used in recvattach.c */
+  struct attachptr *aptr;       /* Menu information, used in recvattach.c */
 
   signed short attach_count;
 
-  time_t stamp;			/* time stamp of last
-				 * encoding update.
-				 */
+  time_t stamp;                 /* time stamp of last
+                                 * encoding update.
+                                 */
 
   struct envelope *mime_headers; /* memory hole protected headers */
 
@@ -836,13 +840,13 @@ typedef struct body
   unsigned int disposition : 2; /* content-disposition */
   unsigned int use_disp : 1;    /* Content-Disposition uses filename= ? */
   unsigned int unlink : 1;      /* flag to indicate the the file named by
-				 * "filename" should be unlink()ed before
-				 * free()ing this structure
-				 */
+                                 * "filename" should be unlink()ed before
+                                 * free()ing this structure
+                                 */
   unsigned int tagged : 1;
-  unsigned int deleted : 1;	/* attachment marked for deletion */
+  unsigned int deleted : 1;     /* attachment marked for deletion */
 
-  unsigned int noconv : 1;	/* don't do character set conversion */
+  unsigned int noconv : 1;      /* don't do character set conversion */
   unsigned int force_charset : 1;  /* send mode: don't adjust the character
                                     * set when in send-mode.
                                     */
@@ -858,15 +862,15 @@ typedef struct body
                                       function to figure the type of
                                       the message. */
 
-  unsigned int goodsig : 1;	/* good cryptographic signature */
+  unsigned int goodsig : 1;     /* good cryptographic signature */
   unsigned int warnsig : 1;     /* maybe good signature */
-  unsigned int badsig : 1;	/* bad cryptographic signature (needed to check encrypted s/mime-signatures) */
+  unsigned int badsig : 1;      /* bad cryptographic signature (needed to check encrypted s/mime-signatures) */
 #ifdef USE_AUTOCRYPT
   unsigned int is_autocrypt : 1;  /* used to flag autocrypt-decrypted messages
                                    * for replying */
 #endif
 
-  unsigned int collapsed : 1;	/* used by recvattach */
+  unsigned int collapsed : 1;   /* used by recvattach */
   unsigned int attach_qualifies : 1;
 
 } BODY;
@@ -881,26 +885,26 @@ typedef struct header
                                   bit 13:    traditional pgp.
                                   see: mutt_crypt.h pgplib.h, smime.h */
 
-  unsigned int mime : 1;    		/* has a MIME-Version header? */
-  unsigned int flagged : 1; 		/* marked important? */
+  unsigned int mime : 1;                /* has a MIME-Version header? */
+  unsigned int flagged : 1;             /* marked important? */
   unsigned int tagged : 1;
   unsigned int deleted : 1;
   unsigned int purge : 1;               /* skip trash folder when deleting */
   unsigned int changed : 1;
-  unsigned int attach_del : 1; 		/* has an attachment marked for deletion */
+  unsigned int attach_del : 1;          /* has an attachment marked for deletion */
   unsigned int old : 1;
   unsigned int read : 1;
-  unsigned int superseded : 1; 		/* got superseded? */
+  unsigned int superseded : 1;          /* got superseded? */
   unsigned int replied : 1;
-  unsigned int subject_changed : 1; 	/* used for threading */
-  unsigned int threaded : 1;	    	/* used for threading */
-  unsigned int display_subject : 1; 	/* used for threading */
-  unsigned int recip_valid : 1;  	/* is_recipient is valid */
-  unsigned int active : 1;	    	/* message is not to be removed */
-  unsigned int trash : 1;		/* message is marked as trashed on disk.
-					 * This flag is used by the maildir_trash
-					 * option.
-					 */
+  unsigned int subject_changed : 1;     /* used for threading */
+  unsigned int threaded : 1;            /* used for threading */
+  unsigned int display_subject : 1;     /* used for threading */
+  unsigned int recip_valid : 1;         /* is_recipient is valid */
+  unsigned int active : 1;              /* message is not to be removed */
+  unsigned int trash : 1;               /* message is marked as trashed on disk.
+                                         * This flag is used by the maildir_trash
+                                         * option.
+                                         */
 
   /* timezone of the sender of this message */
   unsigned int zhours : 5;
@@ -915,29 +919,29 @@ typedef struct header
   unsigned int attach_valid : 1;
 
   /* the following are used to support collapsing threads  */
-  unsigned int collapsed : 1; 	/* is this message part of a collapsed thread? */
-  unsigned int limited : 1;   	/* is this message in a limited view?  */
+  unsigned int collapsed : 1;   /* is this message part of a collapsed thread? */
+  unsigned int limited : 1;     /* is this message in a limited view?  */
   size_t num_hidden;            /* number of hidden messages in this view.
                                  * only valid when collapsed is set. */
 
-  short recipient;		/* user_is_recipient()'s return value, cached */
+  short recipient;              /* user_is_recipient()'s return value, cached */
 
-  COLOR_ATTR color; 		/* color-pair to use when displaying in the index */
+  COLOR_ATTR color;             /* color-pair to use when displaying in the index */
 
-  time_t date_sent;     	/* time when the message was sent (UTC) */
-  time_t received;      	/* time when the message was placed in the mailbox */
+  time_t date_sent;             /* time when the message was sent (UTC) */
+  time_t received;              /* time when the message was placed in the mailbox */
   time_t expires;
-  LOFF_T offset;          	/* where in the stream does this message begin? */
-  int lines;			/* how many lines in the body of this message? */
-  int index;			/* the absolute (unsorted) message number */
-  int msgno;			/* number displayed to the user */
-  int virtual;			/* virtual message number */
+  LOFF_T offset;                /* where in the stream does this message begin? */
+  int lines;                    /* how many lines in the body of this message? */
+  int index;                    /* the absolute (unsorted) message number */
+  int msgno;                    /* number displayed to the user */
+  int virtual;                  /* virtual message number */
   int score;
-  ENVELOPE *env;		/* envelope information */
-  BODY *content;		/* list of MIME parts */
+  ENVELOPE *env;                /* envelope information */
+  BODY *content;                /* list of MIME parts */
   char *path;
 
-  char *tree;           	/* character string to print thread tree */
+  char *tree;                   /* character string to print thread tree */
   THREAD *thread;
 
   /* Number of qualifying attachments in message, if attach_valid */
@@ -948,14 +952,14 @@ typedef struct header
 #endif
 
 #ifdef USE_POP
-  int refno;			/* message number on server */
+  int refno;                    /* message number on server */
 #endif
 
 #if defined USE_POP || defined USE_IMAP
-  void *data;            	/* driver-specific data */
+  void *data;                   /* driver-specific data */
 #endif
 
-  char *maildir_flags;		/* unknown maildir flags */
+  char *maildir_flags;          /* unknown maildir flags */
 } HEADER;
 
 struct mutt_thread
@@ -1009,14 +1013,14 @@ typedef struct pattern_t
   unsigned int alladdr : 1;
   unsigned int stringmatch : 1;
   unsigned int groupmatch : 1;
-  unsigned int ign_case : 1;		/* ignore case for local stringmatch searches */
+  unsigned int ign_case : 1;            /* ignore case for local stringmatch searches */
   unsigned int isalias : 1;
   unsigned int dynamic : 1;  /* evaluate date ranges at run time */
   unsigned int sendmode : 1; /* evaluate searches in send-mode */
   int min;
   int max;
   struct pattern_t *next;
-  struct pattern_t *child;		/* arguments to logical op */
+  struct pattern_t *child;              /* arguments to logical op */
   union
   {
     regex_t *rx;
@@ -1075,17 +1079,17 @@ struct _message;
  */
 struct mx_ops
 {
-  int (*open) (struct _context *);
-  int (*open_append) (struct _context *, int flags);
-  int (*close) (struct _context *);
-  int (*check) (struct _context *ctx, int *index_hint);
-  int (*sync) (struct _context *ctx, int *index_hint);
-  int (*open_msg) (struct _context *, struct _message *, int msgno, int headers);
-  int (*close_msg) (struct _context *, struct _message *);
-  int (*commit_msg) (struct _context *, struct _message *);
-  int (*open_new_msg) (struct _message *, struct _context *, HEADER *);
-  int (*msg_padding_size) (struct _context *);
-  int (*save_to_header_cache) (struct _context *, struct header *);
+  int (*open)(struct _context *);
+  int (*open_append)(struct _context *, int flags);
+  int (*close)(struct _context *);
+  int (*check)(struct _context *ctx, int *index_hint);
+  int (*sync)(struct _context *ctx, int *index_hint);
+  int (*open_msg)(struct _context *, struct _message *, int msgno, int headers);
+  int (*close_msg)(struct _context *, struct _message *);
+  int (*commit_msg)(struct _context *, struct _message *);
+  int (*open_new_msg)(struct _message *, struct _context *, HEADER *);
+  int (*msg_padding_size)(struct _context *);
+  int (*save_to_header_cache)(struct _context *, struct header *);
 };
 
 typedef struct _context
@@ -1100,47 +1104,47 @@ typedef struct _context
   char *pattern;                /* limit pattern string */
   pattern_t *limit_pattern;     /* compiled limit pattern */
   HEADER **hdrs;
-  HEADER *last_tag;		/* last tagged msg. used to link threads */
-  THREAD *tree;			/* top of thread tree */
-  HASH *id_hash;		/* hash table by msg id */
-  HASH *subj_hash;		/* hash table by subject */
-  HASH *thread_hash;		/* hash table for threading */
+  HEADER *last_tag;             /* last tagged msg. used to link threads */
+  THREAD *tree;                 /* top of thread tree */
+  HASH *id_hash;                /* hash table by msg id */
+  HASH *subj_hash;              /* hash table by subject */
+  HASH *thread_hash;            /* hash table for threading */
   HASH *label_hash;             /* hash table for x-labels */
-  int *v2r;			/* mapping from virtual to real msgno */
-  int hdrmax;			/* number of pointers in hdrs */
-  int msgcount;			/* number of messages in the mailbox */
-  int vcount;			/* the number of virtual messages */
-  int tagged;			/* how many messages are tagged? */
-  int new;			/* how many new messages? */
-  int unread;			/* how many unread messages? */
-  int deleted;			/* how many deleted messages */
-  int trashed;			/* how many marked as trashed on disk.
+  int *v2r;                     /* mapping from virtual to real msgno */
+  int hdrmax;                   /* number of pointers in hdrs */
+  int msgcount;                 /* number of messages in the mailbox */
+  int vcount;                   /* the number of virtual messages */
+  int tagged;                   /* how many messages are tagged? */
+  int new;                      /* how many new messages? */
+  int unread;                   /* how many unread messages? */
+  int deleted;                  /* how many deleted messages */
+  int trashed;                  /* how many marked as trashed on disk.
                                  * This flag is used by the maildir_trash
                                  * option.
                                  */
-  int flagged;			/* how many flagged messages */
-  int msgnotreadyet;		/* which msg "new" in pager, -1 if none */
+  int flagged;                  /* how many flagged messages */
+  int msgnotreadyet;            /* which msg "new" in pager, -1 if none */
 
-  short magic;			/* mailbox type */
+  short magic;                  /* mailbox type */
 
-  unsigned char rights[(RIGHTSMAX + 7)/8];	/* ACL bits */
+  unsigned char rights[(RIGHTSMAX + 7)/8];      /* ACL bits */
 
-  unsigned int locked : 1;	/* is the mailbox locked? */
-  unsigned int changed : 1;	/* mailbox has been modified */
+  unsigned int locked : 1;      /* is the mailbox locked? */
+  unsigned int changed : 1;     /* mailbox has been modified */
   unsigned int readonly : 1;    /* don't allow changes to the mailbox */
   unsigned int dontwrite : 1;   /* don't write the mailbox on close */
-  unsigned int append : 1;	/* mailbox is opened in append mode */
-  unsigned int quiet : 1;	/* inhibit status messages? */
+  unsigned int append : 1;      /* mailbox is opened in append mode */
+  unsigned int quiet : 1;       /* inhibit status messages? */
   unsigned int collapsed : 1;   /* are all threads collapsed? */
-  unsigned int closing : 1;	/* mailbox is being closed */
-  unsigned int peekonly : 1;	/* just taking a glance, revert atime */
+  unsigned int closing : 1;     /* mailbox is being closed */
+  unsigned int peekonly : 1;    /* just taking a glance, revert atime */
 
 #ifdef USE_COMPRESSED
-  void *compress_info;		/* compressed mbox module private data */
+  void *compress_info;          /* compressed mbox module private data */
 #endif /* USE_COMPRESSED */
 
   /* driver hooks */
-  void *data;			/* driver specific data */
+  void *data;                   /* driver specific data */
   struct mx_ops *mx_ops;
 } CONTEXT;
 
@@ -1161,7 +1165,7 @@ typedef struct
   size_t lastchar;
   size_t curpos;
   size_t begin;
-  int	 tabs;
+  int    tabs;
 } ENTER_STATE;
 
 /* flags for the STATE struct */
@@ -1180,13 +1184,13 @@ typedef struct
 #define state_puts(x,y) fputs(x,(y)->fpout)
 #define state_putc(x,y) fputc(x,(y)->fpout)
 
-void state_mark_attach (STATE *);
-void state_mark_protected_header (STATE *);
-void state_attach_puts (const char *, STATE *);
-void state_prefix_putc (char, STATE *);
+void state_mark_attach(STATE *);
+void state_mark_protected_header(STATE *);
+void state_attach_puts(const char *, STATE *);
+void state_prefix_putc(char, STATE *);
 int  state_printf(STATE *, const char *, ...);
-int state_putwc (wchar_t, STATE *);
-int state_putws (const wchar_t *, STATE *);
+int state_putwc(wchar_t, STATE *);
+int state_putws(const wchar_t *, STATE *);
 
 /* for attachment counter */
 typedef struct

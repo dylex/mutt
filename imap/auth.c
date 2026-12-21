@@ -55,65 +55,65 @@ static const imap_auth_t imap_authenticators[] = {
 
 /* imap_authenticate: Attempt to authenticate using either user-specified
  *   authentication method if specified, or any. */
-int imap_authenticate (IMAP_DATA* idata)
+int imap_authenticate(IMAP_DATA *idata)
 {
-  const imap_auth_t* authenticator;
-  char* methods;
-  char* method;
-  char* delim;
+  const imap_auth_t *authenticator;
+  char *methods;
+  char *method;
+  char *delim;
   int r = IMAP_AUTH_UNAVAIL;
 
   if (ImapAuthenticators)
   {
     /* Try user-specified list of authentication methods */
-    methods = safe_strdup (ImapAuthenticators);
+    methods = safe_strdup(ImapAuthenticators);
 
     for (method = methods; method; method = delim)
     {
-      delim = strchr (method, ':');
+      delim = strchr(method, ':');
       if (delim)
-	*delim++ = '\0';
+        *delim++ = '\0';
       if (! method[0])
-	continue;
+        continue;
 
-      dprint (2, (debugfile, "imap_authenticate: Trying method %s\n", method));
+      muttdbg(2, "imap_authenticate: Trying method %s", method);
       authenticator = imap_authenticators;
 
       while (authenticator->authenticate)
       {
-	if (!authenticator->method ||
-	    !ascii_strcasecmp (authenticator->method, method))
-	  if ((r = authenticator->authenticate (idata, method)) !=
-	      IMAP_AUTH_UNAVAIL)
-	  {
-	    FREE (&methods);
-	    return r;
-	  }
+        if (!authenticator->method ||
+            !ascii_strcasecmp(authenticator->method, method))
+          if ((r = authenticator->authenticate(idata, method)) !=
+              IMAP_AUTH_UNAVAIL)
+          {
+            FREE(&methods);
+            return r;
+          }
 
-	authenticator++;
+        authenticator++;
       }
     }
 
-    FREE (&methods);
+    FREE(&methods);
   }
   else
   {
     /* Fall back to default: any authenticator */
-    dprint (2, (debugfile, "imap_authenticate: Using any available method.\n"));
+    muttdbg(2, "imap_authenticate: Using any available method.");
     authenticator = imap_authenticators;
 
     while (authenticator->authenticate)
     {
-      if ((r = authenticator->authenticate (idata, NULL)) != IMAP_AUTH_UNAVAIL)
-	return r;
+      if ((r = authenticator->authenticate(idata, NULL)) != IMAP_AUTH_UNAVAIL)
+        return r;
       authenticator++;
     }
   }
 
   if (r == IMAP_AUTH_UNAVAIL)
   {
-    mutt_error (_("No authenticators available"));
-    mutt_sleep (1);
+    mutt_error(_("No authenticators available"));
+    mutt_sleep(1);
   }
 
   return r;

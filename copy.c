@@ -35,16 +35,16 @@
 #include <ctype.h>
 #include <unistd.h> /* needed for SEEK_SET under SunOS 4.1.4 */
 
-static int address_header_decode (char **str);
-static int copy_delete_attach (BODY *b, FILE *fpin, FILE *fpout, const char *date);
+static int address_header_decode(char **str);
+static int copy_delete_attach(BODY *b, FILE *fpin, FILE *fpout, const char *date);
 
 /* Ok, the only reason for not merging this with mutt_copy_header()
  * below is to avoid creating a HEADER structure in message_handler().
  * Also, this one will wrap headers much more aggressively than the other one.
  */
 int
-mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
-	       const char *prefix)
+mutt_copy_hdr(FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
+              const char *prefix)
 {
   int from = 0;
   int this_is_from;
@@ -59,8 +59,8 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
   size_t this_one_len = 0;
   int error;
 
-  if (ftello (in) != off_start)
-    fseeko (in, off_start, SEEK_SET);
+  if (ftello(in) != off_start)
+    fseeko(in, off_start, SEEK_SET);
 
   buf[0] = '\n';
   buf[1] = 0;
@@ -70,59 +70,59 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
     /* Without these flags to complicate things
      * we can do a more efficient line to line copying
      */
-    while (ftello (in) < off_end)
+    while (ftello(in) < off_end)
     {
-      nl = strchr (buf, '\n');
+      nl = strchr(buf, '\n');
 
-      if ((fgets (buf, sizeof (buf), in)) == NULL)
-	break;
+      if ((fgets(buf, sizeof(buf), in)) == NULL)
+        break;
 
       /* Is it the beginning of a header? */
       if (nl && buf[0] != ' ' && buf[0] != '\t')
       {
-	ignore = 1;
-	if (!from && mutt_strncmp ("From ", buf, 5) == 0)
-	{
-	  if ((flags & CH_FROM) == 0)
-	    continue;
-	  from = 1;
-	}
-	else if (flags & (CH_NOQFROM) &&
-                 ascii_strncasecmp (">From ", buf, 6) == 0)
+        ignore = 1;
+        if (!from && mutt_strncmp("From ", buf, 5) == 0)
+        {
+          if ((flags & CH_FROM) == 0)
+            continue;
+          from = 1;
+        }
+        else if (flags & (CH_NOQFROM) &&
+                 ascii_strncasecmp(">From ", buf, 6) == 0)
           continue;
 
-	else if (buf[0] == '\n' || (buf[0] == '\r' && buf[1] == '\n'))
-	  break; /* end of header */
+        else if (buf[0] == '\n' || (buf[0] == '\r' && buf[1] == '\n'))
+          break; /* end of header */
 
-	if ((flags & (CH_UPDATE | CH_XMIT | CH_NOSTATUS)) &&
-	    (ascii_strncasecmp ("Status:", buf, 7) == 0 ||
-	     ascii_strncasecmp ("X-Status:", buf, 9) == 0))
-	  continue;
-	if ((flags & (CH_UPDATE_LEN | CH_XMIT | CH_NOLEN)) &&
-	    (ascii_strncasecmp ("Content-Length:", buf, 15) == 0 ||
-	     ascii_strncasecmp ("Lines:", buf, 6) == 0))
-	  continue;
+        if ((flags & (CH_UPDATE | CH_XMIT | CH_NOSTATUS)) &&
+            (ascii_strncasecmp("Status:", buf, 7) == 0 ||
+             ascii_strncasecmp("X-Status:", buf, 9) == 0))
+          continue;
+        if ((flags & (CH_UPDATE_LEN | CH_XMIT | CH_NOLEN)) &&
+            (ascii_strncasecmp("Content-Length:", buf, 15) == 0 ||
+             ascii_strncasecmp("Lines:", buf, 6) == 0))
+          continue;
 	if ((flags & CH_UPDATE_EXPIRES) &&
-	    ascii_strncasecmp ("Expires:", buf, 8) == 0)
+	    ascii_strncasecmp("Expires:", buf, 8) == 0)
 	  continue;
-	if ((flags & CH_UPDATE_REFS) &&
-	    ascii_strncasecmp ("References:", buf, 11) == 0)
-	  continue;
-	if ((flags & CH_UPDATE_IRT) &&
-	    ascii_strncasecmp ("In-Reply-To:", buf, 12) == 0)
-	  continue;
+        if ((flags & CH_UPDATE_REFS) &&
+            ascii_strncasecmp("References:", buf, 11) == 0)
+          continue;
+        if ((flags & CH_UPDATE_IRT) &&
+            ascii_strncasecmp("In-Reply-To:", buf, 12) == 0)
+          continue;
         if ((flags & CH_UPDATE_LABEL) &&
-            ascii_strncasecmp ("X-Label:", buf, 8) == 0)
+            ascii_strncasecmp("X-Label:", buf, 8) == 0)
           continue;
         if ((flags & CH_UPDATE_SUBJECT) &&
-            ascii_strncasecmp ("Subject:", buf, 8) == 0)
+            ascii_strncasecmp("Subject:", buf, 8) == 0)
           continue;
 
-	ignore = 0;
+        ignore = 0;
       }
 
-      if (!ignore && fputs (buf, out) == EOF)
-	return (-1);
+      if (!ignore && fputs(buf, out) == EOF)
+        return (-1);
     }
     return 0;
   }
@@ -139,22 +139,22 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
   {
     for (t = HeaderOrderList; t; t = t->next)
     {
-      dprint(3, (debugfile, "Reorder list: %s\n", t->data));
+      muttdbg(3, "Reorder list: %s", t->data);
       hdr_count++;
     }
   }
 
-  dprint (1, (debugfile, "WEED is %s\n", (flags & CH_WEED) ? "Set" : "Not Set"));
+  muttdbg(1, "WEED is %s", (flags & CH_WEED) ? "Set" : "Not Set");
 
-  headers = safe_calloc (hdr_count, sizeof (char *));
+  headers = safe_calloc(hdr_count, sizeof(char *));
 
   /* Read all the headers into the array */
-  while (ftello (in) < off_end)
+  while (ftello(in) < off_end)
   {
-    nl = strchr (buf, '\n');
+    nl = strchr(buf, '\n');
 
     /* Read a line */
-    if ((fgets (buf, sizeof (buf), in)) == NULL)
+    if ((fgets(buf, sizeof(buf), in)) == NULL)
       break;
 
     /* Is it the beginning of a header? */
@@ -163,75 +163,75 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
       /* Do we have anything pending? */
       if (this_one)
       {
-	if (flags & CH_DECODE)
-	{
-	  if (!address_header_decode (&this_one))
-	    rfc2047_decode (&this_one);
-	  this_one_len = mutt_strlen (this_one);
-	}
+        if (flags & CH_DECODE)
+        {
+          if (!address_header_decode(&this_one))
+            rfc2047_decode(&this_one);
+          this_one_len = mutt_strlen(this_one);
+        }
 
-	if (!headers[x])
-	  headers[x] = this_one;
-	else
-	{
-	  size_t hlen = mutt_strlen (headers[x]);
+        if (!headers[x])
+          headers[x] = this_one;
+        else
+        {
+          size_t hlen = mutt_strlen(headers[x]);
 
-	  safe_realloc (&headers[x], hlen + this_one_len + sizeof (char));
-	  strcat (headers[x] + hlen, this_one); /* __STRCAT_CHECKED__ */
-	  FREE (&this_one);
-	}
+          safe_realloc(&headers[x], hlen + this_one_len + sizeof(char));
+          strcat(headers[x] + hlen, this_one); /* __STRCAT_CHECKED__ */
+          FREE(&this_one);
+        }
 
-	this_one = NULL;
+        this_one = NULL;
       }
 
       ignore = 1;
       this_is_from = 0;
-      if (!from && mutt_strncmp ("From ", buf, 5) == 0)
+      if (!from && mutt_strncmp("From ", buf, 5) == 0)
       {
-	if ((flags & CH_FROM) == 0)
-	  continue;
-	this_is_from = from = 1;
+        if ((flags & CH_FROM) == 0)
+          continue;
+        this_is_from = from = 1;
       }
       else if (buf[0] == '\n' || (buf[0] == '\r' && buf[1] == '\n'))
-	break; /* end of header */
+        break; /* end of header */
 
       /* note: CH_FROM takes precedence over header weeding. */
       if (!((flags & CH_FROM) && (flags & CH_FORCE_FROM) && this_is_from) &&
-	  (flags & CH_WEED) &&
-	  mutt_matches_ignore (buf, Ignore) &&
-	  !mutt_matches_ignore (buf, UnIgnore))
-	continue;
+          (flags & CH_WEED) &&
+          mutt_matches_ignore(buf, Ignore) &&
+          !mutt_matches_ignore(buf, UnIgnore))
+        continue;
       if ((flags & CH_WEED_DELIVERED) &&
-	  ascii_strncasecmp ("Delivered-To:", buf, 13) == 0)
-	continue;
+          ascii_strncasecmp("Delivered-To:", buf, 13) == 0)
+        continue;
       if ((flags & (CH_UPDATE | CH_XMIT | CH_NOSTATUS)) &&
-	  (ascii_strncasecmp ("Status:", buf, 7) == 0 ||
-	   ascii_strncasecmp ("X-Status:", buf, 9) == 0))
-	continue;
+          (ascii_strncasecmp("Status:", buf, 7) == 0 ||
+           ascii_strncasecmp("X-Status:", buf, 9) == 0))
+        continue;
       if ((flags & (CH_UPDATE_LEN | CH_XMIT | CH_NOLEN)) &&
-	  (ascii_strncasecmp ("Content-Length:", buf, 15) == 0 ||
-	   ascii_strncasecmp ("Lines:", buf, 6) == 0))
-	continue;
+          (ascii_strncasecmp("Content-Length:", buf, 15) == 0 ||
+           ascii_strncasecmp("Lines:", buf, 6) == 0))
+        continue;
       if ((flags & CH_MIME) &&
-	  ((ascii_strncasecmp ("content-", buf, 8) == 0 &&
-	    (ascii_strncasecmp ("transfer-encoding:", buf + 8, 18) == 0 ||
-	     ascii_strncasecmp ("type:", buf + 8, 5) == 0)) ||
-	   ascii_strncasecmp ("mime-version:", buf, 13) == 0))
-	continue;
+          ((ascii_strncasecmp("content-", buf, 8) == 0 &&
+            (ascii_strncasecmp("transfer-encoding:", buf + 8, 18) == 0 ||
+             ascii_strncasecmp("type:", buf + 8, 5) == 0)) ||
+           ascii_strncasecmp("mime-version:", buf, 13) == 0))
+        continue;
       if ((flags & CH_UPDATE_EXPIRES) &&
-	  ascii_strncasecmp ("Expires:", buf, 8) == 0)
+	  ascii_strncasecmp("Expires:", buf, 8) == 0)
 	continue;
       if ((flags & CH_UPDATE_REFS) &&
-	  ascii_strncasecmp ("References:", buf, 11) == 0)
-	continue;
+          ascii_strncasecmp("References:", buf, 11) == 0)
+        continue;
       if ((flags & CH_UPDATE_IRT) &&
-	  ascii_strncasecmp ("In-Reply-To:", buf, 12) == 0)
-	continue;
+          ascii_strncasecmp("In-Reply-To:", buf, 12) == 0)
+        continue;
       if ((flags & CH_UPDATE_LABEL) &&
-          ascii_strncasecmp ("X-Label:", buf, 8) == 0)
+          ascii_strncasecmp("X-Label:", buf, 8) == 0)
         continue;
       if ((flags & CH_UPDATE_SUBJECT) &&
-          ascii_strncasecmp ("Subject:", buf, 8) == 0)
+          ascii_strncasecmp("Subject:", buf, 8) == 0)
         continue;
 
       /* Find x -- the array entry where this header is to be saved */
@@ -240,19 +240,19 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
         int match = -1;
         size_t match_len = 0, hdr_order_len;
 
-	for (t = HeaderOrderList, x = 0 ; (t) ; t = t->next, x++)
-	{
-          hdr_order_len = mutt_strlen (t->data);
-	  if (!ascii_strncasecmp (buf, t->data, hdr_order_len))
-	  {
+        for (t = HeaderOrderList, x = 0 ; (t) ; t = t->next, x++)
+        {
+          hdr_order_len = mutt_strlen(t->data);
+          if (!ascii_strncasecmp(buf, t->data, hdr_order_len))
+          {
             if ((match == -1) || (hdr_order_len > match_len))
             {
               match = x;
               match_len = hdr_order_len;
             }
-	    dprint(2, (debugfile, "Reorder: %s matches %s\n", t->data, buf));
-	  }
-	}
+            muttdbg(2, "Reorder: %s matches %s", t->data, buf);
+          }
+        }
         if (match != -1)
           x = match;
       }
@@ -262,19 +262,19 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
 
     if (!ignore)
     {
-      dprint (2, (debugfile, "Reorder: x = %d; hdr_count = %d\n", x, hdr_count));
+      muttdbg(2, "Reorder: x = %d; hdr_count = %d", x, hdr_count);
       if (!this_one)
       {
-	this_one = safe_strdup (buf);
-	this_one_len = mutt_strlen (this_one);
+        this_one = safe_strdup(buf);
+        this_one_len = mutt_strlen(this_one);
       }
       else
       {
-	size_t blen = mutt_strlen (buf);
+        size_t blen = mutt_strlen(buf);
 
-	safe_realloc (&this_one, this_one_len + blen + sizeof (char));
-	strcat (this_one + this_one_len, buf); /* __STRCAT_CHECKED__ */
-	this_one_len += blen;
+        safe_realloc(&this_one, this_one_len + blen + sizeof(char));
+        strcat(this_one + this_one_len, buf); /* __STRCAT_CHECKED__ */
+        this_one_len += blen;
       }
     }
   } /* while (ftello (in) < off_end) */
@@ -284,20 +284,20 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
   {
     if (flags & CH_DECODE)
     {
-      if (!address_header_decode (&this_one))
-	rfc2047_decode (&this_one);
-      this_one_len = mutt_strlen (this_one);
+      if (!address_header_decode(&this_one))
+        rfc2047_decode(&this_one);
+      this_one_len = mutt_strlen(this_one);
     }
 
     if (!headers[x])
       headers[x] = this_one;
     else
     {
-      size_t hlen = mutt_strlen (headers[x]);
+      size_t hlen = mutt_strlen(headers[x]);
 
-      safe_realloc (&headers[x], hlen + this_one_len + sizeof (char));
-      strcat (headers[x] + hlen, this_one); /* __STRCAT_CHECKED__ */
-      FREE (&this_one);
+      safe_realloc(&headers[x], hlen + this_one_len + sizeof(char));
+      strcat(headers[x] + hlen, this_one); /* __STRCAT_CHECKED__ */
+      FREE(&this_one);
     }
 
     this_one = NULL;
@@ -314,21 +314,21 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
 
       if (flags & (CH_DECODE|CH_PREFIX))
       {
-	if (mutt_write_one_header (out, 0, headers[x],
-				   flags & CH_PREFIX ? prefix : 0,
-                                   mutt_window_wrap_cols (MuttIndexWindow, Wrap), flags) == -1)
-	{
-	  error = TRUE;
-	  break;
-	}
+        if (mutt_write_one_header(out, 0, headers[x],
+                                  flags & CH_PREFIX ? prefix : 0,
+                                  mutt_window_wrap_cols(MuttIndexWindow, Wrap), flags) == -1)
+        {
+          error = TRUE;
+          break;
+        }
       }
       else
       {
-	if (fputs (headers[x], out) == EOF)
-	{
-	  error = TRUE;
-	  break;
-	}
+        if (fputs(headers[x], out) == EOF)
+        {
+          error = TRUE;
+          break;
+        }
       }
     }
   }
@@ -336,8 +336,8 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
   /* Free in a separate loop to be sure that all headers are freed
    * in case of error. */
   for (x = 0; x < hdr_count; x++)
-    FREE (&headers[x]);
-  FREE (&headers);
+    FREE(&headers[x]);
+  FREE(&headers);
 
   if (error)
     return (-1);
@@ -369,7 +369,7 @@ mutt_copy_hdr (FILE *in, FILE *out, LOFF_T off_start, LOFF_T off_end, int flags,
 */
 
 int
-mutt_copy_header (FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
+mutt_copy_header(FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
 {
   char buffer[SHORT_STRING];
   char *temp_hdr = NULL;
@@ -381,16 +381,16 @@ mutt_copy_header (FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
       | ((h->env->changed & MUTT_ENV_CHANGED_SUBJECT) ? CH_UPDATE_SUBJECT : 0)
       | ((h->env->changed & MUTT_ENV_CHANGED_EXPIRES) ? CH_UPDATE_EXPIRES : 0);
 
-  if (mutt_copy_hdr (in, out, h->offset, h->content->offset, flags, prefix) == -1)
+  if (mutt_copy_hdr(in, out, h->offset, h->content->offset, flags, prefix) == -1)
     return -1;
 
   if (flags & CH_TXTPLAIN)
   {
     char chsbuf[SHORT_STRING];
-    fputs ("MIME-Version: 1.0\n", out);
-    fputs ("Content-Transfer-Encoding: 8bit\n", out);
-    fputs ("Content-Type: text/plain; charset=", out);
-    mutt_canonical_charset (chsbuf, sizeof (chsbuf), Charset ? Charset : "us-ascii");
+    fputs("MIME-Version: 1.0\n", out);
+    fputs("Content-Transfer-Encoding: 8bit\n", out);
+    fputs("Content-Type: text/plain; charset=", out);
+    mutt_canonical_charset(chsbuf, sizeof(chsbuf), Charset ? Charset : "us-ascii");
     rfc822_cat(buffer, sizeof(buffer), chsbuf, MimeSpecials);
     fputs(buffer, out);
     fputc('\n', out);
@@ -399,51 +399,51 @@ mutt_copy_header (FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
   if ((flags & CH_UPDATE_IRT) && h->env->in_reply_to)
   {
     LIST *listp = h->env->in_reply_to;
-    fputs ("In-Reply-To:", out);
+    fputs("In-Reply-To:", out);
     for (; listp; listp = listp->next)
     {
-      fputc (' ', out);
-      fputs (listp->data, out);
+      fputc(' ', out);
+      fputs(listp->data, out);
     }
-    fputc ('\n', out);
+    fputc('\n', out);
   }
 
   if ((flags & CH_UPDATE_REFS) && h->env->references)
   {
-    fputs ("References:", out);
-    mutt_write_references (h->env->references, out, 0);
-    fputc ('\n', out);
+    fputs("References:", out);
+    mutt_write_references(h->env->references, out, 0);
+    fputc('\n', out);
   }
 
   if ((flags & CH_UPDATE) && (flags & CH_NOSTATUS) == 0)
   {
     if (h->old || h->read)
     {
-      fputs ("Status: ", out);
+      fputs("Status: ", out);
       if (h->read)
-	fputs ("RO", out);
+        fputs("RO", out);
       else if (h->old)
-	fputc ('O', out);
-      fputc ('\n', out);
+        fputc('O', out);
+      fputc('\n', out);
     }
 
     if (h->flagged || h->replied)
     {
-      fputs ("X-Status: ", out);
+      fputs("X-Status: ", out);
       if (h->replied)
-	fputc ('A', out);
+        fputc('A', out);
       if (h->flagged)
-	fputc ('F', out);
-      fputc ('\n', out);
+        fputc('F', out);
+      fputc('\n', out);
     }
   }
 
   if (flags & CH_UPDATE_LEN &&
       (flags & CH_NOLEN) == 0)
   {
-    fprintf (out, "Content-Length: " OFF_T_FMT "\n", h->content->length);
+    fprintf(out, "Content-Length: " OFF_T_FMT "\n", h->content->length);
     if (h->lines != 0 || h->content->length == 0)
-      fprintf (out, "Lines: %d\n", h->lines);
+      fprintf(out, "Lines: %d\n", h->lines);
   }
 
   if ((flags & CH_UPDATE_LABEL) && h->env->x_label)
@@ -454,16 +454,16 @@ mutt_copy_header (FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
      * safe, encode a copy */
     if (!(flags & CH_DECODE))
     {
-      temp_hdr = safe_strdup (temp_hdr);
-      rfc2047_encode_string (&temp_hdr);
+      temp_hdr = safe_strdup(temp_hdr);
+      rfc2047_encode_string(&temp_hdr);
     }
-    if (mutt_write_one_header (out, "X-Label", temp_hdr,
-                               flags & CH_PREFIX ? prefix : 0,
-                               mutt_window_wrap_cols (MuttIndexWindow, Wrap),
-                               flags) == -1)
+    if (mutt_write_one_header(out, "X-Label", temp_hdr,
+                              flags & CH_PREFIX ? prefix : 0,
+                              mutt_window_wrap_cols(MuttIndexWindow, Wrap),
+                              flags) == -1)
       return -1;
     if (!(flags & CH_DECODE))
-      FREE (&temp_hdr);
+      FREE(&temp_hdr);
   }
 
   if ((flags & CH_UPDATE_SUBJECT) && h->env->subject)
@@ -473,16 +473,16 @@ mutt_copy_header (FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
      * have to be careful not to encode (and thus free) that memory. */
     if (!(flags & CH_DECODE))
     {
-      temp_hdr = safe_strdup (temp_hdr);
-      rfc2047_encode_string (&temp_hdr);
+      temp_hdr = safe_strdup(temp_hdr);
+      rfc2047_encode_string(&temp_hdr);
     }
-    if (mutt_write_one_header (out, "Subject", temp_hdr,
-                               flags & CH_PREFIX ? prefix : 0,
-                               mutt_window_wrap_cols (MuttIndexWindow, Wrap),
-                               flags) == -1)
+    if (mutt_write_one_header(out, "Subject", temp_hdr,
+                              flags & CH_PREFIX ? prefix : 0,
+                              mutt_window_wrap_cols(MuttIndexWindow, Wrap),
+                              flags) == -1)
       return -1;
     if (!(flags & CH_DECODE))
-      FREE (&temp_hdr);
+      FREE(&temp_hdr);
   }
 
   if (flags & CH_UPDATE_EXPIRES && h->env->expires)
@@ -496,17 +496,17 @@ mutt_copy_header (FILE *in, HEADER *h, FILE *out, int flags, const char *prefix)
   {
     if (flags & CH_PREFIX)
       fputs(prefix, out);
-    fputc ('\n', out); /* add header terminator */
+    fputc('\n', out); /* add header terminator */
   }
 
-  if (ferror (out) || feof (out))
+  if (ferror(out) || feof(out))
     return -1;
 
   return 0;
 }
 
 /* Count the number of lines and bytes to be deleted in this body*/
-static int count_delete_lines (FILE *fp, BODY *b, LOFF_T *length, size_t datelen)
+static int count_delete_lines(FILE *fp, BODY *b, LOFF_T *length, size_t datelen)
 {
   int dellines = 0;
   LOFF_T l;
@@ -514,14 +514,14 @@ static int count_delete_lines (FILE *fp, BODY *b, LOFF_T *length, size_t datelen
 
   if (b->deleted)
   {
-    fseeko (fp, b->offset, SEEK_SET);
+    fseeko(fp, b->offset, SEEK_SET);
     for (l = b->length ; l ; l --)
     {
-      ch = getc (fp);
+      ch = getc(fp);
       if (ch == EOF)
-	break;
+        break;
       if (ch == '\n')
-	dellines ++;
+        dellines ++;
     }
     /* 3 and 89 come from the added header of three lines in
      * copy_delete_attach().  89 is the size of the header (including
@@ -536,32 +536,32 @@ static int count_delete_lines (FILE *fp, BODY *b, LOFF_T *length, size_t datelen
   else
   {
     for (b = b->parts ; b ; b = b->next)
-      dellines += count_delete_lines (fp, b, length, datelen);
+      dellines += count_delete_lines(fp, b, length, datelen);
   }
   return dellines;
 }
 
 /* make a copy of a message
  *
- * fpout	where to write output
- * fpin		where to get input
- * hdr		header of message being copied
- * body		structure of message being copied
+ * fpout        where to write output
+ * fpin         where to get input
+ * hdr          header of message being copied
+ * body         structure of message being copied
  * flags
- * 	MUTT_CM_NOHEADER	don't copy header
- * 	MUTT_CM_PREFIX	quote header and body
- *	MUTT_CM_DECODE	decode message body to text/plain
- *	MUTT_CM_DISPLAY	displaying output to the user
+ *      MUTT_CM_NOHEADER        don't copy header
+ *      MUTT_CM_PREFIX  quote header and body
+ *      MUTT_CM_DECODE  decode message body to text/plain
+ *      MUTT_CM_DISPLAY displaying output to the user
  *      MUTT_CM_PRINTING   printing the message
- *	MUTT_CM_UPDATE	update structures in memory after syncing
- *	MUTT_CM_DECODE_PGP	used for decoding PGP messages
- *	MUTT_CM_CHARCONV	perform character set conversion
- * chflags	flags to mutt_copy_header()
+ *      MUTT_CM_UPDATE  update structures in memory after syncing
+ *      MUTT_CM_DECODE_PGP      used for decoding PGP messages
+ *      MUTT_CM_CHARCONV        perform character set conversion
+ * chflags      flags to mutt_copy_header()
  */
 
 int
-_mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
-		    int flags, int chflags)
+_mutt_copy_message(FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
+                   int flags, int chflags)
 {
   char prefix[SHORT_STRING];
   STATE s;
@@ -570,10 +570,10 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
 
   if (flags & MUTT_CM_PREFIX)
   {
-    if (option (OPTTEXTFLOWED))
-      strfcpy (prefix, ">", sizeof (prefix));
+    if (option(OPTTEXTFLOWED))
+      strfcpy(prefix, ">", sizeof(prefix));
     else
-      _mutt_make_string (prefix, sizeof (prefix), NONULL (Prefix), Context, hdr, 0);
+      _mutt_make_string(prefix, sizeof(prefix), NONULL(Prefix), Context, hdr, 0);
   }
 
   if ((flags & MUTT_CM_NOHEADER) == 0)
@@ -587,89 +587,89 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
       LOFF_T new_length = body->length;
       BUFFER *quoted_date = NULL;
 
-      quoted_date = mutt_buffer_pool_get ();
-      mutt_buffer_addch (quoted_date, '"');
-      mutt_make_date (quoted_date);
-      mutt_buffer_addch (quoted_date, '"');
+      quoted_date = mutt_buffer_pool_get();
+      mutt_buffer_addch(quoted_date, '"');
+      mutt_make_date(quoted_date);
+      mutt_buffer_addch(quoted_date, '"');
 
       /* Count the number of lines and bytes to be deleted */
-      fseeko (fpin, body->offset, SEEK_SET);
+      fseeko(fpin, body->offset, SEEK_SET);
       new_lines = hdr->lines -
-	count_delete_lines (fpin, body, &new_length, mutt_buffer_len (quoted_date));
+        count_delete_lines(fpin, body, &new_length, mutt_buffer_len(quoted_date));
 
       /* Copy the headers */
-      if (mutt_copy_header (fpin, hdr, fpout,
-			    chflags | CH_NOLEN | CH_NONEWLINE, NULL))
-	goto attach_del_cleanup;
-      fprintf (fpout, "Content-Length: " OFF_T_FMT "\n", new_length);
+      if (mutt_copy_header(fpin, hdr, fpout,
+                           chflags | CH_NOLEN | CH_NONEWLINE, NULL))
+        goto attach_del_cleanup;
+      fprintf(fpout, "Content-Length: " OFF_T_FMT "\n", new_length);
       if (new_lines <= 0)
-	new_lines = 0;
+        new_lines = 0;
       else
-	fprintf (fpout, "Lines: %d\n", new_lines);
+        fprintf(fpout, "Lines: %d\n", new_lines);
 
-      putc ('\n', fpout);
-      if (ferror (fpout) || feof (fpout))
-	goto attach_del_cleanup;
-      new_offset = ftello (fpout);
+      putc('\n', fpout);
+      if (ferror(fpout) || feof(fpout))
+        goto attach_del_cleanup;
+      new_offset = ftello(fpout);
 
       /* Copy the body */
-      fseeko (fpin, body->offset, SEEK_SET);
-      if (copy_delete_attach (body, fpin, fpout, mutt_b2s (quoted_date)))
-	goto attach_del_cleanup;
+      fseeko(fpin, body->offset, SEEK_SET);
+      if (copy_delete_attach(body, fpin, fpout, mutt_b2s(quoted_date)))
+        goto attach_del_cleanup;
 
-      mutt_buffer_pool_release (&quoted_date);
+      mutt_buffer_pool_release(&quoted_date);
 
 #ifdef DEBUG
       {
-	LOFF_T fail = ((ftello (fpout) - new_offset) - new_length);
+        LOFF_T fail = ((ftello(fpout) - new_offset) - new_length);
 
-	if (fail)
-	{
-	  mutt_error ("The length calculation was wrong by %ld bytes", fail);
-	  new_length += fail;
-	  mutt_sleep (1);
-	}
+        if (fail)
+        {
+          mutt_error("The length calculation was wrong by %ld bytes", fail);
+          new_length += fail;
+          mutt_sleep(1);
+        }
       }
 #endif
 
       /* Update original message if we are sync'ing a mailfolder */
       if (flags & MUTT_CM_UPDATE)
       {
-	hdr->attach_del = 0;
-	hdr->lines = new_lines;
-	body->offset = new_offset;
+        hdr->attach_del = 0;
+        hdr->lines = new_lines;
+        body->offset = new_offset;
 
-	/* update the total size of the mailbox to reflect this deletion */
-	Context->size -= body->length - new_length;
-	/*
-	 * if the message is visible, update the visible size of the mailbox
-	 * as well.
-	 */
-	if (Context->v2r[hdr->msgno] != -1)
-	  Context->vsize -= body->length - new_length;
+        /* update the total size of the mailbox to reflect this deletion */
+        Context->size -= body->length - new_length;
+        /*
+         * if the message is visible, update the visible size of the mailbox
+         * as well.
+         */
+        if (Context->v2r[hdr->msgno] != -1)
+          Context->vsize -= body->length - new_length;
 
-	body->length = new_length;
-	mutt_free_body (&body->parts);
+        body->length = new_length;
+        mutt_free_body(&body->parts);
       }
 
       attach_del_rc = 0;
 
     attach_del_cleanup:
-      mutt_buffer_pool_release (&quoted_date);
+      mutt_buffer_pool_release(&quoted_date);
       return attach_del_rc;
     }
 
-    if (mutt_copy_header (fpin, hdr, fpout, chflags,
-			  (chflags & CH_PREFIX) ? prefix : NULL) == -1)
+    if (mutt_copy_header(fpin, hdr, fpout, chflags,
+                         (chflags & CH_PREFIX) ? prefix : NULL) == -1)
       return -1;
 
-    new_offset = ftello (fpout);
+    new_offset = ftello(fpout);
   }
 
   if (flags & MUTT_CM_DECODE)
   {
     /* now make a text/plain version of the message */
-    memset (&s, 0, sizeof (STATE));
+    memset(&s, 0, sizeof(STATE));
     s.fpin = fpin;
     s.fpout = fpout;
     if (flags & MUTT_CM_PREFIX)
@@ -690,7 +690,7 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
     if (WithCrypto && flags & MUTT_CM_VERIFY)
       s.flags |= MUTT_VERIFY;
 
-    rc = mutt_body_handler (body, &s);
+    rc = mutt_body_handler(body, &s);
   }
   else if (WithCrypto
            && (flags & MUTT_CM_DECODE_CRYPT) && (hdr->security & ENCRYPT))
@@ -700,43 +700,43 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
 
     if ((WithCrypto & APPLICATION_PGP)
         && (flags & MUTT_CM_DECODE_PGP) && (hdr->security & APPLICATION_PGP) &&
-	hdr->content->type == TYPEMULTIPART)
+        hdr->content->type == TYPEMULTIPART)
     {
-      if (crypt_pgp_decrypt_mime (fpin, &fp, hdr->content, &cur))
-	return (-1);
-      fputs ("MIME-Version: 1.0\n", fpout);
+      if (crypt_pgp_decrypt_mime(fpin, &fp, hdr->content, &cur))
+        return (-1);
+      fputs("MIME-Version: 1.0\n", fpout);
     }
 
     if ((WithCrypto & APPLICATION_SMIME)
         && (flags & MUTT_CM_DECODE_SMIME) && (hdr->security & APPLICATION_SMIME)
         && hdr->content->type == TYPEAPPLICATION)
     {
-      if (crypt_smime_decrypt_mime (fpin, &fp, hdr->content, &cur))
-	return (-1);
+      if (crypt_smime_decrypt_mime(fpin, &fp, hdr->content, &cur))
+        return (-1);
     }
 
     if (!cur)
     {
-      mutt_error (_("No decryption engine available for message"));
+      mutt_error(_("No decryption engine available for message"));
       return -1;
     }
 
-    mutt_write_mime_header (cur, fpout);
-    fputc ('\n', fpout);
+    mutt_write_mime_header(cur, fpout);
+    fputc('\n', fpout);
 
-    fseeko (fp, cur->offset, SEEK_SET);
-    if (mutt_copy_bytes (fp, fpout, cur->length) == -1)
+    fseeko(fp, cur->offset, SEEK_SET);
+    if (mutt_copy_bytes(fp, fpout, cur->length) == -1)
     {
-      safe_fclose (&fp);
-      mutt_free_body (&cur);
+      safe_fclose(&fp);
+      mutt_free_body(&cur);
       return (-1);
     }
-    mutt_free_body (&cur);
-    safe_fclose (&fp);
+    mutt_free_body(&cur);
+    safe_fclose(&fp);
   }
   else
   {
-    fseeko (fpin, body->offset, SEEK_SET);
+    fseeko(fpin, body->offset, SEEK_SET);
     if (flags & MUTT_CM_PREFIX)
     {
       int c;
@@ -746,14 +746,14 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
 
       while ((c = fgetc(fpin)) != EOF && bytes--)
       {
-	fputc(c, fpout);
-	if (c == '\n')
-	{
-	  fputs(prefix, fpout);
-	}
+        fputc(c, fpout);
+        if (c == '\n')
+        {
+          fputs(prefix, fpout);
+        }
       }
     }
-    else if (mutt_copy_bytes (fpin, fpout, body->length) == -1)
+    else if (mutt_copy_bytes(fpin, fpout, body->length) == -1)
       return -1;
   }
 
@@ -761,7 +761,7 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
       && new_offset != -1)
   {
     body->offset = new_offset;
-    mutt_free_body (&body->parts);
+    mutt_free_body(&body->parts);
   }
 
   return rc;
@@ -776,74 +776,75 @@ _mutt_copy_message (FILE *fpout, FILE *fpin, HEADER *hdr, BODY *body,
  * failure.
  */
 int
-mutt_copy_message (FILE *fpout, CONTEXT *src, HEADER *hdr, int flags,
-		   int chflags)
+mutt_copy_message(FILE *fpout, CONTEXT *src, HEADER *hdr, int flags,
+                  int chflags)
 {
   MESSAGE *msg;
   int r;
 
-  if ((msg = mx_open_message (src, hdr->msgno, 0)) == NULL)
+  if ((msg = mx_open_message(src, hdr->msgno, 0)) == NULL)
     return -1;
-  r = _mutt_copy_message (fpout, msg->fp, hdr, hdr->content, flags, chflags);
-  if ((r >= 0) && (ferror (fpout) || feof (fpout)))
+  r = _mutt_copy_message(fpout, msg->fp, hdr, hdr->content, flags, chflags);
+  if ((r >= 0) && (ferror(fpout) || feof(fpout)))
   {
-    dprint (1, (debugfile, "_mutt_copy_message failed to detect EOF!\n"));
+    muttdbg(1, "_mutt_copy_message failed to detect EOF!");
     r = -1;
   }
-  mx_close_message (src, &msg);
+  mx_close_message(src, &msg);
   return r;
 }
 
 /* appends a copy of the given message to a mailbox
  *
- * dest		destination mailbox
- * fpin		where to get input
- * src		source mailbox
- * hdr		message being copied
- * body		structure of message being copied
- * flags	mutt_copy_message() flags
- * chflags	mutt_copy_header() flags
+ * dest         destination mailbox
+ * fpin         where to get input
+ * src          source mailbox
+ * hdr          message being copied
+ * body         structure of message being copied
+ * flags        mutt_copy_message() flags
+ * chflags      mutt_copy_header() flags
  */
 
 int
-_mutt_append_message (CONTEXT *dest, FILE *fpin, CONTEXT *src, HEADER *hdr,
-		      BODY *body, int flags, int chflags)
+_mutt_append_message(CONTEXT *dest, FILE *fpin, CONTEXT *src, HEADER *hdr,
+                     BODY *body, int flags, int chflags)
 {
   char buf[STRING];
   MESSAGE *msg;
   int r;
 
-  fseeko (fpin, hdr->offset, SEEK_SET);
-  if (fgets (buf, sizeof (buf), fpin) == NULL)
+  fseeko(fpin, hdr->offset, SEEK_SET);
+  if (fgets(buf, sizeof(buf), fpin) == NULL)
     return -1;
 
-  if ((msg = mx_open_new_message (dest, hdr, is_from (buf, NULL, 0, NULL) ? 0 : MUTT_ADD_FROM)) == NULL)
+  if ((msg = mx_open_new_message(dest, hdr,
+                                 mutt_is_from(buf, NULL, 0, NULL, MUTT_IS_FROM_PREFIX) ? 0 : MUTT_ADD_FROM)) == NULL)
     return -1;
   if (dest->magic == MUTT_MBOX || dest->magic == MUTT_MMDF)
     chflags |= CH_FROM | CH_FORCE_FROM;
   chflags |= (dest->magic == MUTT_MAILDIR ? CH_NOSTATUS : CH_UPDATE);
-  r = _mutt_copy_message (msg->fp, fpin, hdr, body, flags, chflags);
+  r = _mutt_copy_message(msg->fp, fpin, hdr, body, flags, chflags);
   /* Partial decode is still an error. */
   if (r != 0)
     r = -1;
-  if (mx_commit_message (msg, dest) != 0)
+  if (mx_commit_message(msg, dest) != 0)
     r = -1;
 
-  mx_close_message (dest, &msg);
+  mx_close_message(dest, &msg);
   return r;
 }
 
 int
-mutt_append_message (CONTEXT *dest, CONTEXT *src, HEADER *hdr, int cmflags,
-		     int chflags)
+mutt_append_message(CONTEXT *dest, CONTEXT *src, HEADER *hdr, int cmflags,
+                    int chflags)
 {
   MESSAGE *msg;
   int r;
 
-  if ((msg = mx_open_message (src, hdr->msgno, 0)) == NULL)
+  if ((msg = mx_open_message(src, hdr->msgno, 0)) == NULL)
     return -1;
-  r = _mutt_append_message (dest, msg->fp, src, hdr, hdr->content, cmflags, chflags);
-  mx_close_message (src, &msg);
+  r = _mutt_append_message(dest, msg->fp, src, hdr, hdr->content, cmflags, chflags);
+  mx_close_message(src, &msg);
   return r;
 }
 
@@ -854,8 +855,8 @@ mutt_append_message (CONTEXT *dest, CONTEXT *src, HEADER *hdr, int cmflags,
  *
  * The function will return 0 on success and -1 on failure.
  */
-static int copy_delete_attach (BODY *b, FILE *fpin, FILE *fpout,
-                               const char *quoted_date)
+static int copy_delete_attach(BODY *b, FILE *fpin, FILE *fpout,
+                              const char *quoted_date)
 {
   BODY *part;
 
@@ -864,36 +865,36 @@ static int copy_delete_attach (BODY *b, FILE *fpin, FILE *fpout,
     if (part->deleted || part->parts)
     {
       /* Copy till start of this part */
-      if (mutt_copy_bytes (fpin, fpout, part->hdr_offset - ftello (fpin)))
-	return -1;
+      if (mutt_copy_bytes(fpin, fpout, part->hdr_offset - ftello(fpin)))
+        return -1;
 
       if (part->deleted)
       {
         /* If this is modified, count_delete_lines() needs to be changed too */
-	fprintf (fpout,
-		 "Content-Type: message/external-body; access-type=x-mutt-deleted;\n"
-		 "\texpiration=%s; length=" OFF_T_FMT "\n"
-		 "\n", quoted_date, part->length);
-	if (ferror (fpout))
-	  return -1;
+        fprintf(fpout,
+                "Content-Type: message/external-body; access-type=x-mutt-deleted;\n"
+                "\texpiration=%s; length=" OFF_T_FMT "\n"
+                "\n", quoted_date, part->length);
+        if (ferror(fpout))
+          return -1;
 
-	/* Copy the original mime headers */
-	if (mutt_copy_bytes (fpin, fpout, part->offset - ftello (fpin)))
-	  return -1;
+        /* Copy the original mime headers */
+        if (mutt_copy_bytes(fpin, fpout, part->offset - ftello(fpin)))
+          return -1;
 
-	/* Skip the deleted body */
-	fseeko (fpin, part->offset + part->length, SEEK_SET);
+        /* Skip the deleted body */
+        fseeko(fpin, part->offset + part->length, SEEK_SET);
       }
       else
       {
-	if (copy_delete_attach (part, fpin, fpout, quoted_date))
-	  return -1;
+        if (copy_delete_attach(part, fpin, fpout, quoted_date))
+          return -1;
       }
     }
   }
 
   /* Copy the last parts */
-  if (mutt_copy_bytes (fpin, fpout, b->offset + b->length - ftello (fpin)))
+  if (mutt_copy_bytes(fpin, fpout, b->offset + b->length - ftello(fpin)))
     return -1;
 
   return 0;
@@ -908,7 +909,7 @@ static int copy_delete_attach (BODY *b, FILE *fpin, FILE *fpout,
  * XXX - fix that.
  */
 
-static void format_address_header (char **h, ADDRESS *a)
+static void format_address_header(char **h, ADDRESS *a)
 {
   ADDRESS *prev;
   char buf[HUGE_STRING];
@@ -917,22 +918,22 @@ static void format_address_header (char **h, ADDRESS *a)
   char *p = NULL;
   int l, linelen, buflen, count, cbuflen, c2buflen, plen;
 
-  linelen = mutt_strlen (*h);
+  linelen = mutt_strlen(*h);
   plen = linelen;
   buflen  = linelen + 3;
 
-  safe_realloc (h, buflen);
+  safe_realloc(h, buflen);
   for (count = 0; a; a = a->next, count++)
   {
     ADDRESS *tmp = a->next;
     a->next = NULL;
     *buf = *cbuf = *c2buf = '\0';
-    l = rfc822_write_address (buf, sizeof (buf), a, 0);
+    l = rfc822_write_address(buf, sizeof(buf), a, 0);
     a->next = tmp;
 
     if (count && linelen + l > 74)
     {
-      strcpy (cbuf, "\n\t");  	/* __STRCPY_CHECKED__ */
+      strcpy(cbuf, "\n\t");    /* __STRCPY_CHECKED__ */
       linelen = l + 8;
     }
     else
@@ -944,8 +945,8 @@ static void format_address_header (char **h, ADDRESS *a)
        */
       if (a->mailbox && (!count || !prev->group))
       {
-	strcpy (cbuf, " ");	/* __STRCPY_CHECKED__ */
-	linelen++;
+        strcpy(cbuf, " ");     /* __STRCPY_CHECKED__ */
+        linelen++;
       }
       linelen += l;
     }
@@ -953,29 +954,29 @@ static void format_address_header (char **h, ADDRESS *a)
     {
       linelen++;
       buflen++;
-      strcpy (c2buf, ",");	/* __STRCPY_CHECKED__ */
+      strcpy(c2buf, ",");      /* __STRCPY_CHECKED__ */
     }
 
     prev = a;
 
-    cbuflen = mutt_strlen (cbuf);
-    c2buflen = mutt_strlen (c2buf);
+    cbuflen = mutt_strlen(cbuf);
+    c2buflen = mutt_strlen(c2buf);
     buflen += l + cbuflen + c2buflen;
-    safe_realloc (h, buflen);
+    safe_realloc(h, buflen);
     p = *h;
-    strcat (p + plen, cbuf);		/* __STRCAT_CHECKED__ */
+    strcat(p + plen, cbuf);            /* __STRCAT_CHECKED__ */
     plen += cbuflen;
-    strcat (p + plen, buf);		/* __STRCAT_CHECKED__ */
+    strcat(p + plen, buf);             /* __STRCAT_CHECKED__ */
     plen += l;
-    strcat (p + plen, c2buf);		/* __STRCAT_CHECKED__ */
+    strcat(p + plen, c2buf);           /* __STRCAT_CHECKED__ */
     plen += c2buflen;
   }
 
   /* Space for this was allocated in the beginning of this function. */
-  strcat (p + plen, "\n");		/* __STRCAT_CHECKED__ */
+  strcat(p + plen, "\n");              /* __STRCAT_CHECKED__ */
 }
 
-static int address_header_decode (char **h)
+static int address_header_decode(char **h)
 {
   char *s = *h;
   int l, rp = 0;
@@ -983,91 +984,91 @@ static int address_header_decode (char **h)
   ADDRESS *a = NULL;
   ADDRESS *cur = NULL;
 
-  switch (tolower ((unsigned char) *s))
+  switch (tolower((unsigned char) *s))
   {
     case 'r':
     {
-      if (ascii_strncasecmp (s, "return-path:", 12) == 0)
+      if (ascii_strncasecmp(s, "return-path:", 12) == 0)
       {
-	l = 12;
-	rp = 1;
-	break;
+        l = 12;
+        rp = 1;
+        break;
       }
-      else if (ascii_strncasecmp (s, "reply-to:", 9) == 0)
+      else if (ascii_strncasecmp(s, "reply-to:", 9) == 0)
       {
-	l = 9;
-	break;
+        l = 9;
+        break;
       }
       return 0;
     }
     case 'f':
     {
-      if (ascii_strncasecmp (s, "from:", 5))
-	return 0;
+      if (ascii_strncasecmp(s, "from:", 5))
+        return 0;
       l = 5;
       break;
     }
     case 'c':
     {
-      if (ascii_strncasecmp (s, "cc:", 3))
-	return 0;
+      if (ascii_strncasecmp(s, "cc:", 3))
+        return 0;
       l = 3;
       break;
 
     }
     case 'b':
     {
-      if (ascii_strncasecmp (s, "bcc:", 4))
-	return 0;
+      if (ascii_strncasecmp(s, "bcc:", 4))
+        return 0;
       l = 4;
       break;
     }
     case 's':
     {
-      if (ascii_strncasecmp (s, "sender:", 7))
-	return 0;
+      if (ascii_strncasecmp(s, "sender:", 7))
+        return 0;
       l = 7;
       break;
     }
     case 't':
     {
-      if (ascii_strncasecmp (s, "to:", 3))
-	return 0;
+      if (ascii_strncasecmp(s, "to:", 3))
+        return 0;
       l = 3;
       break;
     }
     case 'm':
     {
-      if (ascii_strncasecmp (s, "mail-followup-to:", 17))
-	return 0;
+      if (ascii_strncasecmp(s, "mail-followup-to:", 17))
+        return 0;
       l = 17;
       break;
     }
     default: return 0;
   }
 
-  if ((a = rfc822_parse_adrlist (a, s + l)) == NULL)
+  if ((a = rfc822_parse_adrlist(a, s + l)) == NULL)
     return 0;
 
-  mutt_addrlist_to_local (a);
-  rfc2047_decode_adrlist (a);
+  mutt_addrlist_to_local(a);
+  rfc2047_decode_adrlist(a);
   for (cur = a; cur; cur = cur->next)
     if (cur->personal)
-      rfc822_dequote_comment (cur->personal);
+      rfc822_dequote_comment(cur->personal);
 
   /* angle brackets for return path are mandated by RfC5322,
    * so leave Return-Path as-is */
   if (rp)
-    *h = safe_strdup (s);
+    *h = safe_strdup(s);
   else
   {
-    *h = safe_calloc (1, l + 2);
-    strfcpy (*h, s, l + 1);
-    format_address_header (h, a);
+    *h = safe_calloc(1, l + 2);
+    strfcpy(*h, s, l + 1);
+    format_address_header(h, a);
   }
 
-  rfc822_free_address (&a);
+  rfc822_free_address(&a);
 
-  FREE (&s);
+  FREE(&s);
   return 1;
 }

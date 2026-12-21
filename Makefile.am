@@ -57,7 +57,7 @@ DEFS=-DPKGDATADIR=\"$(pkgdatadir)\" -DSYSCONFDIR=\"$(sysconfdir)\" \
 	-DBINDIR=\"$(bindir)\" -DMUTTLOCALEDIR=\"$(datadir)/locale\" \
 	-DHAVE_CONFIG_H=1
 
-AM_CPPFLAGS=-I. -I$(top_srcdir) $(IMAP_INCLUDES) $(AUTOCRYPT_INCLUDES) $(GPGME_CFLAGS)
+AM_CPPFLAGS=-I. -I$(top_srcdir) $(IMAP_INCLUDES) $(AUTOCRYPT_INCLUDES) $(GPGME_CFLAGS) $(GPG_ERROR_CFLAGS)
 
 # This option allows `make distcheck` to run without encountering
 # setgid errors.
@@ -91,7 +91,7 @@ EXTRA_DIST = COPYRIGHT GPL OPS OPS.PGP OPS.CRYPT OPS.SMIME TODO UPDATING \
 	muttbug pgppacket.h depcomp ascii.h PATCHES patchlist.sh \
 	ChangeLog mkchangelog.sh mkreldate.sh mutt_idna.h sidebar.h OPS.SIDEBAR \
 	regex.c crypt-gpgme.h hcachever.pl \
-	txt2c.c txt2c.sh version.sh check_sec.sh
+	txt2c.c txt2c.sh version.sh check_sec.sh README.PACKAGERS README.TRANSLATORS
 
 EXTRA_SCRIPTS = smime_keys
 
@@ -204,6 +204,8 @@ uninstall-local:
 pclean:
 	cat /dev/null > $(top_srcdir)/PATCHES
 
+check-local: check-security shellcheck tabcheck
+
 check-security:
 	(cd $(top_srcdir) && ./check_sec.sh)
 
@@ -219,6 +221,11 @@ update-doc:
 	(cd doc && $(MAKE) update-doc)
 
 shellcheck:
-	(find . -name \*.sh && echo "gen_defs muttbug prepare") | xargs shellcheck --exclude=SC2003,SC2006,SC2086,SC2162,SC2046
+	(find $(top_srcdir) -name \*.sh \
+		&& echo "$(srcdir)/gen_defs $(srcdir)/muttbug $(srcdir)/prepare") | xargs shellcheck
 
-.PHONY: commit pclean check-security shellcheck
+tabcheck:
+	find $(top_srcdir) -name '*.[ch]' ! -name keymap_defs.h ! -name conststrings.c -print0 | \
+		xargs -0 perl -n -e '/\t/ && die "tab found in $$ARGV"'
+
+.PHONY: commit pclean check-security shellcheck tabcheck

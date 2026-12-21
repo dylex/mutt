@@ -1,7 +1,7 @@
 .\" -*-nroff-*-
 .\"
 .\"
-.\"     Copyright (C) 1996-2022 Michael R. Elkins <me@cs.hmc.edu>
+.\"     Copyright (C) 1996-2026 Michael R. Elkins <me@cs.hmc.edu>
 .\" 
 .\"     This program is free software; you can redistribute it and/or modify
 .\"     it under the terms of the GNU General Public License as published by
@@ -241,9 +241,9 @@ rely on this being set.
 .IP "REPLYTO"
 Default Reply-To address.
 .IP "TMPDIR"
-Directory in which temporary files are created.
-If unset, \fI/tmp\fP is used.
-See also $tmpdir configuration variable.
+Directory in which temporary files are created.  If unset, \fI/tmp\fP
+is used for $tmpdir, and \fI/var/tmp\fP is used for $tmpdraftdir.  See
+also the $tmpdir and $tmpdraftdir configuration variables.
 .IP "LC_ALL, LC_CTYPE, LANG"
 Used to determine charset and locale to use.
 .IP TEXTDOMAINDIR
@@ -306,6 +306,9 @@ for one of the functions listed while Mutt is running.
 .PP
 For a more up-to-date list of bugs, errm, fleas, please visit the
 mutt project's bug tracking system under https://gitlab.com/muttmua/mutt/issues.
+NOTE: The bug tracking system is not meant for feature requests.
+These should go to the mutt-dev mailing list,
+see section 1.2 Mailing Lists of the manual for details.
 .SH NO WARRANTIES
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of

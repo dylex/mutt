@@ -60,14 +60,13 @@ announcements
 <listitem>
 
 <para>
-<email>mutt-users-request@mutt.org</email> &mdash; help, bug reports and
-feature requests
+<email>mutt-users-request@mutt.org</email> &mdash; users help users
 </para>
 </listitem>
 <listitem>
 
 <para>
-<email>mutt-dev-request@mutt.org</email> &mdash; development mailing list
+<email>mutt-dev-request@mutt.org</email> &mdash; patches, bug reports, feature requests
 </para>
 </listitem>
 
@@ -77,6 +76,14 @@ feature requests
 All messages posted to <emphasis>mutt-announce</emphasis> are
 automatically forwarded to <emphasis>mutt-users</emphasis>, so you do
 not need to be subscribed to both lists.
+</para>
+
+<para>
+NOTE: You MUST be subscribed to a list in order to post to it.
+This is not to make your life harder,
+but to reduce SPAM and/or UCE.
+The mailing list software being used is GNU Mailman,
+with its implied deficiencies.
 </para>
 
 </sect1>
@@ -107,7 +114,7 @@ For version control access, please refer to the
 <term>Bug Tracking System</term>
 <listitem>
 <para>
-The official Mutt bug tracking system can be found at
+The official Mutt bug tracking system (not for feature requests) can be found at
 <ulink url="https://gitlab.com/muttmua/mutt/issues">https://gitlab.com/muttmua/mutt/issues</ulink>
 </para>
 </listitem>
@@ -220,7 +227,7 @@ denote that the argument may be repeated arbitrary times.
 <title>Copyright</title>
 
 <para>
-Mutt is Copyright &copy; 1996-2022 Michael R. Elkins
+Mutt is Copyright &copy; 1996-2026 Michael R. Elkins
 <email>me@mutt.org</email> and others.
 </para>
 
@@ -550,7 +557,7 @@ linkend="tab-keys-nav-page"/> for page-based menus.
 <para>
 Mutt has a built-in line editor for inputting text, e.g. email addresses
 or filenames. The keys used to manipulate text input are very similar to
-those of Emacs. See <xref linkend="tab-keys-editor"/> for a full
+those of Emacs. See <xref linkend="editor-map"/> for a full
 reference of available functions, their default key bindings, and short
 descriptions.
 </para>
@@ -565,6 +572,7 @@ descriptions.
 <row><entry>^A or &lt;Home&gt;</entry><entry><literal>&lt;bol&gt;</literal></entry><entry>move to the start of the line</entry></row>
 <row><entry>^B or &lt;Left&gt;</entry><entry><literal>&lt;backward-char&gt;</literal></entry><entry>move back one char</entry></row>
 <row><entry>Esc B</entry><entry><literal>&lt;backward-word&gt;</literal></entry><entry>move back one word</entry></row>
+<row><entry>&lt;Space&gt;</entry><entry><literal>&lt;buffy-cycle&gt;</literal></entry><entry>cycle among incoming mailboxes</entry></row>
 <row><entry>^D or &lt;Delete&gt;</entry><entry><literal>&lt;delete-char&gt;</literal></entry><entry>delete the char under the cursor</entry></row>
 <row><entry>^E or &lt;End&gt;</entry><entry><literal>&lt;eol&gt;</literal></entry><entry>move to the end of the line</entry></row>
 <row><entry>^F or &lt;Right&gt;</entry><entry><literal>&lt;forward-char&gt;</literal></entry><entry>move forward one char</entry></row>
@@ -607,6 +615,37 @@ rather than under, you could use:
 bind editor &lt;delete&gt; backspace
 </screen>
 
+</sect2>
+
+<sect2 id="editing-buffy-cycle">
+<title>Buffy Cycle</title>
+
+<para>
+The <literal>&lt;buffy-cycle&gt;</literal> function key binding is
+enabled in the prompt for <literal>&lt;change-folder&gt;</literal> or
+<literal>&lt;change-folder-readonly&gt;</literal>.  Typing the key
+will cycle through mailboxes with new mail.
+</para>
+
+<para>
+In other prompts for a mailbox or a file (such as for saving an
+attachment), the key binding instead invokes the
+<literal>&lt;complete&gt;</literal> function.
+</para>
+
+<para>
+In either case, if you need to type the key literally (e.g. you need
+to enter a file name with a space in it), use the
+<literal>&lt;quote-char&gt;</literal> function.  For example, with the
+default key bindings, by typing <quote><literal>^V</literal></quote>
+and then <quote><literal>&lt;Space&gt;</literal></quote>.
+</para>
+
+<para>
+In all other input fields, the <literal>&lt;buffy-cycle&gt;</literal>
+key binding is ignored; typing the key simply adds it to the input
+field text.
+</para>
 </sect2>
 
 <sect2 id="editing-history">
@@ -1321,8 +1360,8 @@ new message.
 <row><entry>g</entry><entry><literal>&lt;group-reply&gt;</literal></entry><entry>reply to all recipients</entry></row>
 <row><entry></entry><entry><literal>&lt;group-chat-reply&gt;</literal></entry><entry>reply to all recipients preserving To/Cc</entry></row>
 <row><entry>L</entry><entry><literal>&lt;list-reply&gt;</literal></entry><entry>reply to mailing list address</entry></row>
-<row><entry>f</entry><entry><literal>&lt;forward&gt;</literal></entry><entry>forward message</entry></row>
-<row><entry>b</entry><entry><literal>&lt;bounce&gt;</literal></entry><entry>bounce (remail) message</entry></row>
+<row><entry>f</entry><entry><literal>&lt;forward-message&gt;</literal></entry><entry>forward message</entry></row>
+<row><entry>b</entry><entry><literal>&lt;bounce-message&gt;</literal></entry><entry>bounce (remail) message</entry></row>
 <row><entry>Esc k</entry><entry><literal>&lt;mail-key&gt;</literal></entry><entry>mail a PGP public key to someone</entry></row>
 </tbody>
 </tgroup>
@@ -1437,6 +1476,8 @@ postpone the message.
 <row><entry>Esc k</entry><entry><literal>&lt;attach-key&gt;</literal></entry><entry>attach a PGP public key</entry></row>
 <row><entry>d</entry><entry><literal>&lt;edit-description&gt;</literal></entry><entry>edit description on attachment</entry></row>
 <row><entry>D</entry><entry><literal>&lt;detach-file&gt;</literal></entry><entry>detach a file</entry></row>
+<row><entry>F</entry><entry><literal>&lt;filter-entry&gt;</literal></entry><entry>filter attachment through a shell command</entry></row>
+<row><entry>G</entry><entry><literal>&lt;get-attachment&gt;</literal></entry><entry>get a temporary copy of an attachment</entry></row>
 <row><entry>t</entry><entry><literal>&lt;edit-to&gt;</literal></entry><entry>edit the To field</entry></row>
 <row><entry>Esc f</entry><entry><literal>&lt;edit-from&gt;</literal></entry><entry>edit the From field</entry></row>
 <row><entry>r</entry><entry><literal>&lt;edit-reply-to&gt;</literal></entry><entry>edit the Reply-To field</entry></row>
@@ -1457,11 +1498,24 @@ postpone the message.
 </table>
 
 <para>
-The compose menu is also used to edit the attachments for a message
-which can be either files or other messages. The
-<literal>&lt;attach-message&gt;</literal> function to will prompt you
-for a folder to attach messages from. You can now tag messages in that
-folder and they will be attached to the message you are sending.
+The compose menu is also used to edit the attachments for a message,
+which can be either files or other messages.
+<literal>&lt;attach-file&gt;</literal> will add an attachment and
+<literal>&lt;detach-file&gt;</literal> will remove an attachment from
+the message.  <literal>&lt;get-attachment&gt;</literal> will create a
+temporary copy of the attachment, which can be useful if you intend to
+modify it before sending.  For instance,
+<literal>&lt;filter-entry&gt;</literal>, which will pipe the
+attachment through a program and replace the attachment with the
+output of the pipe.  Because of the danger of unintentionally
+overwriting the attachment, mutt will always prompt to confirm before
+invoking the program.
+</para>
+
+<para>
+The <literal>&lt;attach-message&gt;</literal> function will prompt
+you for a folder to attach messages from. You can now tag messages in
+that folder and they will be attached to the message you are sending.
 </para>
 
 <note>
@@ -1894,8 +1948,8 @@ to alternative addresses as if they were the message's original
 recipients specified in the Bcc header.  Forwarding a message, on the
 other hand, allows you to modify the message before it is resent (for
 example, by adding your own comments). Bouncing is done using the
-<literal>&lt;bounce&gt;</literal> function and forwarding using the
-<literal>&lt;forward&gt;</literal> function bound to <quote>b</quote>
+<literal>&lt;bounce-message&gt;</literal> function and forwarding using the
+<literal>&lt;forward-message&gt;</literal> function bound to <quote>b</quote>
 and <quote>f</quote> respectively.
 </para>
 
@@ -2522,6 +2576,12 @@ unalias *
 </screen>
 
 <para>
+Note: The alias <emphasis>key</emphasis> is matched case
+insensitively when creating (checking for duplicates), removing, or
+expanding aliases.
+</para>
+
+<para>
 Unlike other mailers, Mutt doesn't require aliases to be defined in a
 special file.  The <command>alias</command> command can appear anywhere
 in a configuration file, as long as this file is <link
@@ -2742,9 +2802,11 @@ well as <emphasis>\C</emphasis> is ignored, so that
 <emphasis>\cA</emphasis> and <emphasis>\ca</emphasis> are all
 equivalent.  An alternative form is to specify the key as a three digit
 octal number prefixed with a <quote>\</quote> (for example
-<emphasis>\177</emphasis> is equivalent to <emphasis>\c?</emphasis>). In
-addition, <emphasis>key</emphasis> may be a symbolic name as shown in
-<xref linkend="tab-key-names"/>.
+<emphasis>\177</emphasis> is equivalent to <emphasis>\c?</emphasis>).
+You can also use the form <emphasis>&lt;177&gt;</emphasis>, which
+allows octal numbers with an arbitrary number of digits.  In addition,
+<emphasis>key</emphasis> may be a symbolic name as shown in <xref
+linkend="tab-key-names"/>.
 </para>
 
 <table id="tab-key-names">
@@ -3438,6 +3500,22 @@ line can be manipulated with <command>ignore/unignore</command> and
 <command>hdr_order/unhdr_order</command> commands.
 </para>
 
+<para>
+Mutt has two modes for displaying the headers.  When <link
+linkend="weed">$weed</link> is set (the default), or toggled on via
+<literal>&lt;display-toggle-weed&gt;</literal>, mutt unfolds and then
+refolds header lines using <link linkend="wrap">$wrap</link> as
+described above.  Furthermore, the following sections will be applied,
+allowing the selection and ordering of headers.
+</para>
+
+<para>
+When <link linkend="weed">$weed</link> is unset, or toggled off via
+<literal>&lt;display-toggle-weed&gt;</literal>, mutt will display all
+headers as they appear in the original email (but still subject to
+being folded at the width of your terminal).  None of the following
+sections are applied.
+</para>
 </sect2>
 
 <sect2 id="ignore">
@@ -3994,10 +4072,16 @@ always be desired.
 </cmdsynopsis>
 
 <para>
-The <command>my_hdr</command> command allows you to create your own
-header fields which will be added to every message you send and appear
-in the editor if <link linkend="edit-headers">$edit_headers</link> is
-set.
+The <command>my_hdr</command> command allows you to add custom header
+fields to every message you send.  It can also be used as an alternate
+way to set some standard envelope header fields, see below for more
+details.
+</para>
+
+<para>
+Custom header fields will be added to every message you send and
+appear in the editor if <link
+linkend="edit-headers">$edit_headers</link> is set.
 </para>
 
 <para>
@@ -4013,6 +4097,15 @@ something like shown in <xref linkend="ex-my-hdr"/> in your
 my_hdr Organization: A Really Big Company, Anytown, USA
 </screen>
 </example>
+
+<para>
+The standard envelope header fields To, Cc, Bcc, Subject, From,
+Reply-To, and Message-ID can also be set via
+<command>my_hdr</command>.  For more details about when those are
+processed, see <xref linkend="compose-flow"/>.  Note that trying to
+set the value of other Mutt generated header fields is not supported,
+and may result in an invalid email being generated.
+</para>
 
 <note>
 <para>
@@ -5886,8 +5979,8 @@ shows several ways to select messages.
 <row><entry>=B <emphasis>STRING</emphasis></entry><entry>If IMAP is enabled, like ~B but searches for <emphasis>STRING</emphasis> on the server, rather than downloading each message and searching it locally.</entry></row>
 <row><entry>~c <emphasis>EXPR</emphasis></entry><entry>messages carbon-copied to <emphasis>EXPR</emphasis></entry></row>
 <row><entry>%c <emphasis>GROUP</emphasis></entry><entry>messages carbon-copied to any member of <emphasis>GROUP</emphasis></entry></row>
-<row><entry>~C <emphasis>EXPR</emphasis></entry><entry>messages either to: or cc: <emphasis>EXPR</emphasis></entry></row>
-<row><entry>%C <emphasis>GROUP</emphasis></entry><entry>messages either to: or cc: to any member of <emphasis>GROUP</emphasis></entry></row>
+<row><entry>~C <emphasis>EXPR</emphasis></entry><entry>messages to:, cc:, or bcc: <emphasis>EXPR</emphasis></entry></row>
+<row><entry>%C <emphasis>GROUP</emphasis></entry><entry>messages to:, cc:, or bcc: to any member of <emphasis>GROUP</emphasis></entry></row>
 <row><entry>~d [<emphasis>MIN</emphasis>]-[<emphasis>MAX</emphasis>]</entry><entry>messages with <quote>date-sent</quote> in a Date range</entry></row>
 <row><entry>~D</entry><entry>deleted messages</entry></row>
 <row><entry>~e <emphasis>EXPR</emphasis></entry><entry>messages which contains <emphasis>EXPR</emphasis> in the <quote>Sender</quote> field</entry></row>
@@ -7415,8 +7508,7 @@ macro index ,a "&lt;save-message&gt;=archive&lt;enter&gt;&lt;enter-command&gt;ec
       <para>
         <link linkend="my-hdr">my_hdr</link> processing for From,
         Reply-To, Message-ID and user-defined headers.  The To, Cc,
-        Bcc, Subject, and Return-Path headers are ignored at this
-        stage.
+        Bcc, and Subject headers are ignored at this stage.
       </para>
     </listitem>
     <listitem>
@@ -7502,8 +7594,7 @@ macro index ,a "&lt;save-message&gt;=archive&lt;enter&gt;&lt;enter-command&gt;ec
 
   <para>
     In batch mode, Mutt performs less steps than interactive mode.
-    Encryption and Signing are not supported.  Fcc'ing to an IMAP
-    mailbox is not supported.
+    Encryption and Signing are not supported.
   </para>
 
   <itemizedlist>
@@ -7844,6 +7935,25 @@ set spoolfile = "/var/mail/user"
 echo (if (equal $spoolfile "/var/mail/user") yes no)
   ==> "yes"
 </screen>
+      <para>
+        Note that boolean configuration variables evaluate to the strings
+        &quot;yes&quot; or &quot;no&quot;.  You can see the value of other
+        kinds of configuration variables using the
+        <link linkend="echo">echo</link> command.
+      </para>
+<screen>
+unset allow_ansi
+echo $allow_ansi
+  ===> "no"
+
+# the correct way to test a boolean:
+echo (if (equal $allow_ansi "yes") "set" "unset")
+  ===> "unset"
+
+# the incorrect way to test a boolean:
+echo (if $allow_ansi "set" "unset")
+  ===> "set"
+</screen>
     </sect3>
   </sect2>
 
@@ -8089,7 +8199,7 @@ attachments as text, or view them using the mailcap viewer definition
 Finally, you can apply the usual message-related functions (like <link
 linkend="resend-message"><literal>&lt;resend-message&gt;</literal></link>,
 and the <literal>&lt;reply&gt;</literal> and
-<literal>&lt;forward&gt;</literal> functions) to attachments of type
+<literal>&lt;forward-message&gt;</literal> functions) to attachments of type
 <literal>message/rfc822</literal>.
 </para>
 
@@ -9190,14 +9300,14 @@ commented out define the default configuration of the lists.
 # text/x-vcard and application/pgp parts. (PGP parts are already known
 # to mutt, and can be searched for with ~g, ~G, and ~k.)
 #
-# I've added x-pkcs7 to this, since it functions (for S/MIME)
+# I've added pkcs7 to this, since it functions (for S/MIME)
 # analogously to PGP signature attachments. S/MIME isn't supported
 # in a stock mutt build, but we can still treat it specially here.
 #
 </emphasis>
 attachments   +A */.*
 attachments   -A text/x-vcard application/pgp.*
-attachments   -A application/x-pkcs7-.*
+attachments   -A application/pkcs7-.*
 
 <emphasis role="comment">
 # Discount all MIME parts with an "inline" disposition, unless they're
@@ -9910,7 +10020,8 @@ If enabled, <link linkend="header-cache">$header_cache</link> can be
 used to either point to a file or a directory. If set to point to a
 file, one database file for all folders will be used (which may result
 in lower performance), but one file per folder if it points to a
-directory.
+directory.  When pointing to a directory, be sure to create the directory
+in advance, or Mutt will interpret it as a file to be created.
 </para>
 
 </sect2>
@@ -10085,70 +10196,70 @@ please have a look at the mixmaster documentation.
     <table id="table-sidebar-variables">
       <title>Sidebar Variables</title>
       <tgroup cols="3">
-	<thead>
-	  <row>
-	    <entry>Name</entry>
-	    <entry>Type</entry>
-	    <entry>Default</entry>
-	  </row>
-	</thead>
-	<tbody>
-	  <row>
-	    <entry><literal>sidebar_delim_chars</literal></entry>
-	    <entry>string</entry>
-	    <entry><literal>/.</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_divider_char</literal></entry>
-	    <entry>string</entry>
-	    <entry><literal>|</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_folder_indent</literal></entry>
-	    <entry>boolean</entry>
-	    <entry><literal>no</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_format</literal></entry>
-	    <entry>string</entry>
-	    <entry><literal>%B%*  %n</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_indent_string</literal></entry>
-	    <entry>string</entry>
-	    <entry><literal>&nbsp;&nbsp;</literal> (two spaces)</entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_new_mail_only</literal></entry>
-	    <entry>boolean</entry>
-	    <entry><literal>no</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_next_new_wrap</literal></entry>
-	    <entry>boolean</entry>
-	    <entry><literal>no</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_short_path</literal></entry>
-	    <entry>boolean</entry>
-	    <entry><literal>no</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_sort_method</literal></entry>
-	    <entry>enum</entry>
-	    <entry><literal>unsorted</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_visible</literal></entry>
-	    <entry>boolean</entry>
-	    <entry><literal>no</literal></entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_width</literal></entry>
-	    <entry>number</entry>
-	    <entry><literal>20</literal></entry>
-	  </row>
-	</tbody>
+        <thead>
+          <row>
+            <entry>Name</entry>
+            <entry>Type</entry>
+            <entry>Default</entry>
+          </row>
+        </thead>
+        <tbody>
+          <row>
+            <entry><literal>sidebar_delim_chars</literal></entry>
+            <entry>string</entry>
+            <entry><literal>/.</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_divider_char</literal></entry>
+            <entry>string</entry>
+            <entry><literal>|</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_folder_indent</literal></entry>
+            <entry>boolean</entry>
+            <entry><literal>no</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_format</literal></entry>
+            <entry>string</entry>
+            <entry><literal>%B%*  %n</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_indent_string</literal></entry>
+            <entry>string</entry>
+            <entry><literal>&nbsp;&nbsp;</literal> (two spaces)</entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_new_mail_only</literal></entry>
+            <entry>boolean</entry>
+            <entry><literal>no</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_next_new_wrap</literal></entry>
+            <entry>boolean</entry>
+            <entry><literal>no</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_short_path</literal></entry>
+            <entry>boolean</entry>
+            <entry><literal>no</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_sort_method</literal></entry>
+            <entry>enum</entry>
+            <entry><literal>unsorted</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_visible</literal></entry>
+            <entry>boolean</entry>
+            <entry><literal>no</literal></entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_width</literal></entry>
+            <entry>number</entry>
+            <entry><literal>20</literal></entry>
+          </row>
+        </tbody>
       </tgroup>
     </table>
   </sect2>
@@ -10164,55 +10275,55 @@ please have a look at the mixmaster documentation.
     <table id="table-sidebar-functions">
       <title>Sidebar Functions</title>
       <tgroup cols="3">
-	<thead>
-	  <row>
-	    <entry>Menus</entry>
-	    <entry>Function</entry>
-	    <entry>Description</entry>
-	  </row>
-	</thead>
-	<tbody>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-next&gt;</literal></entry>
-	    <entry>Move the highlight to next mailbox</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-next-new&gt;</literal></entry>
-	    <entry>Move the highlight to next mailbox with new mail</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-open&gt;</literal></entry>
-	    <entry>Open highlighted mailbox</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-page-down&gt;</literal></entry>
-	    <entry>Scroll the Sidebar down 1 page</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-page-up&gt;</literal></entry>
-	    <entry>Scroll the Sidebar up 1 page</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-prev&gt;</literal></entry>
-	    <entry>Move the highlight to previous mailbox</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-prev-new&gt;</literal></entry>
-	    <entry>Move the highlight to previous mailbox with new mail</entry>
-	  </row>
-	  <row>
-	    <entry>index,pager</entry>
-	    <entry><literal>&lt;sidebar-toggle-visible&gt;</literal></entry>
-	    <entry>Make the Sidebar (in)visible</entry>
-	  </row>
-	</tbody>
+        <thead>
+          <row>
+            <entry>Menus</entry>
+            <entry>Function</entry>
+            <entry>Description</entry>
+          </row>
+        </thead>
+        <tbody>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-next&gt;</literal></entry>
+            <entry>Move the highlight to next mailbox</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-next-new&gt;</literal></entry>
+            <entry>Move the highlight to next mailbox with new mail</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-open&gt;</literal></entry>
+            <entry>Open highlighted mailbox</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-page-down&gt;</literal></entry>
+            <entry>Scroll the Sidebar down 1 page</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-page-up&gt;</literal></entry>
+            <entry>Scroll the Sidebar up 1 page</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-prev&gt;</literal></entry>
+            <entry>Move the highlight to previous mailbox</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-prev-new&gt;</literal></entry>
+            <entry>Move the highlight to previous mailbox with new mail</entry>
+          </row>
+          <row>
+            <entry>index,pager</entry>
+            <entry><literal>&lt;sidebar-toggle-visible&gt;</literal></entry>
+            <entry>Make the Sidebar (in)visible</entry>
+          </row>
+        </tbody>
       </tgroup>
     </table>
   </sect2>
@@ -10222,19 +10333,19 @@ please have a look at the mixmaster documentation.
     <cmdsynopsis>
       <command>sidebar_whitelist</command>
       <arg choice="plain">
-	<replaceable class="parameter">mailbox</replaceable>
+        <replaceable class="parameter">mailbox</replaceable>
       </arg>
       <arg choice="opt" rep="repeat">
-	<replaceable class="parameter">mailbox</replaceable>
+        <replaceable class="parameter">mailbox</replaceable>
       </arg>
 
       <command>unsidebar_whitelist</command>
       <group choice="req">
       <arg choice="plain">
-	<replaceable class="parameter">*</replaceable>
+        <replaceable class="parameter">*</replaceable>
       </arg>
       <arg choice="plain" rep="repeat">
-	<replaceable class="parameter">mailbox</replaceable>
+        <replaceable class="parameter">mailbox</replaceable>
       </arg>
       </group>
     </cmdsynopsis>
@@ -10259,45 +10370,45 @@ please have a look at the mixmaster documentation.
     <table id="table-sidebar-colors">
       <title>Sidebar Colors</title>
       <tgroup cols="3">
-	<thead>
-	  <row>
-	    <entry>Name</entry>
-	    <entry>Default Color</entry>
-	    <entry>Description</entry>
-	  </row>
-	</thead>
-	<tbody>
-	  <row>
-	    <entry><literal>sidebar_divider</literal></entry>
-	    <entry>default</entry>
-	    <entry>The dividing line between the Sidebar and the Index/Pager panels</entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_flagged</literal></entry>
-	    <entry>default</entry>
-	    <entry>Mailboxes containing flagged mail</entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_highlight</literal></entry>
-	    <entry>underline</entry>
-	    <entry>Cursor to select a mailbox</entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_indicator</literal></entry>
-	    <entry>mutt <literal>indicator</literal></entry>
-	    <entry>The mailbox open in the Index panel</entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_new</literal></entry>
-	    <entry>default</entry>
-	    <entry>Mailboxes containing new mail</entry>
-	  </row>
-	  <row>
-	    <entry><literal>sidebar_spoolfile</literal></entry>
-	    <entry>default</entry>
-	    <entry>Mailbox that receives incoming mail</entry>
-	  </row>
-	</tbody>
+        <thead>
+          <row>
+            <entry>Name</entry>
+            <entry>Default Color</entry>
+            <entry>Description</entry>
+          </row>
+        </thead>
+        <tbody>
+          <row>
+            <entry><literal>sidebar_divider</literal></entry>
+            <entry>default</entry>
+            <entry>The dividing line between the Sidebar and the Index/Pager panels</entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_flagged</literal></entry>
+            <entry>default</entry>
+            <entry>Mailboxes containing flagged mail</entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_highlight</literal></entry>
+            <entry>underline</entry>
+            <entry>Cursor to select a mailbox</entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_indicator</literal></entry>
+            <entry>mutt <literal>indicator</literal></entry>
+            <entry>The mailbox open in the Index panel</entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_new</literal></entry>
+            <entry>default</entry>
+            <entry>Mailboxes containing new mail</entry>
+          </row>
+          <row>
+            <entry><literal>sidebar_spoolfile</literal></entry>
+            <entry>default</entry>
+            <entry>Mailbox that receives incoming mail</entry>
+          </row>
+        </tbody>
       </tgroup>
     </table>
 
@@ -10313,46 +10424,46 @@ please have a look at the mixmaster documentation.
     <table id="table-sidebar-sort">
       <title>Sidebar Sort</title>
       <tgroup cols="2">
-	<thead>
-	  <row>
-	    <entry>Sort</entry>
-	    <entry>Description</entry>
-	  </row>
-	</thead>
-	<tbody>
-	  <row>
-	    <entry><literal>alpha</literal></entry>
-	    <entry>Alphabetically by path or label</entry>
-	  </row>
-	  <row>
-	    <entry><literal>count</literal></entry>
-	    <entry>Total number of messages</entry>
-	  </row>
-	  <row>
-	    <entry><literal>flagged</literal></entry>
-	    <entry>Number of flagged messages</entry>
-	  </row>
-	  <row>
-	    <entry><literal>name</literal></entry>
-	    <entry>Alphabetically by path or label</entry>
-	  </row>
-	  <row>
-	    <entry><literal>new</literal></entry>
-	    <entry>Number of unread messages</entry>
-	  </row>
-	  <row>
-	    <entry><literal>path</literal></entry>
-	    <entry>Alphabetically by path (ignores label)</entry>
-	  </row>
-	  <row>
-	    <entry><literal>unread</literal></entry>
-	    <entry>Number of unread messages</entry>
-	  </row>
-	  <row>
-	    <entry><literal>unsorted</literal></entry>
-	    <entry>Do not resort the paths</entry>
-	  </row>
-	</tbody>
+        <thead>
+          <row>
+            <entry>Sort</entry>
+            <entry>Description</entry>
+          </row>
+        </thead>
+        <tbody>
+          <row>
+            <entry><literal>alpha</literal></entry>
+            <entry>Alphabetically by path or label</entry>
+          </row>
+          <row>
+            <entry><literal>count</literal></entry>
+            <entry>Total number of messages</entry>
+          </row>
+          <row>
+            <entry><literal>flagged</literal></entry>
+            <entry>Number of flagged messages</entry>
+          </row>
+          <row>
+            <entry><literal>name</literal></entry>
+            <entry>Alphabetically by path or label</entry>
+          </row>
+          <row>
+            <entry><literal>new</literal></entry>
+            <entry>Number of unread messages</entry>
+          </row>
+          <row>
+            <entry><literal>path</literal></entry>
+            <entry>Alphabetically by path (ignores label)</entry>
+          </row>
+          <row>
+            <entry><literal>unread</literal></entry>
+            <entry>Number of unread messages</entry>
+          </row>
+          <row>
+            <entry><literal>unsorted</literal></entry>
+            <entry>Do not resort the paths</entry>
+          </row>
+        </tbody>
       </tgroup>
     </table>
   </sect2>
@@ -11026,7 +11137,8 @@ Mutt uses many temporary files for viewing messages, verifying digital
 signatures, etc. As long as being used, these files are visible by other
 users and maybe even readable in case of misconfiguration.  Also, a
 different location for these files may be desired which can be changed
-via the <link linkend="tmpdir">$tmpdir</link> variable.
+via the <link linkend="tmpdir">$tmpdir</link> and
+<link linkend="tmpdraftdir">$tmpdraftdir</link> variables.
 </para>
 
 </sect1>

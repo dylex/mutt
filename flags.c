@@ -26,14 +26,13 @@
 #include "sort.h"
 #include "mx.h"
 
-void _mutt_set_flag (CONTEXT *ctx, HEADER *h, int flag, int bf, int upd_flags)
+void _mutt_set_flag(CONTEXT *ctx, HEADER *h, int flag, int bf, int upd_flags)
 {
   int changed = h->changed;
   int deleted = ctx->deleted;
   int tagged = ctx->tagged;
   int flagged = ctx->flagged;
   int upd_ctx = (upd_flags & MUTT_SET_FLAG_UPDATE_CONTEXT);
-  int upd_color = (upd_flags & MUTT_SET_FLAG_UPDATE_COLOR);
   int update = 0;
 
   if (ctx->readonly && flag != MUTT_TAG)
@@ -44,50 +43,50 @@ void _mutt_set_flag (CONTEXT *ctx, HEADER *h, int flag, int bf, int upd_flags)
     case MUTT_DELETE:
 
       if (!mutt_bit_isset(ctx->rights,MUTT_ACL_DELETE))
-	return;
+        return;
 
       if (bf)
       {
-	if (!h->deleted && !ctx->readonly
-	    && (!h->flagged || !option(OPTFLAGSAFE)))
-	{
-	  h->deleted = 1;
+        if (!h->deleted && !ctx->readonly
+            && (!h->flagged || !option(OPTFLAGSAFE)))
+        {
+          h->deleted = 1;
           update = 1;
-	  if (upd_ctx) ctx->deleted++;
+          if (upd_ctx) ctx->deleted++;
 #ifdef USE_IMAP
           /* deleted messages aren't treated as changed elsewhere so that the
            * purge-on-sync option works correctly. This isn't applicable here */
           if (ctx && ctx->magic == MUTT_IMAP)
           {
             h->changed = 1;
-	    if (upd_ctx) ctx->changed = 1;
+            if (upd_ctx) ctx->changed = 1;
           }
 #endif
-	}
+        }
       }
       else if (h->deleted)
       {
-	h->deleted = 0;
+        h->deleted = 0;
         update = 1;
-	if (upd_ctx) ctx->deleted--;
+        if (upd_ctx) ctx->deleted--;
 #ifdef USE_IMAP
         /* see my comment above */
-	if (ctx->magic == MUTT_IMAP)
-	{
-	  h->changed = 1;
-	  if (upd_ctx) ctx->changed = 1;
-	}
+        if (ctx->magic == MUTT_IMAP)
+        {
+          h->changed = 1;
+          if (upd_ctx) ctx->changed = 1;
+        }
 #endif
-	/*
-	 * If the user undeletes a message which is marked as
-	 * "trash" in the maildir folder on disk, the folder has
-	 * been changed, and is marked accordingly.  However, we do
-	 * _not_ mark the message itself changed, because trashing
-	 * is checked in specific code in the maildir folder
-	 * driver.
-	 */
-	if (ctx->magic == MUTT_MAILDIR && upd_ctx && h->trash)
-	  ctx->changed = 1;
+        /*
+         * If the user undeletes a message which is marked as
+         * "trash" in the maildir folder on disk, the folder has
+         * been changed, and is marked accordingly.  However, we do
+         * _not_ mark the message itself changed, because trashing
+         * is checked in specific code in the maildir folder
+         * driver.
+         */
+        if (ctx->magic == MUTT_MAILDIR && upd_ctx && h->trash)
+          ctx->changed = 1;
       }
       break;
 
@@ -108,181 +107,176 @@ void _mutt_set_flag (CONTEXT *ctx, HEADER *h, int flag, int bf, int upd_flags)
     case MUTT_NEW:
 
       if (!mutt_bit_isset(ctx->rights,MUTT_ACL_SEEN))
-	return;
+        return;
 
       if (bf)
       {
-	if (h->read || h->old)
-	{
+        if (h->read || h->old)
+        {
           update = 1;
-	  h->old = 0;
-	  if (upd_ctx) ctx->new++;
-	  if (h->read)
-	  {
-	    h->read = 0;
-	    if (upd_ctx) ctx->unread++;
-	  }
-	  h->changed = 1;
-	  if (upd_ctx) ctx->changed = 1;
-	}
+          h->old = 0;
+          if (upd_ctx) ctx->new++;
+          if (h->read)
+          {
+            h->read = 0;
+            if (upd_ctx) ctx->unread++;
+          }
+          h->changed = 1;
+          if (upd_ctx) ctx->changed = 1;
+        }
       }
       else if (!h->read)
       {
         update = 1;
-	if (!h->old)
-	  if (upd_ctx) ctx->new--;
-	h->read = 1;
-	if (upd_ctx) ctx->unread--;
-	h->changed = 1;
-	if (upd_ctx) ctx->changed = 1;
+        if (!h->old)
+          if (upd_ctx) ctx->new--;
+        h->read = 1;
+        if (upd_ctx) ctx->unread--;
+        h->changed = 1;
+        if (upd_ctx) ctx->changed = 1;
       }
       break;
 
     case MUTT_OLD:
 
       if (!mutt_bit_isset(ctx->rights,MUTT_ACL_SEEN))
-	return;
+        return;
 
       if (bf)
       {
-	if (!h->old)
-	{
+        if (!h->old)
+        {
           update = 1;
-	  h->old = 1;
-	  if (!h->read)
-	    if (upd_ctx) ctx->new--;
-	  h->changed = 1;
-	  if (upd_ctx) ctx->changed = 1;
-	}
+          h->old = 1;
+          if (!h->read)
+            if (upd_ctx) ctx->new--;
+          h->changed = 1;
+          if (upd_ctx) ctx->changed = 1;
+        }
       }
       else if (h->old)
       {
         update = 1;
-	h->old = 0;
-	if (!h->read)
-	  if (upd_ctx) ctx->new++;
-	h->changed = 1;
-	if (upd_ctx) ctx->changed = 1;
+        h->old = 0;
+        if (!h->read)
+          if (upd_ctx) ctx->new++;
+        h->changed = 1;
+        if (upd_ctx) ctx->changed = 1;
       }
       break;
 
     case MUTT_READ:
 
       if (!mutt_bit_isset(ctx->rights,MUTT_ACL_SEEN))
-	return;
+        return;
 
       if (bf)
       {
-	if (!h->read)
-	{
+        if (!h->read)
+        {
           update = 1;
-	  h->read = 1;
-	  if (upd_ctx) ctx->unread--;
-	  if (!h->old)
-	    if (upd_ctx) ctx->new--;
-	  h->changed = 1;
-	  if (upd_ctx) ctx->changed = 1;
-	}
+          h->read = 1;
+          if (upd_ctx) ctx->unread--;
+          if (!h->old)
+            if (upd_ctx) ctx->new--;
+          h->changed = 1;
+          if (upd_ctx) ctx->changed = 1;
+        }
       }
       else if (h->read)
       {
         update = 1;
-	h->read = 0;
-	if (upd_ctx) ctx->unread++;
-	if (!h->old)
-	  if (upd_ctx) ctx->new++;
-	h->changed = 1;
-	if (upd_ctx) ctx->changed = 1;
+        h->read = 0;
+        if (upd_ctx) ctx->unread++;
+        if (!h->old)
+          if (upd_ctx) ctx->new++;
+        h->changed = 1;
+        if (upd_ctx) ctx->changed = 1;
       }
       break;
 
     case MUTT_REPLIED:
 
       if (!mutt_bit_isset(ctx->rights,MUTT_ACL_WRITE))
-	return;
+        return;
 
       if (bf)
       {
-	if (!h->replied)
-	{
+        if (!h->replied)
+        {
           update = 1;
-	  h->replied = 1;
-	  if (!h->read)
-	  {
-	    h->read = 1;
-	    if (upd_ctx) ctx->unread--;
-	    if (!h->old)
-	      if (upd_ctx) ctx->new--;
-	  }
-	  h->changed = 1;
-	  if (upd_ctx) ctx->changed = 1;
-	}
+          h->replied = 1;
+          if (!h->read)
+          {
+            h->read = 1;
+            if (upd_ctx) ctx->unread--;
+            if (!h->old)
+              if (upd_ctx) ctx->new--;
+          }
+          h->changed = 1;
+          if (upd_ctx) ctx->changed = 1;
+        }
       }
       else if (h->replied)
       {
         update = 1;
-	h->replied = 0;
-	h->changed = 1;
-	if (upd_ctx) ctx->changed = 1;
+        h->replied = 0;
+        h->changed = 1;
+        if (upd_ctx) ctx->changed = 1;
       }
       break;
 
     case MUTT_FLAG:
 
       if (!mutt_bit_isset(ctx->rights,MUTT_ACL_WRITE))
-	return;
+        return;
 
       if (bf)
       {
-	if (!h->flagged)
-	{
+        if (!h->flagged)
+        {
           update = 1;
-	  h->flagged = bf;
-	  if (upd_ctx) ctx->flagged++;
-	  h->changed = 1;
-	  if (upd_ctx) ctx->changed = 1;
-	}
+          h->flagged = bf;
+          if (upd_ctx) ctx->flagged++;
+          h->changed = 1;
+          if (upd_ctx) ctx->changed = 1;
+        }
       }
       else if (h->flagged)
       {
         update = 1;
-	h->flagged = 0;
-	if (upd_ctx) ctx->flagged--;
-	h->changed = 1;
-	if (upd_ctx) ctx->changed = 1;
+        h->flagged = 0;
+        if (upd_ctx) ctx->flagged--;
+        h->changed = 1;
+        if (upd_ctx) ctx->changed = 1;
       }
       break;
 
     case MUTT_TAG:
       if (bf)
       {
-	if (!h->tagged)
-	{
+        if (!h->tagged)
+        {
           update = 1;
-	  h->tagged = 1;
-	  if (upd_ctx) ctx->tagged++;
-	}
+          h->tagged = 1;
+          if (upd_ctx) ctx->tagged++;
+        }
       }
       else if (h->tagged)
       {
         update = 1;
-	h->tagged = 0;
-	if (upd_ctx) ctx->tagged--;
+        h->tagged = 0;
+        if (upd_ctx) ctx->tagged--;
       }
       break;
   }
 
   if (update)
   {
-    if (upd_color)
-      mutt_set_header_color (ctx, h);
-    else
-    {
-      h->color.pair = 0;
-      h->color.attrs = 0;
-    }
+    h->color.pair = 0;
+    h->color.attrs = 0;
 #ifdef USE_SIDEBAR
-    mutt_set_current_menu_redraw (REDRAW_SIDEBAR);
+    mutt_set_current_menu_redraw(REDRAW_SIDEBAR);
 #endif
   }
 
@@ -294,16 +288,16 @@ void _mutt_set_flag (CONTEXT *ctx, HEADER *h, int flag, int bf, int upd_flags)
     h->searched = 0;
 }
 
-void mutt_tag_set_flag (int flag, int bf)
+void mutt_tag_set_flag(int flag, int bf)
 {
   int j;
 
   for (j = 0; j < Context->vcount; j++)
     if (Context->hdrs[Context->v2r[j]]->tagged)
-      mutt_set_flag (Context, Context->hdrs[Context->v2r[j]], flag, bf);
+      mutt_set_flag(Context, Context->hdrs[Context->v2r[j]], flag, bf);
 }
 
-int mutt_thread_set_flag (HEADER *hdr, int flag, int bf, int subthread)
+int mutt_thread_set_flag(HEADER *hdr, int flag, int bf, int subthread)
 {
   THREAD *start, *cur = hdr->thread;
 
@@ -326,7 +320,7 @@ int mutt_thread_set_flag (HEADER *hdr, int flag, int bf, int subthread)
    */
   if (cur->message)
   {
-    _mutt_set_flag (Context, cur->message, flag, bf, MUTT_SET_FLAG_UPDATE_CONTEXT);
+    mutt_set_flag(Context, cur->message, flag, bf);
     cur->message->color.pair = cur->message->color.attrs = 0;
   }
 
@@ -337,7 +331,7 @@ int mutt_thread_set_flag (HEADER *hdr, int flag, int bf, int subthread)
   {
     if (cur->message)
     {
-      _mutt_set_flag (Context, cur->message, flag, bf, MUTT_SET_FLAG_UPDATE_CONTEXT);
+      mutt_set_flag(Context, cur->message, flag, bf);
       cur->message->color.pair = cur->message->color.attrs = 0;
     }
 
@@ -349,9 +343,9 @@ int mutt_thread_set_flag (HEADER *hdr, int flag, int bf, int subthread)
     {
       while (!cur->next)
       {
-	cur = cur->parent;
-	if (cur == start)
-	  return (0);
+        cur = cur->parent;
+        if (cur == start)
+          return (0);
       }
       cur = cur->next;
     }
@@ -359,15 +353,15 @@ int mutt_thread_set_flag (HEADER *hdr, int flag, int bf, int subthread)
   /* not reached */
 }
 
-int mutt_change_flag (HEADER *h, int bf)
+int mutt_change_flag(HEADER *h, int bf)
 {
   int i, flag;
   event_t event;
 
-  mutt_window_mvprintw (MuttMessageWindow, 0, 0,
-                        "%s? (D/N/O/r/*/!): ", bf ? _("Set flag") : _("Clear flag"));
-  mutt_window_clrtoeol (MuttMessageWindow);
-  mutt_refresh ();
+  mutt_window_mvprintw(MuttMessageWindow, 0, 0,
+                       "%s? (D/N/O/r/*/!): ", bf ? _("Set flag") : _("Clear flag"));
+  mutt_window_clrtoeol(MuttMessageWindow);
+  mutt_refresh();
 
   do
   {
@@ -376,11 +370,11 @@ int mutt_change_flag (HEADER *h, int bf)
   i = event.ch;
   if (i < 0)
   {
-    mutt_window_clearline (MuttMessageWindow, 0);
+    mutt_window_clearline(MuttMessageWindow, 0);
     return (-1);
   }
 
-  mutt_window_clearline (MuttMessageWindow, 0);
+  mutt_window_clearline(MuttMessageWindow, 0);
 
   switch (i)
   {
@@ -389,9 +383,9 @@ int mutt_change_flag (HEADER *h, int bf)
       if (!bf)
       {
         if (h)
-          mutt_set_flag (Context, h, MUTT_PURGE, bf);
+          mutt_set_flag(Context, h, MUTT_PURGE, bf);
         else
-          mutt_tag_set_flag (MUTT_PURGE, bf);
+          mutt_tag_set_flag(MUTT_PURGE, bf);
       }
       flag = MUTT_DELETE;
       break;
@@ -404,9 +398,9 @@ int mutt_change_flag (HEADER *h, int bf)
     case 'o':
     case 'O':
       if (h)
-	mutt_set_flag (Context, h, MUTT_READ, !bf);
+        mutt_set_flag(Context, h, MUTT_READ, !bf);
       else
-	mutt_tag_set_flag (MUTT_READ, !bf);
+        mutt_tag_set_flag(MUTT_READ, !bf);
       flag = MUTT_OLD;
       break;
 
@@ -424,14 +418,14 @@ int mutt_change_flag (HEADER *h, int bf)
       break;
 
     default:
-      BEEP ();
+      BEEP();
       return (-1);
   }
 
   if (h)
-    mutt_set_flag (Context, h, flag, bf);
+    mutt_set_flag(Context, h, flag, bf);
   else
-    mutt_tag_set_flag (flag, bf);
+    mutt_tag_set_flag(flag, bf);
 
   return 0;
 }

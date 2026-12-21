@@ -1,3 +1,5320 @@
+2026-10-09 17:53:05 +0800  Kevin J. McCarthy  <kevin@8t8.us> (667b81b6)
+
+        * Update UPDATING file for 2.4.3 release.
+
+M	UPDATING
+
+2026-10-06 13:50:42 +0800  Kevin J. McCarthy  <kevin@8t8.us> (7752d93f)
+
+        * Fix OOB heap write in convert_file_from_to().
+        
+        This issue was reported by Calif.io, in collaboration with Anthropic,
+        with a full reproduce and suggested patch.  I've reviewed the patch
+        and concur it is the best approach.
+        
+        This is due to a logic error in convert_file_from_to() in sendlib.c.
+        It first counts the number of charsets to try in one loop, and then
+        allocates and copies the charsets over in a separate loop afterwards.
+        
+        Unfortunately the second loop's logic does not follow the first loop
+        exactly, and the counter gets out of sync with a zero-length charset.
+        For example ":utf-8" where ":" is the delimiter.
+        
+        The fix is to keep the counter logic the same: incrementing after the
+        initial zero-length charset check instead of in the for loop increment
+        clause.
+        
+        It takes user interaction to trigger this OOB write: using the
+        received message as a template in a new message via <resend-message>.
+        The write is of arbitrary length.
+        
+        Calif.io did not report any exploitation beyond the OOB write.
+        Nonetheless, I recommend all shipping distributions apply this patch.
+
+M	sendlib.c
+
+2026-09-08 12:52:44 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4364e5b0)
+
+        * Fix mutt_signed_handler() goodsig setting.
+        
+        The signed handler did not properly handle the case where
+        crypt_write_signed() fails, or the case where an unknown signature
+        type is encountered.  In both those cases, goodsig would be left as 1,
+        giving a status flag in the index as 'S', indicating a goodsig.
+        
+        Thanks to Acts1631 for the ticket, with a detailed description of the
+        problem and suggested fix, which this patch is based on.
+
+M	crypt.c
+
+2026-08-30 10:49:50 +0800  Kevin J. McCarthy  <kevin@8t8.us> (ce069def)
+
+        * automatic post-release commit for mutt-2.4.2
+
+M	ChangeLog
+M	VERSION
+
+2026-08-30 10:46:17 +0800  Kevin J. McCarthy  <kevin@8t8.us> (bd1a8ef8)
+
+        * Update UPDATING file for 2.4.2 release.
+
+M	UPDATING
+
+2026-08-26 13:53:38 +0800  Kevin J. McCarthy  <kevin@8t8.us> (190ee83d)
+
+        * Fix minor manual errors.
+        
+        A few places referred to nonexistent functions <forward> and <bounce>,
+        which should actually be <forward-message> and <bounce-message>.
+
+M	doc/manual.xml.head
+
+2026-08-25 15:07:59 +0800  Kevin J. McCarthy  <kevin@8t8.us> (97e7e5f3)
+
+        * Fix <get-attachment> to remove attachments upon compose abort.
+        
+        The files are copied to $tmpdraftdir, and are "owned" by the compose
+        process.  But they still had their unowned flag set.  So aborting the
+        compose would leave those files inside $tmpdraftdir.
+        
+        Unset the flag so they are properly cleaned up.
+        
+        Thanks to Alejandro Colomar for the loop cleanup suggestion!
+
+M	compose.c
+
+2026-08-23 21:09:47 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0df49f39)
+
+        * Fix <get-attachment> to use $tmpdraftdir.
+        
+        I missed converting it before because it was hidden inside a shared
+        function, mutt_rfc1524_expand_filename().  Most of those callers use
+        the file for an actual $tmpdir file, but <get-attachment> should put
+        it in the compose $tmpdraftdir like other attachments.
+        
+        Create two separate functions, mutt_rfc1524_expand_tmpdir_filename()
+        and mutt_rfc1524_expand_tmpdraftdir_filename().  Change
+        mutt_get_tmp_attachment() to call the latter.
+
+M	attach.c
+M	handler.c
+M	rfc1524.c
+M	rfc1524.h
+
+2026-08-20 10:42:05 +0800  Kevin J. McCarthy  <kevin@8t8.us> (9196c96e)
+
+        * Change attachment stamping to use stat st_mtime by default.
+        
+        Linux offers multiple clocks of different granularity.  In the past,
+        the seconds returned by time() and the filesystem mtime returned by
+        stat() agreed on seconds.
+        
+        With newer kernels, a mix of course and fine-grained clocks have been
+        introduced in the filesystem.  As implemented, after each change of
+        seconds, there is now a window of a few milliseconds where the coarse
+        clock's seconds (returned by time()) may lag behind the fine ones used
+        for time-stamping files.
+        
+        The change has led to a bug in Mutt, where recording the stamp of an
+        attachment using time() sometimes has a "second" value earlier than
+        the stat() st_mtime of the file just modified.
+        
+        This caused a sporadic false warning before sending an email, warning
+        that the attachment has changed on disk since it was last checked.
+        For more details, see:
+        https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1144613
+        
+        The attachment->stamp is only used to compare against the stat
+        st_mtime of the file just before sending.  So it actually makes more
+        sense to record the previous st_mtime of the file.  This occurs during
+        message composition, so an extra stat on a file that was just read is
+        not likely to cause a meaningful slow down.
+        
+        Change mutt_stamp_attachment() to use st_mtime for the stamp.  Since
+        the function previously had no error case, use "time(NULL) + 1" as a
+        fallback behavior in case stat fails or (for some strange reason) it's
+        called for a receive-mode attachment.
+        
+        Thanks to Vincent Lefèvre for reporting the issue and working on
+        finding out the source of the bug.  Thanks also to the other
+        contributors in the thread who helped with reproducing and diagnosing
+        the problem: Ian Collier, Reed Underwood, and Steffen Nurpmeso.
+        
+        Also, thanks to Oswald Buddenhagen for helping with patch review and
+        for suggestions to make this commit message better.
+
+M	sendlib.c
+
+2026-08-09 14:35:28 +0800  Kevin J. McCarthy  <kevin@8t8.us> (55fed13f)
+
+        * Fix OpenBSD build on sr.ht.
+        
+        Rename automake-1.18 to automake-1.18.1.
+
+M	.builds/openbsd.yml
+
+2026-08-09 14:28:42 +0800  Kevin J. McCarthy  <kevin@8t8.us> (d74acef9)
+
+        * Fix Arch build on sr.ht:
+        
+        The tcc-libs-static package no longer exists, and apparently isn't
+        required to build.
+
+M	.builds/archlinux.yml
+
+2026-07-11 12:03:52 -0400  Nikolas Nyby  <nikolas@gnu.org> (aad2dde2)
+
+        * Fix minor typo in UPDATING file
+        
+        teriminal -> terminal
+
+M	UPDATING
+
+2026-07-06 10:26:08 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4fc103f0)
+
+        * Set GPGME key flags when getting candidates.
+        
+        Back in b5dc76dc I added the missing set calls to PGP, but didn't do
+        it for S/MIME.  At that time I wasn't sure if the flags had any effect
+        and was being cautious.
+        
+        In hindsight, it's not as if setting those flags would cause any harm
+        - either GPGME is setting them or not.  So add the corresponding flag
+        setting to the S/MIME path too.
+
+M	crypt-gpgme.c
+
+2026-07-04 13:38:36 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b28388b3)
+
+        * automatic post-release commit for mutt-2.4.1
+
+M	ChangeLog
+M	VERSION
+
+2026-07-04 13:34:06 +0800  Kevin J. McCarthy  <kevin@8t8.us> (8ed69a5b)
+
+        * Update UPDATING file for 2.4.1 release.
+
+M	UPDATING
+
+2026-06-29 16:05:48 -0400  Acts1631  <acts1631kjv@proton.me> (a739e126)
+
+        * Prevent unsigned int overflow in imap_cmd_step buffer growth.
+        
+        The idata->blen field is unsigned int (32-bit) while the companion
+        variable len is size_t (64-bit on LP64).  When a malicious IMAP server
+        sends a response line longer than UINT_MAX bytes without newline, the
+        expression  wraps to a small value,
+        causing safe_realloc() to shrink the buffer while len retains its
+        original huge value.  The subsequent mutt_socket_readln() then writes
+        far past the shrunken allocation.
+        
+        Fix by changing idata->blen from unsigned int to size_t, matching the
+        type of len and preventing the overflow on all platforms.
+
+M	imap/command.c
+M	imap/imap_private.h
+
+2026-06-29 13:26:51 +0800  Kevin J. McCarthy  <kevin@8t8.us> (7bfd91dc)
+
+        * Fix build failures with OpenSSL 4.0
+        
+        Starting with 4.0, the ASN1_STRING is now opaque and can no longer be
+        accessed directly.
+        
+        See <https://openssl-library.org/post/2026-04-13-asn1_string/>
+        
+        Thanks to Dennis Preiser for the bug report and patch.  I've done some
+        minor cosmetic changes to the patch.
+
+M	mutt_ssl.c
+
+2026-06-24 10:12:31 +0800  Kevin J. McCarthy  <kevin@8t8.us> (7f8a0929)
+
+        * Remove ncurses meta() call.
+        
+        The meta() call enables 8-bit mode on a terminal via the smm terminfo
+        entry (or the CS8 flag).  This is an older mode that most likely isn't
+        necessary anymore.  On some terminals it allows Alt-x to be sent as an
+        8-bit value instead of Esc-x.  However, it also affects other input.
+        For more information see:
+        <https://invisible-island.net/ncurses/man/curs_inopts.3x.html#h3-meta>.
+        
+        This mode is affecting some modern terminals badly, including foot.
+        Additionally, mutt turned the mode on but did not turn it off, leaving
+        foot in a state where Alt-f/b no longer worked properly after running
+        mutt.
+
+M	main.c
+
+2026-06-23 13:09:28 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f0a370b5)
+
+        * Protect against empty -A, -a, and -Q command line arguments.
+        
+        The code wasn't checking for empty values passed as command line
+        arguments in these cases.  -A caused a crash.  -a and -Q didn't crash,
+        but did trigger strange error messages.
+        
+        Add NONULL() checks around them to prevent problems.
+        
+        Thanks to Nikolas N for reporting the bug!
+
+M	init.c
+M	main.c
+
+2026-06-01 09:17:57 +0200  Rene Kita  <mail@rkta.de> (68063c83)
+
+        * Add lto stage to builds
+        
+        While at it, explicitly request to use -O2 when compiling to allow the
+        compiler to create more warnings.
+
+M	.builds/alpine.yml
+M	.builds/archlinux.yml
+M	.builds/build
+M	.builds/debian.yml
+M	.builds/freebsd.yml
+M	.builds/openbsd.yml
+
+2026-06-01 09:17:56 +0200  Rene Kita  <mail@rkta.de> (f84621fb)
+
+        * Use script to test build configurations
+        
+        This centralizes the configure command line arguments used for CI builds
+        in a single script.  It makes it easier to test locally and keeps the
+        manifests dry.
+        
+        Differences among the manifests are mostly kept as they were, this
+        can/should be cleaned up in future commit.
+
+M	.builds/alpine.yml
+M	.builds/archlinux.yml
+A	.builds/build
+M	.builds/debian.yml
+M	.builds/freebsd.yml
+M	.builds/openbsd.yml
+M	doc/devel-notes.txt
+
+2026-06-19 10:55:08 +0800  Kevin J. McCarthy  <kevin@8t8.us> (68744a27)
+
+        * automatic post-release commit for mutt-2.4.0
+
+M	ChangeLog
+M	VERSION
+M	po/bg.po
+M	po/ca.po
+M	po/cs.po
+M	po/da.po
+M	po/de.po
+M	po/el.po
+M	po/eo.po
+M	po/es.po
+M	po/et.po
+M	po/eu.po
+M	po/fi.po
+M	po/fr.po
+M	po/ga.po
+M	po/gl.po
+M	po/hu.po
+M	po/id.po
+M	po/it.po
+M	po/ja.po
+M	po/ko.po
+M	po/lt.po
+M	po/nl.po
+M	po/pl.po
+M	po/pt_BR.po
+M	po/ru.po
+M	po/sk.po
+M	po/sv.po
+M	po/tr.po
+M	po/uk.po
+M	po/zh_CN.po
+M	po/zh_TW.po
+
+2026-06-19 10:48:43 +0800  Kevin J. McCarthy  <kevin@8t8.us> (358720c8)
+
+        * Update UPDATING file for 2.4.0 release.
+
+M	UPDATING
+
+2026-06-12 11:10:32 +0800  Kevin J. McCarthy  <kevin@8t8.us> (2de20fe4)
+
+        * Merge branch 'stable'
+
+2026-06-12 11:04:15 +0800  Kevin J. McCarthy  <kevin@8t8.us> (9073d26d)
+
+        * automatic post-release commit for mutt-2.3.3
+
+M	ChangeLog
+M	VERSION
+
+2026-06-12 10:12:26 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4f99ac3f)
+
+        * Merge branch 'stable'
+
+2026-06-12 10:08:44 +0800  Kevin J. McCarthy  <kevin@8t8.us> (759212eb)
+
+        * Merge branch 'stable'
+        
+        Fixed conflicts due to code reforamtting and dprint() being converted
+        to muttdbg().
+
+2026-06-12 09:54:36 +0800  Vsevolod Volkov  <mutt@vvv.kyiv.ua> (ae0dc0b8)
+
+        * Updated Russian translation.
+
+M	po/ru.po
+
+2026-06-12 09:53:14 +0800  Vsevolod Volkov  <mutt@vvv.kyiv.ua> (27fc6d68)
+
+        * Updated Ukrainian translation.
+
+M	po/uk.po
+
+2026-06-04 09:05:25 +0800  Kevin J. McCarthy  <kevin@8t8.us> (60e1ad54)
+
+        * Add README.TRANSLATORS file.
+        
+        Give an overview of the mailing list and translation process for new
+        members.
+        
+        This was requested by a few translators on the mutt-po mailing list.
+
+M	Makefile.am
+A	README.TRANSLATORS
+
+2026-06-03 21:39:34 +0800  Kevin J. McCarthy  <kevin@8t8.us> (56eca6af)
+
+        * Fix configure --with-bundled-regex test.
+        
+        The documentation in autoconf says:
+        
+         — Macro: AC_ARG_WITH(PACKAGE, HELP-STRING, [ACTION-IF-GIVEN],
+                  [ACTION-IF-NOT-GIVEN])
+             If the user gave ‘configure’ the option ‘--with-PACKAGE’ or
+             ‘--without-PACKAGE’, run shell commands ACTION-IF-GIVEN.  If
+             neither option was given, run shell commands ACTION-IF-NOT-GIVEN.
+        
+        This means the third parameter is evaluatated in both cases:
+        --with-bundled-regex and --without-bundled-regex.
+        And thus the code was incorrectly turning mutt_cv_regex on for both
+        cases, skipping the test for broken regex further below.
+        
+        Fix it to properly set mutt_cv_regex.  Further below, configure will
+        check the built-in system regex works if the value is 'no'.
+
+M	configure.ac
+
+2026-06-03 09:08:40 +0800  Ivan Vilata i Balaguer  <ivan@selidor.net> (513df32b)
+
+        * Update Catalan translations.
+
+M	po/ca.po
+
+2026-05-31 22:12:51 +0200  Vincent Lefevre  <vincent@vinc17.net> (66ab7ce0)
+
+        * Updated French translation.
+
+M	po/fr.po
+
+2026-05-31 15:06:55 +0800  Helge Kreutzmann  <debian@helgefjell.de> (2b759ca3)
+
+        * Update de.po.
+
+M	po/de.po
+
+2026-05-31 06:31:56 +0800  Grzegorz Szymaszek  <gszymaszek@short.pl> (ef81c82e)
+
+        * Update Polish translation.
+
+M	po/pl.po
+
+2026-05-30 16:03:19 +0200  Grzegorz Szymaszek  <gszymaszek@short.pl> (60a50888)
+
+        * Fix formatting of a few error messages in crypt-gpgme.c
+        
+        Those were broken in f31b98e7e22a16867584af2e82d46c29917bfd83
+        ("Formatting update: remove space between function and parenthesis."),
+        likely because "ID (unknown encoding)" may look like a function call.
+
+M	crypt-gpgme.c
+
+2026-05-30 08:22:06 +0800  Helge Kreutzmann  <debian@helgefjell.de> (cc48d737)
+
+        * Update de.po.
+
+M	po/de.po
+
+2026-05-25 19:37:28 +0300  Emir SARI  <emir_sari@icloud.com> (1a4ac3a1)
+
+        * Update Turkish translations
+        
+        Signed-off-by: Emir SARI <emir_sari@icloud.com>
+
+M	po/tr.po
+
+2026-05-24 17:26:15 +0800  Kevin J. McCarthy  <kevin@8t8.us> (91ee9afa)
+
+        * Clean up errno.h includes.
+        
+        With the creation of mutt_errno_dbg(), a lot of direct errno handling
+        is now moved inside the macro.
+        
+        Remove the include header from other parts of the code that are not
+        directly referencing errno anymore.
+        
+        Move the "#include <errno.h>" inside the lib.h header, where the macro
+        is defined, conditionally based on #ifdef DEBUG.  That way callers of
+        the macro don't have to think about including the header.
+
+M	attach.c
+M	complete.c
+M	compress.c
+M	crypt.c
+M	curs_main.c
+M	group.c
+M	imap/message.c
+M	lib.h
+M	mbox.c
+M	mutt_sasl.c
+M	mutt_sasl_gnu.c
+M	mutt_zstrm.c
+M	pager.c
+M	pgp.c
+M	pgppubring.c
+M	rfc1524.c
+M	send.c
+M	smime.c
+M	system.c
+
+2026-05-24 17:23:12 +0800  Kevin J. McCarthy  <kevin@8t8.us> (dc06005f)
+
+        * Convert three muttdbg() calls to mutt_errno_dbg().
+        
+        While working on the next commit (cleaning up errno.h includes), I
+        noticed three calls to muttdbg() in mutt_socket.c that were
+        referencing strerror(errno).
+        
+        Convert those three to mutt_errno_dbg().
+        
+        Thanks to Oswald Buddenhagen for suggesting this commit be broken out.
+
+M	mutt_socket.c
+
+2026-05-21 20:09:16 +0800  Kevin J. McCarthy  <kevin@8t8.us> (78834e19)
+
+        * Simplify resolve_search() reallocation for search matches.
+        
+        The lineInfo array is memset to 0 on allocation and reallocation, so
+        we can be sure lineInfo[n].search is NULL by default.
+        
+        safe_realloc() handles the initial allocation too, so there is no need
+        for an if/else branch.
+        
+        Thanks to Alejandro Colomar for the suggestion.
+
+M	pager.c
+
+2026-05-20 20:35:12 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cf8207f3)
+
+        * Fix pager search behavior with REG_NEWLINE.
+        
+        REG_NEWLINE causes ^ to match both BOS and after a newline, and $ to
+        match both EOS and just before a newline.
+        
+        This leads to weird behavior with a pager search such as /^a*$/.  This
+        will end up matching every line:
+          - ^ matches after the newline
+          - a* matches nothing
+          - $ matches EOS
+        
+        Removing the newlines would be more painful, because the parser
+        requires them in several places, for things like header to body
+        switching, matching signatures, and breaking out of some loops.
+        
+        Instead do the same thing that match_body_patterns() does: temporarily
+        remove the newlines during the regex search.
+        
+        Then, remove the REG_NEWLINE flag from all the REGCOMP calls.
+        
+        Thanks to Alejandro Colomar for his review and suggested cleanup.
+
+M	pager.c
+
+2026-05-21 10:50:07 +0800  Kevin J. McCarthy  <kevin@8t8.us> (1aa1dc21)
+
+        * Fix warning of unused cleanup label.
+        
+        This is causing a build failure in the sr.ht CI builds.
+
+M	mutt_idna.c
+
+2026-05-19 13:53:47 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f11e5f12)
+
+        * Change mutt_buffer_concatn_path() to use fixed algorithm.
+        
+        Revise it to use mutt_buffer_concat_path(), which was fixed in commit
+        048f4ae2.
+
+M	muttlib.c
+
+2026-05-19 11:03:05 +0800  Kevin J. McCarthy  <kevin@8t8.us> (64cd094b)
+
+        * Convert malloc() + sprintf() to safe_asprintf().
+        
+        Thanks to Alejandro Colomar for pointing out that it would be better
+        to use a safer sprintf() alternative in the previous commit.
+        
+        This fixes the calls in mutt_idna.c, as well as the rest of the
+        codebase where I found a malloc() followed by a sprintf().
+
+M	curs_lib.c
+M	init.c
+M	mutt_idna.c
+M	rfc822.c
+M	send.c
+
+2026-05-18 13:07:38 +0800  Kevin J. McCarthy  <kevin@8t8.us> (e14668a0)
+
+        * Search for keys by uid using utf-8.
+        
+        GPGME requires the uid to be in utf-8.  Gpg (classic-mode) uses the
+        current locale by default; add --utf8-strings to the command to change
+        it to also require utf-8.
+        
+        Add a one-way transition function from IDN to utf-8:
+        mutt_addrlist_to_utf8().  Change the crypt_get_keys() function to
+        invoke that on the generated list of addresses to look up.
+        
+        The helper function, intl_to_utf8(), is based off the same template as
+        intl_to_local() and local_to_intl().  I've kept the code basically the
+        same, for ease of understanding, even though it may seem a bit
+        verbose.
+        
+        Note that adding a whole new state to the IDNA code would be
+        significantly more complicated, requiring more state bits, and code to
+        connect between the three different states.  Since there isn't such a
+        requirement right now, I've kept the change simple and commented that
+        the function is only meant for a one-way transition from IDN to utf-8.
+
+M	contrib/gpg.rc
+M	crypt.c
+M	mutt_idna.c
+M	mutt_idna.h
+
+2026-05-16 12:37:37 +0800  Kevin J. McCarthy  <kevin@8t8.us> (db9200c7)
+
+        * Simplify error handling in send_message_resume_compose_menu().
+        
+        Handle batch mode first; this allows a positive comparison, e.g.
+          if (sctx->flags & SENDBATCH)
+        followed by a "goto cleanup;".  After the goto, no else branch is
+        needed.  Thanks to Alejandro Colomar for the suggestion!
+        
+        mutt_error() works in batch mode, so substitute it for the puts()
+        messages in batch mode.
+        
+        For the "no recipients" error handling, two different PO translation
+        messages were used in batch vs interactive mode.  Pick one message and
+        just use that.
+
+M	send.c
+
+2026-05-14 20:45:24 +0800  Kevin J. McCarthy  <kevin@8t8.us> (174bf46b)
+
+        * Convert pgp key lookups to use local mode addresses.
+        
+        By default Mutt stores the addresses in IDNA format during
+        compose/send.  This will cause gpg key lookups on international
+        domains to fail.
+        
+        I have no idea how this bug has been in there for this long without
+        any bug reports, but this obviously needs to be done when looking up
+        keys.
+
+M	crypt.c
+
+2026-05-14 14:35:47 +0800  Kevin J. McCarthy  <kevin@8t8.us> (2e5b5c38)
+
+        * Rearrange and consolidate final encoding steps when sending.
+        
+        Move the final mutt_prepare_envelope() before the last
+        mutt_env_to_intl().  This is standard practice elsewhere in the code.
+        Additionally, mutt_prepare_envelope(..., 1) sets Mail-Followup-To, so
+        it's prudent to ensure the value is IDNA encoded.
+        
+        Because the mutt_prepare_envelope() now occurs before mutt_protect(),
+        add mutt_unprepare_envelope() to its error handling block.
+        
+        While in this section of the code do some minor cleanup.  Remove a
+        comment that no longer has any relevance to the current state of the
+        code.  Change the error handling order for mutt_protect() to match
+        surrounding blocks: perform the FREE(&pgpkeylist) first, remove blank
+        lines.
+
+M	send.c
+
+2026-05-13 15:00:52 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f613607b)
+
+        * Remove unnecessary cast from IsPrint() call.
+        
+        The IsPrint() macro already performs an (unsigned char) cast.
+
+M	muttlib.c
+
+2026-05-09 12:23:57 +0800  Kevin J. McCarthy  <kevin@8t8.us> (fe8ae6c2)
+
+        * Filter directory paths when prompting to save attachments.
+        
+        The attachment filename isn't supposed to contain path separators, but
+        nothing technically stops them from being there.  The RFC (2183) says:
+        
+          "The receiving MUA SHOULD NOT respect any directory path information
+           that may seem to be present in the filename parameter.  The filename
+           should be treated as a terminal component only."
+        
+        Therefore, in receive mode, this commit converts all "/" to "_".  This
+        is preferable to simply taking the base name, because some attachments
+        might have a date in them formatted as yyyy/mm/dd, or other similar
+        naming issues.
+        
+        In send mode (the compose menu), simply take the basename, since it's
+        been attached by the user already, or else already filtered if via
+        forwarding.
+
+M	muttlib.c
+M	recvattach.c
+
+2026-05-11 19:44:30 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b750d79d)
+
+        * Reformatting: remove space between function and parenthesis v3.
+        
+        Thanks to Vincent Lefèvre for continuing to track down missing
+        reformatting.  This time was due to double backslashes before double
+        quotes and '\"' literal characters.
+
+M	imap/util.c
+M	muttlib.c
+M	parse.c
+M	rfc1524.c
+M	rfc822.c
+
+2026-05-11 17:49:21 +0800  Kevin J. McCarthy  <kevin@8t8.us> (95d3615f)
+
+        * Reformatting: remove space between function and parenthesis v2.
+        
+        The first round, in commit f31b98e7e22a16867584af2e82d46c29917bfd83,
+        missed sections of the code due to a bug in the script regular
+        expression, where it didn't properly handle '"' literal characters.
+        
+        Thanks to Vincent Lefèvre for finding the problem, and listing all the
+        places that were missed.
+        
+        I re-ran the script, adjust for '"', so hopefully this caught the
+        remaining places.
+
+M	alias.c
+M	copy.c
+M	crypt-gpgme.c
+M	from.c
+M	init.c
+M	mutt_lisp.c
+M	parse.c
+M	pattern.c
+M	rfc2231.c
+M	rfc822.c
+
+2026-05-09 10:26:04 +0800  Kevin J. McCarthy  <kevin@8t8.us> (19503b7b)
+
+        * Merge branch 'stable'
+
+2026-05-02 12:48:30 +0800  Kevin J. McCarthy  <kevin@8t8.us> (ecba3147)
+
+        * Allow localization to the progress update messages.
+        
+        Rather than only adjusting the percentage, as with the previous
+        commit, allow the translators to update the whole format string.
+        
+        Different locales may want to use specific separators between
+        "current/total", or change the parenthesis around the percentage.  The
+        percentage format itself can, of course, be adjusted too.
+        
+        This is based on Emir SARI's patch sent to mutt-po.
+        
+        Thanks to Oswald Buddenhagen for his feedback and suggestion to make
+        the whole format string localized.
+
+M	curs_lib.c
+
+2026-05-02 10:19:14 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b750c22c)
+
+        * Add i18n percentage to pager and index status line.
+        
+        In the status line, the pager and index report where the current view
+        is as a percentage of the total, by default in the lower right.
+        
+        This commit allows that percentage to be localized by the translators.
+        For example, Turkish uses "%90", and French uses "90 %".
+        
+        Since there are only two places in the commit, I could have put the
+        translation marker around each usage, but I thought it might be more
+        useful in the future to have the L10N comments in one place.
+        
+        This is based on Emir SARI's patch sent to mutt-po.
+        
+        Thanks to Oswald Buddenhagen for his feedback.
+
+M	muttlib.c
+M	pager.c
+M	protos.h
+M	status.c
+
+2026-05-06 19:57:23 +0800  Kevin J. McCarthy  <kevin@8t8.us> (7bff920c)
+
+        * Merge branch 'stable'
+
+2026-04-25 13:11:19 +0800  Kevin J. McCarthy  <kevin@8t8.us> (d2f49ddd)
+
+        * Change Mutt to generate pkcs7-signature and pkcs7-mime.
+        
+        RFC5751 favors the use of application/pkcs7-mime and
+        application/pkcs7-signature.
+        
+        This change is pretty safe, since the GPGME code has been doing so for
+        a long time already.
+        
+        Update the documentation to refer to the newer mime types.
+        
+        Thanks to Ralf Hildebrandt for reporting the issue, and the reference
+        to RFC 5751.
+        
+        Thanks to Arnt Gulbrandsen for the original patch in his branch.  I
+        recreated it and added the documentation updates on top.
+
+M	contrib/smime.rc
+M	doc/Muttrc.head
+M	doc/manual.xml.head
+M	doc/smime-notes.txt
+M	init.h
+M	smime.c
+
+2026-04-25 12:12:30 +0800  Kevin J. McCarthy  <kevin@8t8.us> (bb63c648)
+
+        * Remove autoconf check for sys/time.h header.
+        
+        We've been including it init.c without an AC check for 16 years.
+        
+        As investigated by Alejandro Colomar:
+        
+          <sys/time.h> was standardized in POSIX.1-2001.  And well before that,
+          4.3BSD-Reno already had <sys/time.h>, with the file first added in 1983
+          (although 4.3BSD-Reno was released later in 1990).
+        
+          <https://www.tuhs.org/cgi-bin/utree.pl?file=4.3BSD-Reno/src/sys/sys/time.h>
+        
+          Because every modern BSD is descendant of 4.3BSD-Reno, we know the file
+          is present in every version of FreeBSD/NetBSD/OpenBSD.
+        
+          glibc also has the file since the very first commit.
+          musl libc also has the file since the very first commit.
+        
+          I think we can assume the header exists in every Unix-like system.
+        
+          And checking gnulib documentation, it seems that the only platform that
+          lacks this header file was MSVC 14.  Is mutt being built there?
+          If not, we could maybe remove that check in master everywhere.
+
+M	autocrypt/autocrypt.c
+M	configure.ac
+M	crypt-gpgme.c
+M	crypt.c
+M	curs_lib.c
+M	hcache.c
+M	mh.c
+M	mutt_random.c
+M	mutt_socket.c
+M	pgp.c
+M	smime.c
+
+2026-04-21 20:36:01 +0800  Kevin J. McCarthy  <kevin@8t8.us> (7322de13)
+
+        * Improve mutt's random data generator.
+        
+        Use getrandom() if available, or else arc4random_buf().  Only fall
+        back to using the built-in PRNG if those aren't found on the system.
+        
+        For the sizes of data mutt typically requests, getrandom() should
+        never fail, but nonetheless add code to make it retry on interrupt,
+        and fall back to the built-in PRNG only if it has to.
+        
+        FreeBSD and OpenBSD have rewritten arc4random() to use ChaCha20, which
+        should provide more than sufficient randomness.  The call has no
+        return value and always succeeds, so there is no error handling
+        written for it.
+        
+        Many thanks to Werner Koch, Greg KH, Alejandro Colomar, and Kurt
+        Hackenberg for their feedback.
+        
+        Reviewed-by: Alejandro Colomar <alx@kernel.org>
+
+M	configure.ac
+M	mutt_random.c
+M	mutt_random.h
+
+2026-04-26 10:58:23 +0800  Kevin J. McCarthy  <kevin@8t8.us> (83ea9a8c)
+
+        * Merge branch 'stable'
+
+2026-04-23 11:21:39 +0800  Kevin J. McCarthy  <kevin@8t8.us> (e49e35b7)
+
+        * Fix curses_message() to use muttdbg().
+        
+        In a3f0bcc7, the dprintf() was accidentally converted to deprintf().
+        This is addding garbage errno information to the debug log for callers
+        of mutt_error() and mutt_message() where the errno is not set, or is
+        stale.
+
+M	curs_lib.c
+
+2026-04-16 13:54:44 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0088587c)
+
+        * Change query menu to return tagged entries on exit.
+        
+        Like other menus that allow tagging (for example, the attach-file
+        menu), simply require "quit"'ing the menu to automatically select
+        tagged entries.
+        
+        Previously, tagging entries in the query menu also required hitting
+        enter to "select" an arbitrary (and ignored) entry, which is
+        unintuitive if you've tagged entries.  Just hitting "quit" with tagged
+        entries did not select them.
+        
+        With this change, you can tag one or more results, quit from the menu,
+        and the selections are copied to the prompt.
+
+M	query.c
+
+2026-04-18 23:05:02 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cde1fcfc)
+
+        * Fix openssl cert name comparison.
+        
+        RFC 6125 section 6.4.4 says the client should not check the
+        Common Name if the cert contains any DNS entries.
+        
+        Flag if a GEN_DNS entry is found, and if none of them match, abort the
+        comparison.
+        
+        Thanks to evilrabbit@tutamail.com for the security report.
+        
+        Also thanks to Matthias Andree and Steffen Nurpmeso for confirming the
+        new behavior.  In fact, RFC 9525 goes further and forbids use of cn,
+        but I don't think Mutt is ready to make that big of a change just yet.
+
+M	mutt_ssl.c
+
+2026-04-21 10:06:06 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cebf3dfb)
+
+        * Merge branch 'stable'
+        
+        Adjusted patch due to code reformat in master branch.
+
+2026-04-20 11:38:48 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b91edfb8)
+
+        * Merge branch 'stable'
+        
+        Adjust due to code reformatting done in master.
+
+2026-04-20 11:27:49 +0800  Kevin J. McCarthy  <kevin@8t8.us> (3d0ca671)
+
+        * Merge branch 'stable'
+        
+        Adjusted merge conflicts due to master branch code reformat.
+        
+        Adjusted dprint() invocation to muttdbg(), and removed the TODO comment.
+
+2026-04-20 11:15:33 +0800  Kevin J. McCarthy  <kevin@8t8.us> (9832b61d)
+
+        * Merge branch 'stable'
+        
+        Adjust for merge conflict due to code base reformatting in master.
+
+2026-04-20 11:09:12 +0800  Kevin J. McCarthy  <kevin@8t8.us> (a74e7127)
+
+        * Merge branch 'stable'
+
+2026-04-13 23:49:54 +0200  Matthias Andree  <matthias.andree@gmx.de> (57a29d82)
+
+        * Makefile.am: support VPATH build in shellcheck and tabcheck
+
+M	Makefile.am
+
+2026-04-14 14:37:32 +0800  Kevin J. McCarthy  <kevin@8t8.us> (63f6c7f1)
+
+        * Fix 'make distcheck' issues.
+        
+        check_sec.sh doesn't have permissions to create the tempfiles, so
+        specify -p /tmp to create them under /tmp.
+        
+        The manual.xml doesn't exist inside the dist build, so just add an
+        existence -f check around it.
+
+M	check_sec.sh
+M	doc/Makefile.am
+
+2026-04-14 09:30:32 +0800  Kevin J. McCarthy  <kevin@8t8.us> (6ae35029)
+
+        * Change autoreconf params to -isvf.
+        
+        Thanks to Matthias Andree for the suggestion.
+
+M	prepare
+
+2026-04-14 09:21:12 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b0757cda)
+
+        * Gitignore gettextize installed files.
+
+M	.gitignore
+
+2026-04-14 09:17:17 +0800  Kevin J. McCarthy  <kevin@8t8.us> (a133b5a3)
+
+        * Remove autoinstalled files by gettextize, declare gettext version.
+        
+        The gettext manual says, when not checking in the files, you can
+        instead add AM_GNU_GETTEXT_VERSION to configure.ac.
+        
+        Thanks to Matthias Andree for the suggestion and version number.
+
+D	ABOUT-NLS
+D	config.rpath
+M	configure.ac
+D	m4/gettext.m4
+D	m4/host-cpu-c-abi.m4
+D	m4/iconv.m4
+D	m4/intlmacosx.m4
+D	m4/lib-ld.m4
+D	m4/lib-link.m4
+D	m4/lib-prefix.m4
+D	m4/nls.m4
+D	m4/po.m4
+D	m4/progtest.m4
+D	po/Makefile.in.in
+D	po/Rules-quot
+D	po/boldquot.sed
+D	po/en@boldquot.header
+D	po/en@quot.header
+D	po/insert-header.sin
+D	po/quot.sed
+D	po/remove-potcdate.sin
+
+2026-04-13 12:37:45 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cc444522)
+
+        * Fix AC_CHECK_HEADERS for term.h to look in ncurses directory.
+        
+        When ncurses headers are installed inside a subdirectory, the term.h
+        file will be there too.
+
+M	configure.ac
+M	curs_ti_lib.c
+
+2026-04-13 08:02:32 +0200  Rene Kita  <mail@rkta.de> (527d656d)
+
+        * Use prepare script and show autoconf version in CI
+        
+        Make sure the prepare script is at least used once and show the used
+        version to help debugging autoconf errors.
+
+M	.builds/alpine.yml
+M	.builds/archlinux.yml
+M	.builds/debian.yml
+M	.builds/freebsd.yml
+M	.builds/openbsd.yml
+
+2026-04-13 10:14:36 +0800  Kevin J. McCarthy  <kevin@8t8.us> (22a10cad)
+
+        * Add documentation about compose attachment functions.
+        
+        Add <filter-entry> and <get-attachment> to the table of common
+        functions in the Sending Mail section.
+        
+        Comment on <attach-file>, <detach-file>, <get-attachment>, and
+        <filter-entry> below the table.  Note that mutt will always prompt to
+        confirm before invoking the <filter-entry> program.
+
+M	doc/manual.xml.head
+
+2026-04-11 12:34:04 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0b16b95d)
+
+        * Add <filter-entry> to list of $wait_key functions.
+        
+        This function also respects $wait_key, in
+        mutt_query_pipe_attachment() -> mutt_pipe_attachment().
+
+M	init.h
+
+2026-04-06 14:14:06 +0800  Kevin J. McCarthy  <kevin@8t8.us> (c5feb5f4)
+
+        * Remove double newline between headers and multipart body.
+        
+        Many thanks to Matthijs Kooijman for the bug report, complete with a
+        detailed explanation, pointers to the code causing the problem, and an
+        anaylsis of the RFC in question.  He all but wrote the simple patch
+        himself.
+        
+        I've added comments around the change, to hopefully make it clear why
+        the change was made to long standing behavior in mutt.
+        
+        I've also separated out the one place in the code where it wasn't
+        immediately obvious a header was being tied off with an extra newline,
+        inside mutt_write_fcc().
+
+M	sendlib.c
+
+2026-04-07 20:59:22 +0800  Kevin J. McCarthy  <kevin@8t8.us> (97bee3cd)
+
+        * Add Bcc to ~C and ~L pattern matching.
+        
+        The ~C is searching for "recipients" of a message.  Bcc searcing will
+        only work in the $record folder, but should still be searched.
+        
+        Likewise for ~L, which searches both "sender" and "recipients".
+
+M	doc/manual.xml.head
+M	doc/muttrc.man.head
+M	pattern.c
+
+2026-03-30 15:02:04 +0800  Kevin J. McCarthy  <kevin@8t8.us> (9400bb00)
+
+        * Fix S-Lang crashes on resize.
+        
+        Use the advice in the S-Lang docs: perform a SLtt_get_screen_size(),
+        and then SLsmg_reinit_smg().  SLtt_get_screen_size() does more than
+        just update SLtt_Screen_Rows/Cols, it also resizes internal buffers.
+        
+        I believe this is why the reset/init were crashing, because the
+        reset/init (now subsumed by the call to reinit) were assuming the data
+        structures were already resized.
+        
+        The docs also suggest calling SLsmg_reinit_smg() instead of separate
+        SLsmg_reset_smg()  SLsmg_init_smg() calls, so also change that.
+
+M	resize.c
+
+2026-03-29 17:04:29 +0200  Rene Kita  <mail@rkta.de> (20a0ebfb)
+
+        * Add more const correctness
+
+M	crypt-gpgme.c
+M	hcache.c
+M	imap/imap.c
+M	imap/imap_private.h
+M	imap/util.c
+M	sidebar.c
+
+2026-03-29 12:07:39 +0200  Rene Kita  <mail@rkta.de> (832e07d2)
+
+        * Remove unused macro
+        
+        Added in 739faa1e7 (add debug harness to lib.c functions, and a bunch of
+        dprint's to safe_rename()., 2007-01-02) but never used in the code.
+
+M	mutt.h
+
+2026-03-29 12:07:38 +0200  Rene Kita  <mail@rkta.de> (57458406)
+
+        * Fix redundant declarations on not-AIX systems
+
+M	protos.h
+
+2026-03-29 12:07:37 +0200  Rene Kita  <mail@rkta.de> (8f697ddc)
+
+        * Fix redundant declaration with getopt.h
+
+M	main.c
+M	pgppubring.c
+
+2026-03-29 12:07:36 +0200  Rene Kita  <mail@rkta.de> (d636b2f9)
+
+        * Remove redundant declaration
+
+M	mutt_menu.h
+M	rfc822.h
+
+2026-03-29 12:07:35 +0200  Rene Kita  <mail@rkta.de> (22f817cb)
+
+        * Drop const where we cannot keep the promise
+
+M	protos.h
+M	sendlib.c
+
+2026-03-29 12:07:34 +0200  Rene Kita  <mail@rkta.de> (fa53ce94)
+
+        * Drop unnecessary casts
+
+M	curs_lib.c
+
+2026-03-29 12:07:33 +0200  Rene Kita  <mail@rkta.de> (1a67b039)
+
+        * Fix const casts and use const where needed
+        
+        Found with -Wcast-qual.
+
+M	addrbook.c
+M	browser.c
+M	hash.c
+M	listmenu.c
+M	pager.c
+M	pgpkey.c
+M	rfc3676.c
+M	sort.c
+M	thread.c
+
+2026-03-29 12:07:32 +0200  Rene Kita  <mail@rkta.de> (fca49be7)
+
+        * Remove dead code
+        
+        gettext.c removed in
+        commit deadd27bd9766b316e696c225fd6f063f8cba432
+        Author: Ralf Wildenhues <wildenhues@ins.uni-bonn.de>
+        Date:   2006-08-31T23:32:18+00:00
+        
+            Remove superfluous empty file from CVS.
+
+M	pgppubring.c
+
+2026-03-29 09:59:59 +0200  Rene Kita  <mail@rkta.de> (ab8cf37f)
+
+        * Additional fixes for: Formatting update: pointer types * placement.
+
+M	mutt_ssl.c
+M	mutt_zstrm.c
+
+2026-03-28 13:25:08 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f31b98e7)
+
+        * Formatting update: remove space between function and parenthesis.
+        
+        This is the result of a script that skips comments and matches against
+        function calls, skipping C control flow statements (e.g. if, else,
+        while, for, return, switch).
+        
+        I had to manually fix #define function delcarations afterwards.  I
+        also manually fixed function pointer types.
+        
+        To align multi-line function calls, I used a batch emacs script that
+        invoked (indent-region).  I've done this in the past for early cleanup
+        of the codebase.  It did make a few unrelated changes, which
+        I (mostly) backed out.  But there are a few formatting changes I left
+        in as part of that.
+        
+        This cleanup purposely did not include third-party code (e.g. regex.c,
+        sha1.c).
+        
+        For gpgme.c, I decided to include the "space before function" removal,
+        but did not realign the whole file.  I manually fixed up multi-line
+        function calls in that file.
+
+M	account.c
+M	account.h
+M	addrbook.c
+M	alias.c
+M	ascii.c
+M	ascii.h
+M	attach.c
+M	attach.h
+M	autocrypt/autocrypt.c
+M	autocrypt/autocrypt.h
+M	autocrypt/autocrypt_acct_menu.c
+M	autocrypt/autocrypt_db.c
+M	autocrypt/autocrypt_gpgme.c
+M	autocrypt/autocrypt_private.h
+M	autocrypt/autocrypt_schema.c
+M	background.c
+M	background.h
+M	base64.c
+M	bcache.c
+M	bcache.h
+M	browser.c
+M	buffer.c
+M	buffer.h
+M	buffy.c
+M	buffy.h
+M	charset.c
+M	charset.h
+M	color.c
+M	color.h
+M	commands.c
+M	complete.c
+M	compose.c
+M	compress.c
+M	compress.h
+M	copy.c
+M	copy.h
+M	crypt-gpgme.c
+M	crypt-gpgme.h
+M	crypt-mod-pgp-classic.c
+M	crypt-mod-pgp-gpgme.c
+M	crypt-mod-smime-classic.c
+M	crypt-mod-smime-gpgme.c
+M	crypt-mod.c
+M	crypt-mod.h
+M	crypt.c
+M	cryptglue.c
+M	curs_lib.c
+M	curs_main.c
+M	curs_ti_lib.c
+M	date.c
+M	dotlock.c
+M	dotlock.h
+M	edit.c
+M	editmsg.c
+M	enter.c
+M	extlib.c
+M	filter.c
+M	flags.c
+M	from.c
+M	getdomain.c
+M	gettext.h
+M	globals.h
+M	gnupgparse.c
+M	group.c
+M	group.h
+M	handler.c
+M	hash.c
+M	hash.h
+M	hcache.c
+M	hcache.h
+M	hdrline.c
+M	headers.c
+M	help.c
+M	history.c
+M	history.h
+M	hook.c
+M	imap/auth.c
+M	imap/auth.h
+M	imap/auth_anon.c
+M	imap/auth_cram.c
+M	imap/auth_gss.c
+M	imap/auth_login.c
+M	imap/auth_oauth.c
+M	imap/auth_sasl.c
+M	imap/auth_sasl_gnu.c
+M	imap/browse.c
+M	imap/command.c
+M	imap/imap.c
+M	imap/imap.h
+M	imap/imap_private.h
+M	imap/message.c
+M	imap/utf7.c
+M	imap/util.c
+M	init.c
+M	init.h
+M	keymap.c
+M	keymap.h
+M	lib.c
+M	lib.h
+M	listmenu.c
+M	mailbox.h
+M	main.c
+M	mapping.h
+M	mbox.c
+M	mbyte.c
+M	mbyte.h
+M	md5.c
+M	md5.h
+M	menu.c
+M	messageid.c
+M	mh.c
+M	mkdtemp.c
+M	monitor.c
+M	monitor.h
+M	mutt.h
+M	mutt_crypt.h
+M	mutt_curses.h
+M	mutt_idna.c
+M	mutt_idna.h
+M	mutt_lisp.c
+M	mutt_lisp.h
+M	mutt_menu.h
+M	mutt_random.c
+M	mutt_sasl.c
+M	mutt_sasl.h
+M	mutt_sasl_gnu.c
+M	mutt_sasl_gnu.h
+M	mutt_socket.c
+M	mutt_socket.h
+M	mutt_ssl.c
+M	mutt_ssl.h
+M	mutt_ssl_gnutls.c
+M	mutt_tunnel.c
+M	mutt_tunnel.h
+M	mutt_zstrm.c
+M	mutt_zstrm.h
+M	muttlib.c
+M	mx.c
+M	mx.h
+M	pager.c
+M	pager.h
+M	parse.c
+M	pattern.c
+M	pgp.c
+M	pgp.h
+M	pgpewrap.c
+M	pgpinvoke.c
+M	pgpkey.c
+M	pgplib.c
+M	pgplib.h
+M	pgpmicalg.c
+M	pgppacket.c
+M	pgppacket.h
+M	pgppubring.c
+M	pop.c
+M	pop.h
+M	pop_auth.c
+M	pop_lib.c
+M	postpone.c
+M	protos.h
+M	query.c
+M	recvattach.c
+M	recvcmd.c
+M	remailer.c
+M	remailer.h
+M	resize.c
+M	rfc1524.c
+M	rfc1524.h
+M	rfc2047.c
+M	rfc2047.h
+M	rfc2231.c
+M	rfc2231.h
+M	rfc3676.c
+M	rfc3676.h
+M	rfc822.c
+M	rfc822.h
+M	safe_asprintf.c
+M	score.c
+M	send.c
+M	send.h
+M	sendlib.c
+M	sidebar.c
+M	sidebar.h
+M	signal.c
+M	smime.c
+M	smime.h
+M	smtp.c
+M	sort.c
+M	sort.h
+M	status.c
+M	strcasecmp.c
+M	strdup.c
+M	strsep.c
+M	strtok_r.c
+M	system.c
+M	thread.c
+M	url.c
+M	url.h
+M	utf8.c
+M	wcscasecmp.c
+
+2026-03-27 15:24:51 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b94f4d64)
+
+        * Formatting update: pointer types * placement.
+        
+        Make the asterix more consistently be next to the variable.  That is,
+        change "int* foo" to "int *foo".
+        
+        This was done by a script that looked for basic C types (int, short,
+        char, float, etc) along with struct, xxx_t, and all caps words,
+        immediately followed by one or more "*", whitespace, and a word.
+        
+        So, there is a chance it missed a few cases, but seems to have gotten
+        them all.
+
+M	account.c
+M	account.h
+M	ascii.h
+M	bcache.c
+M	bcache.h
+M	buffer.c
+M	buffy.c
+M	compose.c
+M	crypt-gpgme.c
+M	crypt-gpgme.h
+M	crypt.c
+M	curs_lib.c
+M	edit.c
+M	hcache.c
+M	hcache.h
+M	hook.c
+M	imap/auth.c
+M	imap/auth.h
+M	imap/auth_anon.c
+M	imap/auth_cram.c
+M	imap/auth_gss.c
+M	imap/auth_login.c
+M	imap/auth_oauth.c
+M	imap/auth_sasl.c
+M	imap/auth_sasl_gnu.c
+M	imap/browse.c
+M	imap/command.c
+M	imap/imap.c
+M	imap/imap.h
+M	imap/imap_private.h
+M	imap/message.c
+M	imap/message.h
+M	imap/util.c
+M	init.c
+M	menu.c
+M	mh.c
+M	mutt_crypt.h
+M	mutt_curses.h
+M	mutt_sasl.c
+M	mutt_sasl.h
+M	mutt_sasl_gnu.c
+M	mutt_socket.c
+M	mutt_socket.h
+M	mutt_ssl.c
+M	mutt_ssl.h
+M	mutt_ssl_gnutls.c
+M	mutt_tunnel.c
+M	mutt_zstrm.c
+M	mutt_zstrm.h
+M	muttlib.c
+M	mx.c
+M	mx.h
+M	pattern.c
+M	pop.c
+M	pop.h
+M	pop_auth.c
+M	pop_lib.c
+M	protos.h
+M	sendlib.c
+M	sha1.c
+M	sha1.h
+M	smime.c
+M	smime.h
+M	smtp.c
+M	url.c
+M	url.h
+
+2026-03-17 14:32:30 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4b083a6a)
+
+        * Convert pgp_application_pgp_handler() to perform textmode conversion.
+        
+        Since this output is from fgetconv() and doesn't interface with the
+        library function, use a simple converter embedded in the function.
+
+M	pgp.c
+
+2026-03-17 14:20:26 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0bb9cea5)
+
+        * Convert pgp_traditional_encryptsign() to perform textmode conversion.
+        
+        This is similar to the last few commits.  Break the generated input
+        file into pgpinfile_lf and pgpinfile_crlf.  Introduce the library call
+        to convert from lf to crlf and then use the crlf file as input for the
+        pgp_invoke_traditional call.
+
+M	pgp.c
+
+2026-03-16 20:46:13 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cd01acbf)
+
+        * Convert pgp_encrypt_message() to perform textmode handling.
+        
+        The existing buffer and file variables were confusing, making it
+        difficult for me to introduce an intermediary.  Rename them to be
+        clearer:
+          - pgpin became pgpstdin.
+          - pgperr became pgpstderr.
+          - fpout became pgpstdout.
+        
+          - tempfile is actually the pgpstdoutfile generated, and was renamed
+            as such.
+          - pgperrfile became pgpstderrfile.
+        
+          - fptmp was renamed to fp_infile_lf, where the LF-line ending
+            input was written.
+          - pgpinfile was renamed to pgpinfile_lf.
+          - pgpinfile_crlf is the output from the mutt_convert_to_crlf() call.
+        
+        Add the call mutt_convert_to_crlf() in between the input file
+        generation and the call the pgp_invoke_encrypt().  Change the input to
+        gpg to use generated pgpinfile_crlf file.
+        
+        While tracing through, I noticed the pgpstdout file was not closed and
+        unlinked if encryption fails.  So I added the missing error handling.
+
+M	pgp.c
+
+2026-03-16 20:12:46 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0cdb2ba6)
+
+        * Convert pgp_sign_message() to perform textmode handling.
+        
+        Create an intermediate file, lf_file, where the content to sign is
+        stored.  Then call the mutt_convert_to_crlf() to generate the actual
+        signed file, in CRLF format to pass to gpg.
+
+M	pgp.c
+
+2026-03-17 14:39:16 +0800  Kevin J. McCarthy  <kevin@8t8.us> (a8c420cf)
+
+        * Convert pgp_decrypt_part() to use textmode conversion function.
+        
+        It was already doing its own conversion but change it to use the
+        library function just introduced.
+        
+        While tracing through I discovered a missing close of pgperr during
+        error handling, so I added the missing call.
+
+M	pgp.c
+
+2026-03-17 14:38:54 +0800  Kevin J. McCarthy  <kevin@8t8.us> (3120cea2)
+
+        * Add library functions to convert between CRLF and LF line endings.
+        
+        Currently Mutt relies on gpg to perform conversion to and from CRLF,
+        via the --textmode parameter passed to various gpg commands.
+        
+        While there is nothing wrong with this, the parameter is marked as
+        "legacy" in the gpg man page, and not all tools support it.
+        
+        To help reduce portability issues in the future, the next five commits
+        will change the pgp classic encrypt/sign functions to perform their
+        own "textmode" line end normalization before passing the files to gpg.
+        
+        The normalize_line_endigs() function accepts a file name string or a
+        FILE pointer for the input and output.  They can be mixed, to allow
+        flexibility.
+
+M	muttlib.c
+M	protos.h
+
+2026-03-20 13:34:51 +0800  Kevin J. McCarthy  <kevin@8t8.us> (a446a1ac)
+
+        * Merge branch 'stable'
+
+2026-03-09 18:47:48 +0800  Kevin J. McCarthy  <kevin@8t8.us> (e98389ba)
+
+        * Add $tmpdraftdir for composing messages.
+        
+        Default it to use $TMPDIR, and if unset to /var/tmp, so that files
+        will survive an unfortunately timed computer reboot.
+        
+        Create two new functions for generating temp filenames in $tmpdraftdir:
+         - mutt_adv_mktemp_draft() for template-style naming
+         - mutt_buffer_mktemp_draft() for random naming with a "mutt" prefix.
+        
+        Modify compose temp files to use $tmpdraftdir functions.
+        
+        Handle the most common cases:
+          - compose and compose with $edit_headers
+          - postponed messages
+          - resend-message
+          - -H draft files via command line argument
+          - -i include body files via command line argument.
+        
+        Also change attachment menu forwarding and replying, which generate a
+        tempfile passed in as the body, to use $tmpdraftdir.
+        
+        Thanks for Raf and Rene Kita for suggesting $tmpdraftdir default to
+        $TMPDIR, and also to Raf for the man page suggested updates.
+
+M	doc/manual.xml.head
+M	doc/mutt.man
+M	globals.h
+M	headers.c
+M	init.c
+M	init.h
+M	main.c
+M	muttlib.c
+M	postpone.c
+M	protos.h
+M	recvcmd.c
+M	send.c
+
+2026-03-09 15:08:58 +0800  Kevin J. McCarthy  <kevin@8t8.us> (dd250408)
+
+        * Clean up tempdir definitions and file locations.
+        
+        Group all the tempdir protos together in protos.h and definitions in
+        muttlib.c.
+        
+        Add underscore prefix to mutt_buffer_mktemp_pfx_sfx(), to make it
+        obvious that there are no, and shouldn't be any, external direct
+        callers to this function.
+        
+        All external callers should use either mutt_adv_mktemp() with a
+        template parameter or else mutt_buffer_mktemp().
+
+M	muttlib.c
+M	protos.h
+
+2026-03-09 15:03:33 +0800  Kevin J. McCarthy  <kevin@8t8.us> (ca2689a4)
+
+        * Remove unused non-buffer tempdir functions.
+        
+        These were converted to buffer versions a while ago, but I left the
+        old ones around in case of external patches.
+        
+        Remove them before the introduction of a seperate $tmpdraftdir
+        directory for composing emails in the next few commits.
+
+M	muttlib.c
+M	protos.h
+
+2026-03-06 14:45:18 +0800  Kevin J. McCarthy  <kevin@8t8.us> (39cf6a25)
+
+        * Add explicit open/close thread functions.
+        
+        The current functions <collapse-thread> and <collapse-all> are in fact
+        toggles.  This makes it tricky to control how a macro behaves, for
+        instance.
+        
+        Add functions <open-thread>, <close-thread>, <open-all-threads>,
+        <close-all-threads> to explicitly open or close threads.
+        
+        Renaming the existing toggle functions is not practical due to how
+        long they have been in use.  I could add new <toggle-thread>
+        <toggle-all-threads> functions but that would require new OPS to work
+        properly with keybindings.  I don't think it's worth the extra
+        trouble.
+
+M	OPS
+M	curs_main.c
+M	functions.h
+
+2026-03-04 13:14:33 +0800  Kevin J. McCarthy  <kevin@8t8.us> (2b64a67e)
+
+        * Add error handling to mutt_write_one_header() for missing \n.
+        
+        The function takes extra care to check for a missing newline above,
+        and abort the loop.  But the final call to write_one_header() outside
+        the loop does no checks.
+        
+        write_one_header() doesn't check for a NULL end.  It calls
+        mutt_substrdup(), which handles it properly.  But it also does things
+        like check if (end - start) > 5, and calls strchr(start, ':') and
+        checks if the result >= end.  So overall, the function is not really
+        properly handling that case thoroughly.
+        
+        I don't believe the current caller of mutt_write_one_header() (non-tag
+        version), mutt_copy_hdr(), will pass a non-terminated header group in,
+        which is why we haven't had any bug reports.
+        
+        However, it's better to check for the case and error out explicitly.
+
+M	sendlib.c
+
+2026-03-04 13:13:11 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cf90f7a8)
+
+        * Change unfold_header() return type to void.
+        
+        The function is not modifying the s parameter, so there is no need to
+        imply it may change by providing a return value.
+
+M	sendlib.c
+
+2026-03-04 11:10:58 +0800  Kevin J. McCarthy  <kevin@8t8.us> (ead09457)
+
+        * Add documentation about $weed's effect.
+        
+        Note that it has to be set, or toggled on, for ignore and hdr_order to
+        be enabled.
+        
+        This is probably established by context somewhere else in the
+        documentation, but better to be explicit about it for new users
+        reading the section.
+
+M	doc/manual.xml.head
+M	doc/muttrc.man.head
+
+2026-02-28 14:01:48 +0800  Kevin J. McCarthy  <kevin@8t8.us> (e82ab3f4)
+
+        * Group un-commands next to commands where possible.
+        
+        The list has it both ways.  Some grouped together and some not.  I
+        prefer them grouped.
+
+M	init.h
+
+2026-02-27 09:40:48 +0100  Rene Kita  <mail@rkta.de> (51298a9b)
+
+        * Use Arch instead of Debian for sr.ht builds
+        
+        Debian is already used in the GitLab CI, pick something more bleeding
+        edge here.
+        
+        sr.ht only allows four parallel builds. Disable the Debian manifest, but
+        keep it around as a starter for someone wanting to test Debian with
+        sr.ht.
+
+A	.builds/archlinux.yml
+M	.builds/debian.yml
+
+2026-02-25 11:53:30 +0100  Rene Kita  <mail@rkta.de> (95db3060)
+
+        * Run check-local in sr.ht CI
+
+M	.builds/alpine.yml
+M	.builds/debian.yml
+M	.builds/freebsd.yml
+M	.builds/openbsd.yml
+
+2026-02-25 11:53:29 +0100  Rene Kita  <mail@rkta.de> (b8d698bc)
+
+        * Let check-local run shellcheck target
+
+M	Makefile.am
+
+2026-02-25 11:53:28 +0100  Rene Kita  <mail@rkta.de> (90eb5f93)
+
+        * Drop --exclude from shellcheck target
+        
+        Exceptions are now dealt with on a case-by-case basis. Drop global
+        exceptions.
+
+M	Makefile.am
+
+2026-02-25 11:53:27 +0100  Rene Kita  <mail@rkta.de> (798335e5)
+
+        * Add .shellcheckrc to ignore x-prefix warnings
+        
+        shellcheck warns:
+        Avoid x-prefix in comparisons as it no longer serves a purpose.
+        
+        While this is true, it also does not really harm - besides some
+        arguments about readability. As zsh fixed this only ~11 years ago, let's
+        keep it for some years but silence shellcheck.
+        
+        Consensus on the mutt-dev ML was to keep using the x-prefix. Make sure
+        it is ignored no matter how we invoke shellcheck.
+
+A	.shellcheckrc
+
+2026-02-25 11:53:26 +0100  Rene Kita  <mail@rkta.de> (15667df8)
+
+        * Use read -r in shell scripts
+        
+        Shellcheck warns:
+        read without -r will mangle backslashes.
+        
+        While it is unlikely to happen in our case, just guard against the rare
+        case and avoid dealing with a warning. See [0] and [1] for a thorough
+        rational.
+        
+        [0]: https://www.shellcheck.net/wiki/SC2162
+        [1]: https://mywiki.wooledge.org/BashFAQ/001
+
+M	contrib/bgedit-screen-tmux.sh
+M	patchlist.sh
+
+2026-02-25 11:53:25 +0100  Rene Kita  <mail@rkta.de> (261bb782)
+
+        * Always double-quote parameter expansions in shell
+        
+        There is no harm, it clearly marks the end of a variable name and
+        silences shellcheck warnings.
+        
+        E.g. TMPFILE is set by mktemp which uses the user-controlled TMPDIR
+        variable. There might be strange people out there who use whitespace
+        characters in their TMPDIR name making the script break.
+        
+        Add a comment and ignore the warning where we really do not want quotes.
+
+M	check_sec.sh
+M	contrib/bgedit-screen-tmux.sh
+M	contrib/iconv/make.sh
+M	doc/instdoc.sh.in
+M	mkchangelog.sh
+M	mkreldate.sh
+
+2026-02-25 11:53:24 +0100  Rene Kita  <mail@rkta.de> (29094aeb)
+
+        * Do not use shell's old-style command substitution
+        
+        To quote the BashFAQ[0]:
+        Why is $(...) preferred over `...` (backticks)?
+        
+        The `cmd` backtick format is the legacy syntax for command substitution,
+        required only by more than 30-year-old Bourne shells. ...
+        
+        [0]: http://mywiki.wooledge.org/BashFAQ/082
+
+M	check_sec.sh
+M	contrib/iconv/make.sh
+M	mkchangelog.sh
+M	mkreldate.sh
+M	version.sh
+
+2026-02-25 11:53:23 +0100  Rene Kita  <mail@rkta.de> (cbc52ab0)
+
+        * Drop check in obsolete intl directory
+        
+        The intl directory was removed in ccc18061 (Update gettext to version
+        0.21., 2021-02-07).
+
+M	check_sec.sh
+
+2026-02-26 11:05:40 +0800  Kevin J. McCarthy  <kevin@8t8.us> (3467d1ab)
+
+        * Fix more const warnings on Arch linux with the latest glibc.
+        
+        See 19434821 for more details.
+        
+        These are in the IMAP code, which was accidentally skipped in the
+        previous testing.
+        
+        imap_get_literal_count() is always passed a modifiable buf parameter,
+        (which the callers are also modifying):.  Since the function is, in
+        fact, sneakily modifying buf, change the signature to reflect reality.
+        
+        Split off a different constc variable for the case inside
+        imap_parse_path() that was calling strchr on a const char * "path"
+        argument.
+
+M	imap/imap_private.h
+M	imap/util.c
+
+2026-02-25 14:04:44 +0100  Rene Kita  <mail@rkta.de> (65ab5bc3)
+
+        * Drop assert that is always true
+        
+        RFC2047Specials is defined as
+        const char RFC2047Specials[] = "@.,;:<>[]\\\"()?/= \t";
+        
+        As long as no dev drops it from RFC2047Specials this assert will always
+        be true. It adds dubious value but triggers compiler warnings.
+
+M	rfc2047.c
+
+2026-02-25 20:22:53 +0800  Kevin J. McCarthy  <kevin@8t8.us> (19434821)
+
+        * Fix const warnings on Arch linux with the latest glibc.
+        
+        The latest version of glibc changes string search functions, such as
+        strchr() and strrchr(), so that the return type is the same type as
+        the string passed in.
+        
+        This helped us catch a real bug in browser.c (3a8dfafc), and also
+        turned up some variable type issues, fixed here.
+        
+        Thanks to Rene Kita for the work on the Arch sr.ht build files which
+        turned up the bugs, and for an initial patch showing where the
+        warnings were, which this commit is based upon.
+        
+        Also thanks to Alejandro Colomar for quickly explaining what was going
+        on and helping debug the issues, and for the parse.c bsearch fix.
+        
+        Reviewed-by: Alejandro Colomar <alx@kernel.org>
+
+M	mh.c
+M	muttlib.c
+M	parse.c
+M	rfc1524.c
+M	sendlib.c
+M	url.c
+
+2026-02-25 12:38:36 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f2a004d4)
+
+        * Merge branch 'stable'
+
+2026-02-25 11:26:18 +0800  Kevin J. McCarthy  <kevin@8t8.us> (e232abc5)
+
+        * Merge branch 'stable'
+
+2026-02-23 14:59:45 +0100  Rene Kita  <mail@rkta.de> (8bdb7dd3)
+
+        * Add tcc build stage
+        
+        Omit OpenBSD for now as it shows a build error. Could be a problem on
+        the committer level, though. ;-)
+        
+        Also omit FreeBSD as the tcc is currently unmaintained there.
+
+M	.builds/alpine.yml
+M	.builds/debian.yml
+
+2026-02-23 14:59:44 +0100  Rene Kita  <mail@rkta.de> (e6142288)
+
+        * Add sr.ht build manifest for OpenBSD
+
+A	.builds/openbsd.yml
+
+2026-02-23 14:59:43 +0100  Rene Kita  <mail@rkta.de> (3fc519be)
+
+        * Adjust sr.ht build manifest for FreeBSD
+        
+        While there, sort packages.
+
+M	.builds/freebsd.yml
+
+2026-02-23 14:59:42 +0100  Rene Kita  <mail@rkta.de> (ba5c77ed)
+
+        * Adjust sr.ht build manifest for Debian Linux
+
+M	.builds/debian.yml
+
+2026-02-23 14:59:41 +0100  Rene Kita  <mail@rkta.de> (43cc1b7f)
+
+        * Adjust sr.ht build manifest for Alpine Linux
+
+M	.builds/alpine.yml
+
+2026-02-18 14:56:35 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4fb4575a)
+
+        * Swap out ISSPACE/SKIPWS usage for explicit ASCII versions.
+        
+        For more background on this change see commit
+        40228035ce0f397e682c985201df51dead3be3dc and the thread in mutt-users
+        starting at <YujJwwV3Fhlu+SSc@pllab.is.ocha.ac.jp>:
+        https://lists.mutt.org/pipermail/mutt-users/Week-of-Mon-20220801/003616.html
+        
+        On some platforms, isspace() returns true for unexpected 8-bit chars,
+        such as 0xa0 or 0x85.  Given that, I don't think Mutt should be using
+        it in most (if not all) cases, and especially not when parsing
+        protocols and emails.  (Note: iswspace() is a different story; enter.c
+        makes use of wchar_t, for instance.)
+        
+        Define IS_ASCII_WS to the set " \t\n\v\f\r".
+        
+        Convert SWIPWS() calls to SKIP_ASCII_WS().  Convert ISSPACE() calls to
+        IS_ASCII_WS().  Also change helper function names:
+        mutt_skip_whitespace() to mutt_skip_ascii_ws() and
+        mutt_remove_trailing_ws() to mutt_remove_trailing_ascii_ws().
+        
+        I initially kept the locale versions in a few prompts and the builtin
+        editor.  But the more I considered, the more I decided it was better
+        to explicitly use the ASCII version in each case.  So although I've
+        kept the locale-specific versions IS_LOCALE_WS and SKIP_LOCALE_WS,
+        they aren't currently used.
+
+M	browser.c
+M	check_sec.sh
+M	crypt.c
+M	edit.c
+M	from.c
+M	handler.c
+M	headers.c
+M	help.c
+M	hook.c
+M	imap/command.c
+M	imap/imap.c
+M	imap/message.c
+M	imap/util.c
+M	init.c
+M	keymap.c
+M	lib.c
+M	lib.h
+M	mbyte.c
+M	mutt_lisp.c
+M	muttlib.c
+M	pager.c
+M	parse.c
+M	pattern.c
+M	pgp.c
+M	pgpmicalg.c
+M	pop_lib.c
+M	rfc1524.c
+M	sendlib.c
+
+2026-02-13 09:27:43 +0100  Rene Kita  <mail@rkta.de> (989f0be4)
+
+        * Drop -pedantic from CFLAGS
+        
+        Consensus is that it does more harm than good.
+
+M	configure.ac
+
+2026-02-16 13:26:17 +0800  Kevin J. McCarthy  <kevin@8t8.us> (9845fa6e)
+
+        * Add wc-funcs warnings to configure.
+        
+        If --without-wc-funcs is explicitly provided, print a warning that the
+        option will be removed in 2.5.0.
+        
+        If, instead, the check for needed wc-funcs fails, print a different
+        warning that the system may no longer be able to compile mutt starting
+        with 2.5.0.
+        
+        The configuration option imposes a burden when trying to modernize the
+        code with functions such as wmem*() function.
+        
+        So the plan is to mark it as deprecated in 2.4.0 to see if it stirs
+        any feedback.  If not, remove it and the fallback code supporting it
+        in 2.5.0.  However, continue to test for wcwidth, and supply our
+        current fallback implementation in wcwidth.c if needed.
+        
+        This commit is the result of a discussion on mutt-dev starting with
+        Message-ID: <aY3rcwQks4kH4Mx3@mail.gmail.com>.
+        
+        It was generally agreed that <wchar.h> and <wctype.h> are standardized
+        long enough that all systems should be supporting them now, with the
+        possible exception of wcwidth().  Thanks to Daniel Tameling, Alejandro
+        Colomar, Steffen Nurpmeso, and Rene Kita for their knowledgeable and
+        detailed contributions in that discussion.
+
+M	configure.ac
+
+2026-02-16 12:24:41 +0800  Kevin J. McCarthy  <kevin@8t8.us> (3d425717)
+
+        * Set up 'make check' and add tab scanner.
+        
+        Add target 'tabcheck', running a quick perl scan of the C source code
+        for tabs.  Note the double dollar sign $$ARGV is because of
+        Makefile.am escaping.
+        
+        Add check-security to the top level check-local target.
+        
+        Add manual.xml validation to the doc/check-local target.
+        
+        Don't add shellcheck target for now, because it appears to flag lots
+        of unimportant issues.  Perhaps someone more familiar with this tool
+        can fix it up and add it to check-local later on.
+
+M	Makefile.am
+M	doc/Makefile.am
+
+2026-02-16 20:08:32 +0800  Kevin J. McCarthy  <kevin@8t8.us> (816f2a05)
+
+        * Switch ci image to debian:trixie container.
+        
+        As with Arch, the latest shellcheck is giving (IMO) unhelpful errors.
+        For now I'm turning it off, but invite someone who cares to fix it and
+        re-enable it.
+
+M	.gitlab-ci.yml
+
+2026-02-13 13:52:25 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f2783f74)
+
+        * Remove redundant and incorrect wchar.h/wctype.h includes.
+        
+        These includes are already "correctly" handled inside mutt.h.
+        
+        configure.ac does a compile check for wchar_t, wint_t, and mbstate_t,
+        including wchar.h if it exists.  If the check fails, it defines
+        default values for those.  It does this prior to, and independently
+        from, the --without-wc-funcs check.
+        
+        That means, on a system with wchar.h containing those types,
+        configuring mutt --without-wc-funcs would generate errors using only
+        the mbyte.h version of includes, because no substitute wchar_t,
+        wint_t, and mbstate_t would be defined and wchar.h would not be
+        included even though it exists.
+        
+        These includes in mbyte.h are unnecessary and confusing.
+
+M	mbyte.h
+
+2026-02-14 12:25:55 +0800  Kevin J. McCarthy  <kevin@8t8.us> (850d1322)
+
+        * Merge branch 'stable'
+
+2026-02-14 11:22:29 +0800  Alejandro Colomar  <alx@kernel.org> (7c92f0d9)
+
+        * crypt.c: Fix allocation size calculation
+        
+        Fixes: b423ebbfa9d2 (1999-01-04; "Make the experimental branch the main trunk.")
+        Link: <https://github.com/neomutt/neomutt/pull/4294>
+        Cc: Oswald Buddenhagen <ossi@kde.org>
+        Cc: Pietro Cerutti <gahr@gahr.ch>
+        Cc: Richard Russon <rich@flatcap.org>
+        Signed-off-by: Alejandro Colomar <alx@kernel.org>
+        Cherry-picked-from: neomutt.git 3cba64098487 (2024-05-10; "ncrypt/crypt.c: Fix allocation size calculation")
+        Link: <https://github.com/neomutt/neomutt/pull/4297>
+        [alx: Adapted diff and message to mutt(1)]
+        Signed-off-by: Alejandro Colomar <alx@kernel.org>
+
+M	crypt.c
+
+2026-02-13 09:24:01 +0100  Rene Kita  <mail@rkta.de> (b297e0aa)
+
+        * Do not limit use of warnings to GCC
+        
+        These are not compiler specific warnings, use them everywhere.
+
+M	configure.ac
+
+2026-02-13 09:23:49 +0100  Rene Kita  <mail@rkta.de> (8bde082d)
+
+        * Drop -Wno-long-long from CFLAGS
+        
+        We already require C99.
+
+M	configure.ac
+
+2026-02-13 09:23:26 +0100  Rene Kita  <mail@rkta.de> (837beae3)
+
+        * Silence warning
+
+M	mutt_ssl.c
+
+2026-02-13 09:22:51 +0100  Rene Kita  <mail@rkta.de> (0a113818)
+
+        * Remove unused variable
+
+M	mbyte.c
+
+2026-02-11 15:00:54 +0800  Kevin J. McCarthy  <kevin@8t8.us> (cb33fbfe)
+
+        * Add a gitlab-ci stage to test for tabs in C source code.
+        
+        This is just a simple test using perl (which is already required for
+        the build).
+
+M	.gitlab-ci.yml
+
+2026-02-11 11:14:07 +0800  Kevin J. McCarthy  <kevin@8t8.us> (1eb9cfba)
+
+        * Rename dprintf() to muttdbg(), deprintf() to mutt_errno_dbg().
+        
+        It turns out dprintf() is in the libc API, standardized in
+        POSIX.1-2008.  Additionally, deprintf() is a little too similar to
+        eprintf(), a common wrapper around fprintf() that prints to stderr.
+        
+        Thanks very much to Alejandro Colomar for catching this issue early,
+        and bringing it to my attention.
+        
+        I renamed dprintf() to muttdbg() because it has the same number of
+        characters, which allowed the substitution without having to tidy up
+        indentation afterwards.
+        
+        All but one deprintf() were on a single line, and tended to use a very
+        short message.  So I opted to change this one to a bit more
+        verbose/descriptive name, mutt_errno_dbg().
+        
+        Reported-by: Alejandro Colomar <alx@kernel.org>
+
+M	alias.c
+M	attach.c
+M	autocrypt/autocrypt_gpgme.c
+M	autocrypt/autocrypt_schema.c
+M	bcache.c
+M	buffer.c
+M	buffy.c
+M	color.c
+M	complete.c
+M	copy.c
+M	crypt-gpgme.c
+M	curs_lib.c
+M	curs_main.c
+M	from.c
+M	getdomain.c
+M	gnupgparse.c
+M	group.c
+M	handler.c
+M	hcache.c
+M	headers.c
+M	imap/auth.c
+M	imap/auth_anon.c
+M	imap/auth_cram.c
+M	imap/auth_gss.c
+M	imap/auth_login.c
+M	imap/auth_sasl.c
+M	imap/auth_sasl_gnu.c
+M	imap/browse.c
+M	imap/command.c
+M	imap/imap.c
+M	imap/message.c
+M	imap/util.c
+M	init.c
+M	lib.c
+M	lib.h
+M	mbox.c
+M	menu.c
+M	mh.c
+M	monitor.c
+M	mutt_idna.c
+M	mutt_sasl.c
+M	mutt_sasl_gnu.c
+M	mutt_socket.c
+M	mutt_ssl.c
+M	mutt_ssl_gnutls.c
+M	mutt_zstrm.c
+M	muttlib.c
+M	mx.c
+M	pager.c
+M	parse.c
+M	pgp.c
+M	pgpinvoke.c
+M	pgpkey.c
+M	pgpmicalg.c
+M	pop.c
+M	pop_auth.c
+M	pop_lib.c
+M	postpone.c
+M	query.c
+M	recvattach.c
+M	rfc1524.c
+M	rfc3676.c
+M	send.c
+M	sendlib.c
+M	smime.c
+M	smtp.c
+
+2026-02-09 20:42:43 +0800  Kevin J. McCarthy  <kevin@8t8.us> (6589b44d)
+
+        * Add missing deprintf() define when DEBUG is not enabled.
+
+M	lib.h
+
+2026-02-09 20:30:30 +0800  Kevin J. McCarthy  <kevin@8t8.us> (522860e9)
+
+        * Prevent calling mutt_debug_f before debugfile is opened.
+        
+        start_debug() is called in mutt_init().  However, start_curses(),
+        called earlier, can also result in dprintf() being called for some of
+        the reflow functions.
+        
+        Passing NULL to the fprintf() can result in a crash.
+        
+        Add a check just like dprint() had.
+
+M	lib.h
+
+2025-08-27 11:58:18 -0700  David Champion  <dgc@c13.us> (9c73b64c)
+
+        * fix some printf token errors in previous commits
+        
+        While converting dprint() to dprintf() I changed some instances to
+        e.g. `dprintf(1, foo)` when it should be `dprintf(1, "%s", foo)`. This
+        matters when `foo` contains printf tokens.
+        
+        Rookie mistake.
+
+M	buffy.c
+M	complete.c
+M	curs_lib.c
+M	getdomain.c
+M	pgpinvoke.c
+M	sendlib.c
+M	smime.c
+
+2025-08-26 16:09:42 -0700  David Champion  <dgc@c13.us> (a3f0bcc7)
+
+        * add deprintf() for including errno
+        
+        A small number of dprintf() calls explicitly include `errno` as a
+        parameter. Most of these also include `strerror(errno)`. But the
+        formatting of these is inconsistent from one instance to another.  This
+        patch introduces `deprintf()`, which is EXACTLY like `dprintf()` but
+        includes errno+strerror at the end of the formatted debugging text in a
+        uniform way across the code.
+
+M	attach.c
+M	complete.c
+M	curs_lib.c
+M	lib.c
+M	lib.h
+M	mh.c
+M	monitor.c
+M	mutt_sasl.c
+M	mutt_socket.c
+M	muttlib.c
+M	mx.c
+M	pager.c
+M	send.c
+M	sendlib.c
+
+2025-08-26 13:26:44 -0700  David Champion  <dgc@c13.us> (4ea16f81)
+
+        * convert all dprint() to dprintf()
+        
+        dprintf() was introduced some years ago but barely used (except in some
+        other patches).  When Mutt was written it was a C89/C90 project (at
+        best?) and certain cpp macros and constructs could not be relied upon
+        (they were GCC extensions).  Now we are C99, and dprintf() allows us
+        to take advantage of __FILE__, __LINE__, __func__, and __VA_ARGS__ in
+        useful ways.
+        
+        We get:
+        * cleaner, shorter, easier-to-read code
+        * greater consistency
+        * all debug messages log the calling function, file, and line,
+          without special effort
+        
+        This patch removes dprint() and mutt_debug() from the code, and
+        converts every dprint() to a dprintf(). The work was done largely
+        programmatically (sed, awk, perl) but has been reviewed carefully.
+        There are a few categories of change here:
+        
+        * simple conversion, changing syntax and removing the unnecessary `\n`
+        * duplication of dprintf() where dprint() expected to append conditionally
+        * pulling up split lines where obviously reasonable
+        * removal of explicit function names since dprintf() embeds them
+        * minimal reformatting in service of above goals
+        
+        Every effort has been made to preserve information and intention.
+
+M	alias.c
+M	attach.c
+M	autocrypt/autocrypt_gpgme.c
+M	autocrypt/autocrypt_schema.c
+M	bcache.c
+M	buffer.c
+M	buffy.c
+M	color.c
+M	complete.c
+M	copy.c
+M	crypt-gpgme.c
+M	curs_lib.c
+M	curs_main.c
+M	from.c
+M	getdomain.c
+M	gnupgparse.c
+M	group.c
+M	handler.c
+M	hcache.c
+M	headers.c
+M	imap/auth.c
+M	imap/auth_anon.c
+M	imap/auth_cram.c
+M	imap/auth_gss.c
+M	imap/auth_login.c
+M	imap/auth_sasl.c
+M	imap/auth_sasl_gnu.c
+M	imap/browse.c
+M	imap/command.c
+M	imap/imap.c
+M	imap/message.c
+M	imap/util.c
+M	init.c
+M	lib.c
+M	lib.h
+M	mbox.c
+M	menu.c
+M	mh.c
+M	monitor.c
+M	mutt_idna.c
+M	mutt_sasl.c
+M	mutt_sasl_gnu.c
+M	mutt_socket.c
+M	mutt_ssl.c
+M	mutt_ssl_gnutls.c
+M	mutt_zstrm.c
+M	muttlib.c
+M	mx.c
+M	pager.c
+M	parse.c
+M	pgp.c
+M	pgpinvoke.c
+M	pgpkey.c
+M	pgpmicalg.c
+M	pop.c
+M	pop_auth.c
+M	pop_lib.c
+M	postpone.c
+M	query.c
+M	recvattach.c
+M	rfc1524.c
+M	rfc3676.c
+M	send.c
+M	sendlib.c
+M	smime.c
+M	smtp.c
+
+2025-06-29 12:11:55 +0200  Grzegorz Szymaszek  <gszymaszek@short.pl> (14cf6b22)
+
+        * Use separate dprint for folding header for display
+        
+        The replaced dprint() call was used for both (flags & CH_DISPLAY) and
+        (pfxw + max > wraplen && !is_from). Use a different message in the first
+        case to not confuse the debug log reader.
+
+M	sendlib.c
+
+2026-02-06 13:00:22 +0800  Kevin J. McCarthy  <kevin@8t8.us> (09a7a751)
+
+        * Adjust pattern max year to 2037.
+        
+        2030 is no longer "far in the future".  But don't assume all clients
+        support 64 bit times yet.  For now, bump it up to just below the 2038
+        limit.
+
+M	pattern.c
+
+2026-02-04 13:12:40 +0800  Kevin J. McCarthy  <kevin@8t8.us> (ac0539d6)
+
+        * Add checks for new and tmp directories to mx_is_maildir()
+        
+        This function is used by mx_get_magic() to check if a path is a
+        maildir mailbox.  I believe it was only looking for "cur" to save on
+        stat calls.
+        
+        However, this can cause misbehavior in some cases.  The browser won't
+        enter a (non-maildir) directory that contains only a subdirectory
+        "cur".  On the other other hand, mutt relies on the "tmp" and "new"
+        subdirectories existing or fails operations, such as append to
+        mailbox, or postponing mail.
+
+M	mh.c
+
+2026-02-04 13:13:32 +0800  Kevin J. McCarthy  <kevin@8t8.us> (773554eb)
+
+        * Remove old mercurial sigs and tags files.
+        
+        These weren't removed when we converted to git years ago.
+
+D	.hgsigs
+D	.hgtags
+
+2026-02-04 10:56:13 +0800  Kevin J. McCarthy  <kevin@8t8.us> (3d17d9cd)
+
+        * Add more comments to L10N strings in init.h.
+        
+        Some of the default config variable values are cryptic.  Add some more
+        information to try and help the translators.
+
+M	init.h
+
+2026-02-04 10:02:44 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b5ed53e8)
+
+        * Change is_from() pathlen parameter name to pathsize.
+        
+        The parameter is actually the size of the path buffer passed in, not
+        the length of path.  The code treats it corretly (as the size), but
+        the name invites misunderstandings and off-by-one errors.
+        
+        Also change the comparison from
+          if (len + 1 > pathlen)
+        to
+          if (len >= pathsize)
+        which is also clearer.
+        
+        Thanks to Alejandro Colomar for both of these suggestions during his
+        code review.
+
+M	from.c
+
+2026-01-31 15:05:00 +0800  Kevin J. McCarthy  <kevin@8t8.us> (361f35ad)
+
+        * When parsing mbox, change is_from() scanner to be dynamic.
+        
+        At the beginning of the file, or after a content-length delimited
+        message, accept anything with a "From " prefix.
+        
+        After a blank line, use the reverse scanner.  This allows for weird
+        return paths that the original scanner didn't accept (addressing
+        ticket 433).  There is more risk of a false positive, which is why
+        it's only used after a blank line.
+        
+        Otherwise use the traditional forward scanner.  This is still run to
+        minimize introducing new issues.
+        
+        Change is_from() to mutt_is_from() since it's in the global namespace.
+        Add a mode parameter that behaves as described above.
+        
+        All other calls to mutt_is_from() outside of mbox parsing default to
+        the "From " prefix mode, for maximum compatibility.
+
+M	attach.c
+M	copy.c
+M	editmsg.c
+M	from.c
+M	listmenu.c
+M	mbox.c
+M	parse.c
+M	protos.h
+
+2026-01-27 18:54:00 +0800  Kevin J. McCarthy  <kevin@8t8.us> (a9a1f944)
+
+        * Create is_from_reverse_scan().
+        
+        Use the helpers extracted from is_from_forward_scan().
+        
+        Create a helper to move backwards by token through the from line.
+
+M	from.c
+
+2026-01-27 18:49:49 +0800  Kevin J. McCarthy  <kevin@8t8.us> (b2479599)
+
+        * Extract is_from_forward_scan() function.
+        
+        Extract helpers check_time() and check_year() to be reused by the
+        reverse scan function created next.
+
+M	from.c
+
+2026-01-30 17:37:00 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0cd56423)
+
+        * Convert a few more files from tab indentation to spaces.
+        
+        Note that check_sec.sh and txt2c.sh contain embedded tabs in grep and
+        sed expressions.  For those, expand only initial tabs.
+
+M	check_sec.sh
+M	configure.ac
+M	doc/makedoc.pl
+M	doc/manual.xml.head
+M	patchlist.sh
+M	txt2c.sh
+
+2026-01-29 20:19:20 +0800  Kevin J. McCarthy  <kevin@8t8.us> (de9ad709)
+
+        * Convert non-prefix tabs to spaces.
+        
+        The result of running:
+        find . -name '*.[ch]' -exec bash -c 'expand "$1" > "$1".new; mv "$1".new "$1"' bash {} \;
+        on the code base.
+
+M	_mutt_regex.h
+M	account.c
+M	addrbook.c
+M	alias.c
+M	attach.c
+M	autocrypt/autocrypt_acct_menu.c
+M	background.c
+M	bcache.c
+M	browser.c
+M	browser.h
+M	buffer.c
+M	buffer.h
+M	buffy.c
+M	buffy.h
+M	charset.c
+M	charset.h
+M	color.c
+M	commands.c
+M	compose.c
+M	copy.c
+M	crypt-gpgme.c
+M	crypt-mod-pgp-classic.c
+M	crypt-mod-pgp-gpgme.c
+M	crypt-mod-smime-classic.c
+M	crypt-mod-smime-gpgme.c
+M	crypt-mod.h
+M	crypt.c
+M	curs_lib.c
+M	curs_main.c
+M	date.c
+M	dotlock.c
+M	dotlock.h
+M	edit.c
+M	editmsg.c
+M	enter.c
+M	gnupgparse.c
+M	group.c
+M	handler.c
+M	hash.c
+M	hcache.c
+M	hdrline.c
+M	headers.c
+M	history.c
+M	hook.c
+M	imap/browse.c
+M	imap/imap.c
+M	imap/imap_private.h
+M	imap/message.c
+M	imap/message.h
+M	imap/utf7.c
+M	imap/util.c
+M	init.c
+M	init.h
+M	keymap.c
+M	keymap.h
+M	lib.c
+M	lib.h
+M	mailbox.h
+M	main.c
+M	mbox.c
+M	md5.c
+M	md5.h
+M	menu.c
+M	mh.c
+M	mutt.h
+M	mutt_crypt.h
+M	mutt_curses.h
+M	mutt_idna.h
+M	mutt_menu.h
+M	mutt_regex.h
+M	mutt_socket.c
+M	mutt_ssl.c
+M	mutt_ssl_gnutls.c
+M	muttlib.c
+M	mx.c
+M	pager.c
+M	pager.h
+M	parse.c
+M	pattern.c
+M	pgp.c
+M	pgpewrap.c
+M	pgpinvoke.c
+M	pgpkey.c
+M	pgplib.c
+M	pgpmicalg.c
+M	pgppacket.c
+M	pgppacket.h
+M	pgppubring.c
+M	pop.c
+M	pop.h
+M	pop_auth.c
+M	pop_lib.c
+M	postpone.c
+M	query.c
+M	recvcmd.c
+M	regex.c
+M	remailer.c
+M	rfc1524.c
+M	rfc2047.c
+M	rfc2231.c
+M	rfc822.c
+M	rfc822.h
+M	score.c
+M	send.c
+M	sendlib.c
+M	sha1.c
+M	sidebar.c
+M	smime.c
+M	smtp.c
+M	sort.h
+M	strdup.c
+M	strtok_r.c
+M	thread.c
+M	url.c
+
+2026-01-28 15:41:26 +0800  Kevin J. McCarthy  <kevin@8t8.us> (1bf0b214)
+
+        * Convert initial tabs to spaces.
+        
+        The output of running:
+        find . -name '*.[ch]' -exec bash -c 'expand -i "$1" > "$1".new; mv "$1".new "$1"' bash {} \;
+        on the repository.
+
+M	_mutt_regex.h
+M	addrbook.c
+M	alias.c
+M	attach.c
+M	attach.h
+M	autocrypt/autocrypt_acct_menu.c
+M	background.c
+M	base64.c
+M	bcache.c
+M	bcache.h
+M	browser.c
+M	buffy.c
+M	charset.c
+M	color.c
+M	commands.c
+M	complete.c
+M	compose.c
+M	copy.c
+M	copy.h
+M	crypt-gpgme.c
+M	crypt.c
+M	curs_lib.c
+M	curs_main.c
+M	date.c
+M	dotlock.c
+M	edit.c
+M	editmsg.c
+M	enter.c
+M	filter.c
+M	flags.c
+M	from.c
+M	gnupgparse.c
+M	group.c
+M	handler.c
+M	hash.c
+M	hcache.c
+M	hdrline.c
+M	help.c
+M	history.c
+M	hook.c
+M	imap/auth.c
+M	imap/auth_cram.c
+M	imap/auth_sasl.c
+M	imap/browse.c
+M	imap/command.c
+M	imap/imap.c
+M	imap/message.c
+M	imap/utf7.c
+M	imap/util.c
+M	init.c
+M	init.h
+M	keymap.c
+M	lib.c
+M	listmenu.c
+M	main.c
+M	mbox.c
+M	mbyte.c
+M	md5.c
+M	md5.h
+M	menu.c
+M	mh.c
+M	mutt.h
+M	mutt_curses.h
+M	mutt_sasl.c
+M	mutt_socket.c
+M	mutt_ssl.c
+M	mutt_ssl_gnutls.c
+M	mutt_tunnel.c
+M	mutt_zstrm.c
+M	muttlib.c
+M	mx.c
+M	pager.c
+M	parse.c
+M	pattern.c
+M	pgp.c
+M	pgp.h
+M	pgpinvoke.c
+M	pgpkey.c
+M	pgpmicalg.c
+M	pgppacket.c
+M	pgppubring.c
+M	pop.c
+M	pop_auth.c
+M	pop_lib.c
+M	postpone.c
+M	query.c
+M	recvattach.c
+M	recvcmd.c
+M	regex.c
+M	remailer.c
+M	rfc1524.c
+M	rfc2047.c
+M	rfc2231.c
+M	rfc3676.c
+M	rfc822.c
+M	safe_asprintf.c
+M	score.c
+M	send.c
+M	sendlib.c
+M	sha1.c
+M	sidebar.c
+M	signal.c
+M	smime.c
+M	smtp.c
+M	sort.c
+M	status.c
+M	strsep.c
+M	strtok_r.c
+M	system.c
+M	thread.c
+M	url.c
+
+2026-01-27 19:42:21 +0800  Kevin J. McCarthy  <kevin@8t8.us> (32993f5c)
+
+        * Remove unused return_path from is_from() call.
+        
+        mutt_read_rfc822_header() isn't making use of the return path, so pass
+        NULL, as other callers do.
+
+M	parse.c
+
+2026-01-27 11:42:12 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4f794bf8)
+
+        * Initial try at a gitlab issue template.
+
+A	.gitlab/issue_templates/Default.md
+
+2026-01-16 11:22:58 +0800  Kevin J. McCarthy  <kevin@8t8.us> (71f3e314)
+
+        * Switch to MBOX_SEP in other places in mbox.c.
+        
+        This just helps make the code a bit more readable.
+
+M	mbox.c
+
+2026-01-17 12:57:39 +0800  Kevin J. McCarthy  <kevin@8t8.us> (29f3bdae)
+
+        * Don't propagate missing mbox separators when copying.
+        
+        When one is missing, include the previous newline as part of the
+        message.
+        
+        This addresses ticket 415.  It's not a perfect solution, but it stops
+        the problem from propagating into other mbox files.
+
+M	mbox.c
+
+2022-06-13 19:33:15 -0700  Kevin J. McCarthy  <kevin@8t8.us> (be809294)
+
+        * Improve mbox parsing to address ticket 415.
+        
+        Check for newline separators between messages.  To allow parsing of
+        old mbox files, merely warn in the debug log, but continue allowing
+        parsing.
+        
+        Track when a content-length delimited message is not follow by a From_
+        line.  In that case, abort since it means there is some kind of
+        corruption and a message will otherwise likely be silently ignored.
+
+M	mbox.c
+M	mx.h
+
+2026-06-12 10:59:57 +0800  Kevin J. McCarthy  <kevin@8t8.us> (dcb917dc)
+
+        * Update UPDATING files for 2.3.3 release.
+
+M	UPDATING
+
+2026-06-03 21:39:34 +0800  Kevin J. McCarthy  <kevin@8t8.us> (1386633a)
+
+        * Fix configure --with-bundled-regex test.
+        
+        The documentation in autoconf says:
+        
+         — Macro: AC_ARG_WITH(PACKAGE, HELP-STRING, [ACTION-IF-GIVEN],
+                  [ACTION-IF-NOT-GIVEN])
+             If the user gave ‘configure’ the option ‘--with-PACKAGE’ or
+             ‘--without-PACKAGE’, run shell commands ACTION-IF-GIVEN.  If
+             neither option was given, run shell commands ACTION-IF-NOT-GIVEN.
+        
+        This means the third parameter is evaluatated in both cases:
+        --with-bundled-regex and --without-bundled-regex.
+        And thus the code was incorrectly turning mutt_cv_regex on for both
+        cases, skipping the test for broken regex further below.
+        
+        Fix it to properly set mutt_cv_regex.  Further below, configure will
+        check the built-in system regex works if the value is 'no'.
+
+M	configure.ac
+
+2026-06-11 11:00:45 +0800  Kevin J. McCarthy  <kevin@8t8.us> (801f3a2d)
+
+        * Fix attachment list crash for deeply nested message types.
+        
+        Mutt already has checks for deeply nested messages.  However, for the
+        message type, parts of the code assume body->header will be set.
+        
+        The current parser simply exited the recursion at a certain depth, but
+        left the header set to NULL.  This caused a crash in the attachment
+        list menu, but probably causes a crash elsewhere in the code too.
+        
+        When deeply nested, instead change the type to text/plain before
+        giving up.
+        
+        Thanks to Acts1631 for the bug report, sample message causing the
+        crash, and possible suggested fix.  This fix is different from the
+        suggestion, instead fixing the parser, rather than the attachment list
+        code.
+
+M	parse.c
+
+2026-05-08 15:02:29 +0800  Kevin J. McCarthy  <kevin@8t8.us> (048f4ae2)
+
+        * Fix concat_path() functions to work for edge-cases too.
+        
+        This fixes the edge cases tested by Derek Martin.
+          "foo/bar/" + "/baz"  gave: "foo/bar//baz" should be: "foo/bar/baz"
+          ""         + "/baz"  gave: "//baz"        should be "/bar"
+          "/"        + "/foo"  gave  "//foo"        should be "/foo"
+        
+        All three bugs were triggered by a leading "/" in fname.
+        
+        The one line strspn() fix is by Alejandro Colomar, but has also been
+        applied to the lib.c version.
+        
+        Many thanks to Derek Martin, for noticing the edge case failures,
+        creating a suite of tests, and also working on proposed patches to fix
+        the problem.  Also thanks to Rene Kita for his feedback and proposed
+        version.
+        
+        In the end, this was the simplest version that was easy to apply to
+        both concat_path() functions.
+
+M	lib.c
+M	muttlib.c
+
+2026-05-05 10:47:29 +0800  Kevin J. McCarthy  <kevin@8t8.us> (d07674ac)
+
+        * Fix header cache get_foldername() bug.
+        
+        The canonifying code did not check whether the folder name was a URL
+        first.  If there is a file in the cwd of that name (which is possible,
+        for example, in a body cache directory), mutt will convert the URL
+        into a full path.
+        
+        Thanks to Matthew Frost for reporting the issue in a nicely detailed
+        bug report, and for helping me confirm the fix.
+
+M	hcache.c
+
+2026-04-26 10:49:49 +0800  Kevin J. McCarthy  <kevin@8t8.us> (31864ba9)
+
+        * automatic post-release commit for mutt-2.3.2
+
+M	ChangeLog
+M	VERSION
+
+2026-04-26 10:45:26 +0800  Kevin J. McCarthy  <kevin@8t8.us> (4a9c9248)
+
+        * Update UPDATING file for 2.3.2 release.
+
+M	UPDATING
+
+2026-04-18 22:08:19 +0800  Kevin J. McCarthy  <kevin@8t8.us> (834c5a2e)
+
+        * Fix IMAP auth_cram MD5 digest of secret to use memcpy().
+        
+        For a secret longer than MD5_BLOCK_LEN, an MD5 digest is used instead.
+        However, mutt was incorrectly using strfcpy() instead of memcpy() on
+        the raw binary value returned by md5_buffer in hash_passwd.  If
+        hash_passwd contained an '\0' it would result in the value being
+        truncated.
+        
+        Additionally, the strfcpy was truncating the hash_passwd by one byte
+        regardless, due to passing a "size" of MD5_DIGEST_LEN when the data
+        itself was length MD5_DIGEST_LEN.
+        
+        This likely hasn't been a reported issue because:
+        1. CRAM-MD5 is not used much anymore
+        2. Most people likely don't have a password length greater than 64
+           bytes.
+        
+        Thanks to evilrabbit@tutamail.com for the security report.
+
+M	imap/auth_cram.c
+
+2026-04-18 22:40:46 +0800  Kevin J. McCarthy  <kevin@8t8.us> (12f54fe3)
+
+        * Check for embedded nul in url_pct_decode().
+        
+        Consider %00 an invalid character in a URL.
+        
+        Thanks to evilrabbit@tutamail.com for the security report.
+        
+        Reviewed-by: Alejandro Colomar <alx@kernel.org>
+
+M	url.c
+
+2026-04-18 22:36:37 +0800  Kevin J. McCarthy  <kevin@8t8.us> (f547a849)
+
+        * Fix imap_auth_gss() security level size check and buf_size type.
+        
+        Make sure send_token.length is 4 bytes before reading the data.
+        
+        Fix the buf_size type to be uint32_t instead of long.  ntohl()
+        operates on, and returns, a 32 bit unsigned integer.  Most
+        architectures now use a 64-bit long.
+        
+        I believe this only worked because in Little-Endian, the
+        least-significant bits come first, so even though we were using 8
+        bytes of send_token.value (4 of which were out of bounds) for the cast
+        to long, only the first 4 bytes were used to truncate to the uint32_t
+        that ntohl() used.  Likewise when we converted htonl() further down.
+        
+        Additionally, the comments indicate that mutt wasn't using buf_size in
+        any case, so perhaps that also explains the lack of bug reports.
+        
+        Thanks to evilrabbit@tutamail.com for the security report.
+        
+        Reviewed-by: Alejandro Colomar <alx@kernel.org>
+
+M	imap/auth_gss.c
+
+2026-04-18 21:54:34 +0800  Kevin J. McCarthy  <kevin@8t8.us> (fdc04a17)
+
+        * Fix infinite loop in gpgme data_object_to_stream().
+        
+        The code was not properly checking for a -1 return value in the read,
+        leading to an infinite loop, and printing past the buffer value to the
+        stream.
+        
+        Thanks to evilrabbit@tutamail.com for the security report.
+        
+        Reviewed-by: Alejandro Colomar <alx@kernel.org>
+
+M	crypt-gpgme.c
+
+2026-04-18 21:41:23 +0800  Kevin J. McCarthy  <kevin@8t8.us> (ebfa2969)
+
+        * Fix NULL dereference in show_sig_summary().
+        
+        Inside show_one_sig_status(), if the error code is GPG_ERR_NO_PUBKEY,
+        key is NULL.  However, show_sig_summary() doesn't check for a NULL key
+        before dereferencing for the "key expired" case.
+        
+        Thanks to evilrabbit@tutamail.com for the security report.
+        
+        Thanks to Alejandro Colomar for his review and suggestion to keep the
+        ternary operator.
+        
+        Reviewed-by: Alejandro Colomar <alx@kernel.org>
+
+M	crypt-gpgme.c
+
+2026-03-20 13:26:34 +0800  Kevin J. McCarthy  <kevin@8t8.us> (519d1b9b)
+
+        * automatic post-release commit for mutt-2.3.1
+
+M	ChangeLog
+M	VERSION
+
+2026-03-20 13:18:13 +0800  Kevin J. McCarthy  <kevin@8t8.us> (0f1f138c)
+
+        * Update UPDATING file for 2.3.1 release.
+
+M	UPDATING
+
+2026-02-25 11:15:20 +0800  Kevin J. McCarthy  <kevin@8t8.us> (3a8dfafc)
+
+        * Fix browser examine_directory() writable buffer parameter bug.
+        
+        Despite being "const char *", the directory "d" parameter was being
+        modified inside examine_directory() if the directory no longer
+        existed.  The code climbed the directory path until it found where it
+        still existed, using the strchr() return value as "char *" to modify
+        the "const char *" parameter.
+        
+        Unfortunately, it modified the buffer data directly without updating
+        the dptr.  This could lead to buggy behavior, because subsequent
+        buffer operations would append to the dptr, unaware that the string
+        was nul terminated earlier.
+        
+        Thanks to Rene Kita for finding this issue and to Alejandro Colomar
+        for his research into the problem.
+
+M	browser.c
+
+2026-02-22 12:34:22 +0800  Kevin J. McCarthy  <kevin@8t8.us> (a0083dc9)
+
+        * Fix IMAP reconnect crash at password prompt.
+        
+        When waiting at a password prompt, eventually it will time out and
+        call imap_keepalive().  This will end up recursively calling
+        imap_check_mailbox(), because the idata has IMAP_REOPEN_ALLOW set
+        during a reconnect operation.
+        
+        To prevent this problem, don't send keepalives on connections with a
+        FATAL status.  In any case, we shouldn't be sending keepalives since
+        the connection is in an unknown state.
+        
+        As an aside, a reconnect should be using the cached credentials in the
+        Connections list when imap_conn_find() iterates through the connection
+        list.  However, ticket 517 clearly shows there is a path where this is
+        not happening.  I haven't figured out how yet, but this fix should be
+        applied regardless.
+
+M	imap/util.c
+
+2026-02-14 12:20:34 +0800  Kevin J. McCarthy  <kevin@8t8.us> (025a33ad)
+
+        * Fix another compilation error --without-wc-funcs.
+        
+        This was generating an error on FreeBSD:
+          mbyte.c:417:5: error: redefinition of '__wcwidth'
+        
+        Thanks to Daniel Tameling for suggesting the undef and testing it
+        fixes the build error.
+
+M	mbyte.h
+
+2026-01-26 12:57:05 +0800  Kevin J. McCarthy  <kevin@8t8.us> (8b10799c)
+
+        * Fix iswblank() compilation error when configured --without-wc-funcs.
+        
+        The iswblank() call was added to mutt_format_string() in commit
+        7074b571, more recently than all the mbyte.[ch] substitution code
+        added about 25 years ago.
+        
+        Unfortunately, when added, it wasn't included in the HAVE_WC_FUNCS
+        tests, and a replacement was not created in mbyte.c for when mutt is
+        configured with --without-wc-funcs.  This led to a compilation error
+        in that (apparently rarely used) configuration, because wctype.h is
+        not included in that case.
+        
+        Honestly the code is a little bit confusing, but I've preserved the
+        existing conventions for this stable branch fix.
+
+M	configure.ac
+M	curs_lib.c
+M	mbyte.c
+M	mbyte.h
+
+2026-01-25 11:01:42 +0800  Kevin J. McCarthy  <kevin@8t8.us> (50e3b1f3)
+
+        * automatic post-release commit for mutt-2.3.0
+
+M	ChangeLog
+M	VERSION
+M	po/bg.po
+M	po/ca.po
+M	po/cs.po
+M	po/da.po
+M	po/de.po
+M	po/el.po
+M	po/eo.po
+M	po/es.po
+M	po/et.po
+M	po/eu.po
+M	po/fi.po
+M	po/fr.po
+M	po/ga.po
+M	po/gl.po
+M	po/hu.po
+M	po/id.po
+M	po/it.po
+M	po/ja.po
+M	po/ko.po
+M	po/lt.po
+M	po/nl.po
+M	po/pl.po
+M	po/pt_BR.po
+M	po/ru.po
+M	po/sk.po
+M	po/sv.po
+M	po/tr.po
+M	po/uk.po
+M	po/zh_CN.po
+M	po/zh_TW.po
+
+2026-01-25 10:55:27 +0800  Kevin J. McCarthy  <kevin@8t8.us> (6d9cf2fb)
+
+        * Update UPDATING file for 2.3.0 release.
+
+M	UPDATING
+
+2026-01-24 13:54:37 +0100  Rene Kita  <mail@rkta.de> (8fa41ae2)
+
+        * Make clear issues are not for feature requests
+        
+        As discussed in [0] feature requests should be discussed on the mailing
+        list before being added to the issue tracker. Add some notes to make
+        this more clear to the user.
+        
+        As discussed in [1] it makes more sense to send feature requests and bug
+        reports to the dev ML. Update the manual to reflect that. Change wording
+        to keep the list entries under 80 chars.
+        
+        While at it, copy a NOTE from the web site about the need to be
+        subscribed in order to post to a ML.
+        
+        [0]: https://marc.info/?l=mutt-dev&m=176822608723403&w=2
+        [1]: https://marc.info/?l=mutt-dev&m=176925724408475&w=2
+
+M	doc/manual.xml.head
+M	doc/mutt.man
+
+2026-01-18 13:40:11 +0800  Kevin J. McCarthy  <kevin@8t8.us> (301067e4)
+
+        * Add README.PACKAGERS file.
+        
+        This notes potential distribution issues of Mutt with
+        OpenSSL (pre-3.0) and LibreSSL.
+
+M	Makefile.am
+A	README.PACKAGERS
+
+2026-01-12 09:36:23 +0100  Grzegorz Szymaszek  <gszymaszek@short.pl> (5854039b)
+
+        * Update the Polish translation for Mutt 2.3.0
+
+M	po/pl.po
+
+2026-01-12 10:06:00 +0800  Ivan Vilata i Balaguer  <ivan@selidor.net> (0224e9fb)
+
+        * Update Catalan translation.
+
+M	po/ca.po
+
+2026-01-11 20:35:40 +0800  Kevin McCarthy  <kevin@8t8.us> (12f17ce7)
+
+        * Add POP3 non-base64 workaround to gsasl code too.
+        
+        As described in the previous commit, some servers send a non-base64
+        encoded challenge in the initial response.
+        
+        Ignore the base64 decode failure for the first challenge, to improve
+        compatibility in the gsasl authentication code too.
+        
+        This is modeled after the same gsasl fix in smtp.c.
+
+M	pop_auth.c
+
+2026-01-11 20:09:49 +0800  Yao Zi  <me@ziyao.cc> (0746ae48)
+
+        * pop_auth: Don't bail out when failing to decode the first SASL challenge
+        
+        RFC 5034 requires data in SASL server challenges to be encoded in base64
+        when integrating with POP3,
+        
+        > A server challenge is sent as a line consisting of a "+" character,
+        > followed by a single space and a string encoded using Base64, as
+        > specified in Section 4 of [RFC4648].  This line MUST NOT contain any
+        > text other than the BASE64-encoded challenge.
+        
+        However, some mail providers put raw text instead of base64-encoded
+        data in the challenge. Mutt always bails out when encountering them,
+        
+        [2026-01-08 05:02:31] Authenticating (SASL)...
+        [2026-01-08 05:02:31] 6> AUTH PLAIN
+        [2026-01-08 05:02:31] 6< + Ready for additional text
+        [2026-01-08 05:02:31] pop_auth_sasl: error base64-decoding server response.
+        [2026-01-08 05:02:31] 6> *
+        [2026-01-08 05:02:32] 6< -ERR Au
+        [2026-01-08 05:02:32] SASL authentication failed.
+        
+        while some other POP3 clients, e.g. cURL, accept them,
+        
+        > AUTH PLAIN
+        < + Ready for additional text
+        > dGVzdHRlc3R0ZXN0Cg==
+        < +OK
+        > LIST
+        < +OK 223 messages (1256448 octets)
+        
+        which might work since some SASL mechanisms, e.g. PLAIN, don't care
+        about the challenge responsed by server.
+        
+        Let's stop bailing out early when failing to decode the first SASL
+        challenge as base64. Instead, print a debug message and then try to
+        continue the authentication process for better compatibility with these
+        quirky service providers. This takes a similar workaround to
+        b363b602e179 ("Add SMTP gsasl auth workaround for broken Microsoft
+        servers.")
+        
+        Link: https://datatracker.ietf.org/doc/html/rfc5034
+        Signed-off-by: Yao Zi <me@ziyao.cc>
+
+M	pop_auth.c
+
+2026-01-10 10:59:31 +0100  Petr Písař  <petr.pisar@atlas.cz> (11bf4bbb)
+
+        * Update Czech translation for mutt 2.2.16
+
+M	po/cs.po
+
+2026-01-10 07:26:11 +0800  lilydjwg  <lilydjwg@gmail.com> (8ddd7be5)
+
+        * Update zh_CN.po translations.
+
+M	po/zh_CN.po
+
+2026-01-10 07:17:51 +0800  Emir SARI  <emir_sari@icloud.com> (9d11ccac)
+
+        * Update Turkish translations
+
+M	po/tr.po
+
+2026-01-09 18:27:49 +0800  Kevin McCarthy  <kevin@8t8.us> (0908474f)
+
+        * Fix sr.ht freebsd build system deps.
+        
+        db5 is not needed.
+        
+        The latest version running there appears to need gettext-tools
+        installed in order to run autoreconf.
+
+M	.builds/freebsd.yml
+
+2026-01-09 21:15:24 +0800  Vsevolod Volkov  <mutt@vvv.kyiv.ua> (5ee1275b)
+
+        * Updated Russian translation.
+
+M	po/ru.po
+
+2026-01-09 21:13:07 +0800  Vsevolod Volkov  <mutt@vvv.kyiv.ua> (f0c48b91)
+
+        * Updated Ukrainian translation.
+
+M	po/uk.po
+
+2026-01-09 17:59:20 +0800  Helge Kreutzmann  <debian@helgefjell.de> (4b79ae7a)
+
+        * Update de.po.
+
+M	po/de.po
+
+2026-01-09 15:28:17 +0800  Daniel Nylander  <po@danielnylander.se> (f3733d23)
+
+        * Updated Swedish translation.
+
+M	po/sv.po
+
+2026-01-09 12:45:29 +0800  Kevin McCarthy  <kevin@8t8.us> (f0092d23)
+
+        * Update copyrights to 2026.
+
+M	COPYRIGHT
+M	doc/manual.xml.head
+M	doc/mutt.man
+M	main.c
+M	po/bg.po
+M	po/ca.po
+M	po/cs.po
+M	po/da.po
+M	po/de.po
+M	po/el.po
+M	po/eo.po
+M	po/es.po
+M	po/et.po
+M	po/eu.po
+M	po/fi.po
+M	po/fr.po
+M	po/ga.po
+M	po/gl.po
+M	po/hu.po
+M	po/id.po
+M	po/it.po
+M	po/ja.po
+M	po/ko.po
+M	po/lt.po
+M	po/nl.po
+M	po/pl.po
+M	po/pt_BR.po
+M	po/ru.po
+M	po/sk.po
+M	po/sv.po
+M	po/tr.po
+M	po/uk.po
+M	po/zh_CN.po
+M	po/zh_TW.po
+
+2026-01-07 16:38:40 +0100  Vincent Lefevre  <vincent@vinc17.net> (33c58fb2)
+
+        * Updated French translation.
+
+M	po/fr.po
+
+2025-12-14 14:26:41 +0800  Daniel Nylander  <po@danielnylander.se> (074eb728)
+
+        * Updated Swedish translation.
+
+M	po/sv.po
+
+2025-12-11 15:24:08 +0000  Yao Zi via Mutt-dev  <mutt-dev@mutt.org> (c8425a77)
+
+        * Display the address when failing to add an SMTP recipient
+        
+        Some providers are picky about recipient addresses, they may refuse to
+        send mails to an address to which mails have previously been rejected
+        for "550 5.1.1 Bad destination mailbox address".
+        
+        Sending an RCPT TO command with such an address will fail with these
+        providers, and result in a non-standard enhanced status code. In this
+        case, mutt only emits an error like "SMTP session failed: 550 ..."
+        without mentioning the address associated with the failed command, which
+        doesn't help much if there are many recipients.
+        
+        This patch adds extra error log about the recipient address when an RCPT
+        TO command fails. Users then could easily distinguish the problematic
+        recipient, and remove it or contact the provider for support.
+        
+        Signed-off-by: Yao Zi <me@ziyao.cc>
+
+M	smtp.c
+
+2025-11-22 11:07:18 +0800  Kevin McCarthy  <kevin@8t8.us> (597b2970)
+
+        * Merge branch 'stable'
+
+2025-11-22 10:59:52 +0800  Kevin McCarthy  <kevin@8t8.us> (7b98015d)
+
+        * automatic post-release commit for mutt-2.2.16
+
+M	ChangeLog
+M	VERSION
+
+2025-11-09 12:52:41 +0800  Kevin McCarthy  <kevin@8t8.us> (58e9dca4)
+
+        * Merge branch 'stable'
+
+2025-10-03 13:17:07 +0200  Vincent Lefevre  <vincent@vinc17.net> (ba36b184)
+
+        * Updated French translation.
+
+M	po/fr.po
+
+2025-10-02 13:44:26 +0800  Kevin McCarthy  <kevin@8t8.us> (4bdfed9f)
+
+        * Merge branch 'stable'
+
+2025-09-23 14:01:32 +0800  Kevin McCarthy  <kevin@8t8.us> (a5e1f207)
+
+        * Merge branch 'stable'
+
+2025-08-26 19:07:40 +0800  Kevin McCarthy  <kevin@8t8.us> (0742c5d5)
+
+        * Merge branch 'stable'
+
+2025-08-26 10:44:13 +0800  Kevin McCarthy  <kevin@8t8.us> (3728efe6)
+
+        * Merge branch 'stable'
+
+2025-05-03 19:25:34 +0800  Kevin McCarthy  <kevin@8t8.us> (5fd040e3)
+
+        * Merge branch 'stable'
+
+2025-05-03 19:08:26 +0800  Kevin McCarthy  <kevin@8t8.us> (fb494674)
+
+        * Merge branch 'stable'
+
+2025-04-26 11:44:47 +0800  Kevin McCarthy  <kevin@8t8.us> (b2a0ef71)
+
+        * Merge branch 'stable'
+
+2025-03-23 13:43:26 +0800  Kevin McCarthy  <kevin@8t8.us> (2efcabc4)
+
+        * Add $imap_reconnect_tries and $imap_reconnect_sleep.
+        
+        Try to make imap_reconnect() work a little harder by introducing
+        options to control the number of reconnect attempts, and how long to
+        sleep between each attempt.
+
+M	globals.h
+M	imap/imap.c
+M	imap/message.c
+M	init.h
+M	mutt.h
+
+2025-03-15 11:29:15 +0800  Kevin McCarthy  <kevin@8t8.us> (6fef346a)
+
+        * Merge branch 'stable'
+
+2025-02-20 12:23:41 +0800  Kevin McCarthy  <kevin@8t8.us> (5c8e775f)
+
+        * Merge branch 'stable'
+
+2025-02-08 11:23:30 +0800  Kevin McCarthy  <kevin@8t8.us> (bb2064ae)
+
+        * Merge branch 'stable'
+
+2025-02-06 11:43:35 +0800  Kevin McCarthy  <kevin@8t8.us> (22e0caf0)
+
+        * Merge branch 'stable'
+
+2025-01-21 10:13:39 -0500  Daniel Kahn Gillmor  <dkg@fifthhorseman.net> (caa8e5e7)
+
+        * fix spelling
+
+M	lib.c
+
+2024-12-02 11:38:38 +0800  Kevin McCarthy  <kevin@8t8.us> (423f5002)
+
+        * Merge branch 'stable'
+
+2024-11-04 11:15:11 +0800  Kevin McCarthy  <kevin@8t8.us> (f87ab401)
+
+        * Merge branch 'stable'
+
+2024-06-20 11:29:12 -0700  William Yardley  <wyardley@users.noreply.github.com> (9dc98409)
+
+        * Add note about remote mailboxes to `$spoolfile` docs
+
+M	init.h
+
+2024-04-20 11:46:40 +0800  Kevin McCarthy  <kevin@8t8.us> (1f3da810)
+
+        * Merge branch 'stable'
+
+2024-04-13 13:47:34 +0800  Kevin McCarthy  <kevin@8t8.us> (762590bb)
+
+        * Don't untag after edit-label.
+        
+        Mutt is pretty consistent about NOT untagging automatically after an
+        operation.  The only place where it does so is when deleting, but even
+        this is configurable via $delete_untag.
+
+M	headers.c
+
+2024-04-13 18:31:59 +0800  Kevin McCarthy  <kevin@8t8.us> (680042df)
+
+        * Merge branch 'stable'
+
+2024-03-09 18:35:21 +0800  Kevin McCarthy  <kevin@8t8.us> (3c98bfa8)
+
+        * Merge branch 'stable'
+
+2024-03-09 18:16:00 +0800  Kevin McCarthy  <kevin@8t8.us> (e2d23514)
+
+        * Merge branch 'stable'
+
+2023-12-06 21:54:19 +0000  Norman Wood  <normw013@fastmail.fm> (354c5b11)
+
+        * Use readline to overcome macOS input() restrictions
+        
+        Under macOS, for a python script launched in a terminal, input() accepts only 1024 characters.  In the authcode flow, the authorization code that is read by the call to input() around line 200 is longer than this and will be truncated, causing token retrieval to fail.  Importing readline resolves this, allowing input() to accept a longer character string.
+M	contrib/mutt_oauth2.py
+
+2023-12-07 19:39:06 +0100  Florian Weimer  <fweimer@redhat.com> (563c5f60)
+
+        * configure.ac: Fix ICONV_NONTRANS probe
+        
+        The standard iconv function uses char ** even for its input argument.
+        With a const char ** argument, ICONV_NONTRANS is incorrectly set to 1
+        if the compiler produces an error for such incompatible pointer types.
+        
+        Although as far as I can see, the only thing that accomplishes is
+        disabling an assert, so it probably does not matter much.
+
+M	configure.ac
+
+2023-09-09 14:55:00 +0800  Kevin McCarthy  <kevin@8t8.us> (757ca3b3)
+
+        * Merge branch 'stable'
+
+2023-08-23 15:42:19 +0800  Kevin McCarthy  <kevin@8t8.us> (b85b0dbf)
+
+        * Merge branch 'stable'
+
+2023-08-18 11:25:06 +0800  Kevin McCarthy  <kevin@8t8.us> (45bfedaf)
+
+        * Merge branch 'stable'
+
+2023-08-15 13:15:49 +0800  Kevin McCarthy  <kevin@8t8.us> (1480121f)
+
+        * Merge branch 'stable'
+
+2023-07-18 19:03:05 +0000  Aram Hamo  <contact@aramhamo.me> (bf988762)
+
+        * Update smime_keys.pl accepting old/insecure smime certificates
+
+M	smime_keys.pl
+
+2023-06-05 18:55:17 +0800  Kevin McCarthy  <kevin@8t8.us> (b470a9ad)
+
+        * Merge branch 'stable'
+
+2023-04-15 12:46:04 -0700  Kevin McCarthy  <kevin@8t8.us> (5347d1c5)
+
+        * Merge branch 'stable'
+
+2023-03-25 13:20:30 -0700  Kevin McCarthy  <kevin@8t8.us> (d2ed5d18)
+
+        * Merge branch 'stable'
+
+2023-03-13 18:27:45 -0700  Kevin McCarthy  <kevin@8t8.us> (caea3018)
+
+        * Merge branch 'stable'
+
+2023-03-12 19:54:44 -0700  Kevin McCarthy  <kevin@8t8.us> (3263c953)
+
+        * Merge branch 'stable'
+
+2023-03-12 19:41:08 -0700  Kevin McCarthy  <kevin@8t8.us> (277a12d1)
+
+        * Merge branch 'stable'
+
+2023-03-06 15:04:59 -0800  Kevin McCarthy  <kevin@8t8.us> (cf88e6d8)
+
+        * Merge branch 'stable'
+
+2022-12-20 09:16:42 -0800  Kevin McCarthy  <kevin@8t8.us> (90236f5a)
+
+        * Merge branch 'stable'
+
+2022-12-12 15:06:34 -0800  Kevin McCarthy  <kevin@8t8.us> (9917c0ea)
+
+        * Merge branch 'stable'
+
+2022-12-07 13:09:30 -0800  Kevin McCarthy  <kevin@8t8.us> (db429b21)
+
+        * Merge branch 'stable'
+
+2022-07-10 14:57:11 +0200  Matthias Andree  <matthias.andree@gmx.de> (af2080d3)
+
+        * mutt_ssl: refactor Implicit TLS and STARTTLS code
+        
+        Signed-off-by: Matthias Andree <matthias.andree@gmx.de>
+
+M	mutt_ssl.c
+
+2022-03-11 09:12:07 -0800  Kevin McCarthy  <kevin@8t8.us> (2f077d72)
+
+        * Change the initial browser file to to cwd.
+        
+        If the working_dir was empty, it would be set to $folder, which isn't
+        helpful if it's a IMAP directory.  Instead set it to cwd.
+
+M	browser.c
+
+2022-03-04 14:27:53 -0800  Kevin McCarthy  <kevin@8t8.us> (946bf5b2)
+
+        * Divide browser "LastDir" into separate file and mailbox locations.
+        
+        Previously there was only one "last" location stored, shared between
+        file and mailbox operations when the MUTT_SEL_FOLDER flags was passed.
+        
+        This meant adding attachments to a composed message would start in the
+        "mailbox" place (which could be an IMAP folder).  Then, a subsequent
+        change-folder would start in the attachment directory browsed to.
+        
+        Create two different flags, MUTT_SEL_MAILBOX and MUTT_SEL_FILE and use
+        those to use the corresponding "last" variable.
+        
+        Change the browser function to use a temporary buffer, working_dir,
+        instead of directly manipulating LastDir.
+        
+        Change callers to use the appropriate flag based on their usage.
+
+M	browser.c
+M	curs_lib.c
+M	curs_main.c
+M	enter.c
+M	main.c
+M	mutt.h
+
+2022-12-03 17:55:36 -0800  Matthew Sotoudeh  <matthew@masot.net> (185346ad)
+
+        * Add socket send/receive timeout options
+        
+        On an unreliable connection (e.g., laptop put to sleep and changing wifi
+        networks) I've had mutt fairly regularly become stuck in SSL_read and
+        have to be killed.
+        
+        Per some of the comments on
+        https://stackoverflow.com/questions/46517875/ssl-read-blocks-indefinitely
+        adding a timeout to the socket should carry over to the SSL_read call.
+        
+        Using this socket_receive_timeout option appears to resolve the issue
+        for me.
+
+M	globals.h
+M	init.h
+M	mutt_socket.c
+
+2022-11-21 12:48:46 -0800  Kevin McCarthy  <kevin@8t8.us> (c79959e1)
+
+        * Merge branch 'stable'
+
+2022-11-19 12:43:20 -0800  Kevin McCarthy  <kevin@8t8.us> (67517850)
+
+        * Merge branch 'stable'
+
+2022-11-12 13:02:50 -0800  Kevin McCarthy  <kevin@8t8.us> (f65467b0)
+
+        * Merge branch 'stable'
+
+2022-11-07 14:48:57 -0800  Kevin McCarthy  <kevin@8t8.us> (040ba998)
+
+        * Merge branch 'stable'
+
+2022-11-06 08:51:26 -0800  Kevin McCarthy  <kevin@8t8.us> (c11015d0)
+
+        * Merge branch 'stable'
+
+2022-11-05 13:25:15 -0700  Kevin McCarthy  <kevin@8t8.us> (0d2fb7c9)
+
+        * Merge branch 'stable'
+
+2022-11-04 13:31:45 -0700  Kevin McCarthy  <kevin@8t8.us> (39972738)
+
+        * Merge branch 'stable'
+
+2022-11-03 14:02:36 -0700  Kevin McCarthy  <kevin@8t8.us> (9d5489a5)
+
+        * Merge branch 'stable'
+
+2022-11-03 13:16:48 -0700  Kevin McCarthy  <kevin@8t8.us> (4ee5fcc4)
+
+        * Merge branch 'stable'
+
+2022-10-21 21:51:52 +0200  Vincent Lefevre  <vincent@vinc17.net> (a318ca5a)
+
+        * Updated French translation.
+
+M	po/fr.po
+
+2022-10-14 12:58:38 -0700  Kevin McCarthy  <kevin@8t8.us> (3c48d727)
+
+        * Merge branch 'stable'
+
+2022-10-09 19:31:41 -0700  Kevin McCarthy  <kevin@8t8.us> (8681885b)
+
+        * Merge branch 'stable'
+
+2022-10-08 13:51:04 -0700  Kevin McCarthy  <kevin@8t8.us> (590ec8e9)
+
+        * Merge branch 'stable'
+
+2022-10-08 12:45:54 -0700  Kevin McCarthy  <kevin@8t8.us> (f005b034)
+
+        * Merge branch 'stable'
+
+2022-09-02 13:12:10 +0200  Vincent Lefevre  <vincent@vinc17.net> (a90f69b9)
+
+        * Updated French translation.
+
+M	po/fr.po
+
+2022-08-30 18:20:42 -0700  Kevin McCarthy  <kevin@8t8.us> (578f3ae1)
+
+        * Merge branch 'stable'
+
+2022-08-25 13:32:12 -0700  Kevin McCarthy  <kevin@8t8.us> (c06f789b)
+
+        * Merge branch 'stable'
+
+2022-08-22 09:28:03 -0700  Kevin McCarthy  <kevin@8t8.us> (d84696f2)
+
+        * Merge branch 'stable'
+
+2022-08-07 10:28:10 -0700  Kevin McCarthy  <kevin@8t8.us> (1fccbbf8)
+
+        * Merge branch 'stable'
+
+2022-08-05 12:36:49 -0700  Kevin McCarthy  <kevin@8t8.us> (537cc1e4)
+
+        * Merge branch 'stable'
+
+2022-08-05 10:25:40 -0700  Kevin McCarthy  <kevin@8t8.us> (01a6e037)
+
+        * Merge branch 'stable'
+
+2022-07-31 11:11:16 -0700  Kevin McCarthy  <kevin@8t8.us> (76e93dd3)
+
+        * Merge branch 'stable'
+
+2022-07-28 13:05:26 -0700  Kevin McCarthy  <kevin@8t8.us> (05af53f1)
+
+        * Merge branch 'stable'
+
+2022-07-28 12:59:26 -0700  Kevin McCarthy  <kevin@8t8.us> (fa154e55)
+
+        * Merge branch 'stable'
+
+2022-07-06 14:46:15 -0700  Kevin McCarthy  <kevin@8t8.us> (7d9df177)
+
+        * Merge branch 'stable'
+
+2022-06-11 13:11:57 -0700  Kevin McCarthy  <kevin@8t8.us> (25743053)
+
+        * Merge branch 'stable'
+
+2022-06-05 12:27:16 -0700  Kevin McCarthy  <kevin@8t8.us> (74ce6f5a)
+
+        * Merge branch 'stable'
+
+2022-05-28 11:09:59 -0700  Kevin McCarthy  <kevin@8t8.us> (f582b526)
+
+        * Merge branch 'stable'
+
+2022-05-27 14:18:02 -0700  Kevin McCarthy  <kevin@8t8.us> (0a36fe5f)
+
+        * Merge branch 'stable'
+
+2022-05-25 10:02:13 -0700  Kevin McCarthy  <kevin@8t8.us> (e1058b2a)
+
+        * Merge branch 'stable'
+
+2022-05-21 09:35:27 -0700  Kevin McCarthy  <kevin@8t8.us> (1066be97)
+
+        * Merge branch 'stable'
+
+2022-05-20 08:51:45 -0700  Kevin McCarthy  <kevin@8t8.us> (188ece9a)
+
+        * Merge branch 'stable'
+
+2022-05-19 12:40:52 -0700  Kevin McCarthy  <kevin@8t8.us> (caf1d53e)
+
+        * Merge branch 'stable'
+
+2022-05-16 10:34:13 -0700  Kevin McCarthy  <kevin@8t8.us> (5e31bc48)
+
+        * Merge branch 'stable'
+
+2022-05-14 12:28:46 -0700  Kevin McCarthy  <kevin@8t8.us> (5cc97c19)
+
+        * Merge branch 'stable'
+
+2022-05-08 11:07:46 -0700  Kevin McCarthy  <kevin@8t8.us> (d448c911)
+
+        * Merge branch 'stable'
+
+2022-04-30 12:52:54 -0700  Kevin McCarthy  <kevin@8t8.us> (448b2574)
+
+        * Merge branch 'stable'
+
+2022-04-21 14:37:45 -0700  Kevin McCarthy  <kevin@8t8.us> (377f8c16)
+
+        * Merge branch 'stable'
+
+2022-04-12 12:34:29 -0700  Kevin McCarthy  <kevin@8t8.us> (6e7437c4)
+
+        * Merge branch 'stable'
+
+2022-03-25 13:23:16 -0700  Kevin McCarthy  <kevin@8t8.us> (f082dd14)
+
+        * Merge branch 'stable'
+
+2022-03-05 11:22:01 -0800  Kevin McCarthy  <kevin@8t8.us> (1ba319cf)
+
+        * Merge branch 'stable'
+
+2022-03-05 09:34:21 -0800  Kevin McCarthy  <kevin@8t8.us> (d1f297b5)
+
+        * Merge branch 'stable'
+
+2022-03-05 09:23:41 -0800  Kevin McCarthy  <kevin@8t8.us> (4797afee)
+
+        * Merge branch 'stable'
+
+2022-02-21 15:36:58 -0800  Kevin McCarthy  <kevin@8t8.us> (14187faf)
+
+        * Merge branch 'stable'
+
+2022-02-19 10:59:23 -0800  Kevin McCarthy  <kevin@8t8.us> (a102f762)
+
+        * Merge branch 'stable'
+
+2022-02-19 09:08:04 -0800  Kevin McCarthy  <kevin@8t8.us> (657210ed)
+
+        * Merge branch 'stable'
+
+2022-02-14 13:23:16 -0800  Kevin McCarthy  <kevin@8t8.us> (bfa075a3)
+
+        * Merge branch 'stable'
+
+2021-04-08 22:01:19 +0200  Paweł Zuzelski  <pawelz@execve.pl> (955d281f)
+
+        * Add missing period in a comment.
+        
+        That comment was a bit confusing without the punctuation.
+
+M	hook.c
+
+2025-11-22 10:55:45 +0800  Kevin McCarthy  <kevin@8t8.us> (8b81a856)
+
+        * Update UPDATING file for 2.2.16 release.
+
+M	UPDATING
+
+2025-11-08 21:28:50 +1000  Jonathan Matthew  <jmatthew@openbsd.org> (49aad685)
+
+        * mutt_ssl: only allocate exdata indices once
+        
+        We don't need a new index for each connection, so allocating a new
+        one each time is at best a memory leak.
+
+M	mutt_ssl.c
+
+2025-10-02 13:34:15 +0800  Kevin McCarthy  <kevin@8t8.us> (2b349c5e)
+
+        * automatic post-release commit for mutt-2.2.15
+
+M	ChangeLog
+M	VERSION
+
+2025-10-02 13:18:22 +0800  Kevin McCarthy  <kevin@8t8.us> (b2db4087)
+
+        * Update UPDATING file for 2.2.15 release.
+
+M	UPDATING
+
+2025-09-20 10:41:24 +0800  Kevin McCarthy  <kevin@8t8.us> (b363b602)
+
+        * Add SMTP gsasl auth workaround for broken Microsoft servers.
+        
+        It appears some Microsoft servers append a non-BASE64 encoded response
+        to what should be an empty challenge to the initial AUTH sent by the
+        client.
+        
+        It's not RFC compliant, so gsasl rightly rejects the response.
+        However, this doesn't help poor mutt users to authenticate.
+        
+        To work around this, check the response for the initial reply only,
+        and if it's not BASE64 decodable, just drop the response.  It is
+        mostly likely meaningless, and would have resulted in the AUTH failing
+        regardless.
+        
+        Thanks to Frank Reker for the bug report and proposed patch, which
+        this is based upon.
+
+M	smtp.c
+
+2025-08-26 13:30:32 +0800  Kevin McCarthy  <kevin@8t8.us> (b4771a9d)
+
+        * Add documentation about <buffy-cycle> and its keybinding.
+        
+        Add a subsection to the "Editing Input Fields" section of the manual,
+        explaining about the <buffy-cycle> function, and when it is used.
+        
+        Also, add an explanation for a previously undocumented behavior: in
+        other filename and mailbox prompts, typing the <buffy-cycle> key
+        binding falls back and invokes the <complete> function.
+        
+        Mention the <quote-char> function, as a useful way to enter a literal
+        space, instead of invoking <buffy-cycle> or <complete> when typing
+        space.
+
+M	doc/manual.xml.head
+
+2025-08-26 10:32:22 +0800  Kevin McCarthy  <kevin@8t8.us> (467e919f)
+
+        * Fix isdigit() argument to unsigned char in pager is_ansi() call.
+        
+        In a refactor, in commit 0ac6b609cd9e4588f00221b5c66e0fd5f584da88 a
+        few years ago, I inadvertantly changed the type of the is_ansi()
+        parameter, and thus changed the isdigit() argument to char.
+        
+        This is not allowed, and needs to be cast to (unsigned char) for
+        correct behavior on some platforms.
+        
+        Thanks to Thomas Klausner (@_wiz_) for pointing out the bug and for
+        the patch.
+
+M	pager.c
+
+2025-05-03 19:24:57 +0800  Kevin McCarthy  <kevin@8t8.us> (47ed1d21)
+
+        * Fix .builds files to reference new srht repository.
+
+M	.builds/alpine.yml
+M	.builds/debian.yml
+M	.builds/freebsd.yml
+
+2025-05-03 19:06:44 +0800  Kevin McCarthy  <kevin@8t8.us> (42d9a016)
+
+        * Improve the my_hdr documentation.
+        
+        Try to make it clearer that it can only be used for custom header
+        fields and a certain set of standard header fields.
+
+M	doc/manual.xml.head
+
+2025-04-26 11:42:21 +0800  Kevin McCarthy  <kevin@8t8.us> (61a66d03)
+
+        * Remove deprecated AC_PROG_CC_C99 call.
+        
+        The test and setting of $ac_cv_prog_cc_c99 is done by AC_PROG_CC now.
+
+M	configure.ac
+
+2025-03-13 15:28:55 +0800  Kevin McCarthy  <kevin@8t8.us> (dacd6a50)
+
+        * Fix interleaved search/limit for IMAP mailboxes.
+        
+        mutt_search_command() and mutt_pattern_func() both invoke
+        imap_search() for IMAP mailboxes.  Additionally, mutt_search_command()
+        uses the header->searched flag to cache search results for faster
+        repeated matching.
+        
+        Interleaving a search, followed by a limit, followed by another search
+        (with the exact same pattern) did not invalidate the previous search.
+        The limit imap_search() cleared all the match flags, and set them to
+        the results of the limit imap_search().  The second search for the
+        same pattern tried to use the matched flag for headers with cached
+        results, resulting in incorrect search results.
+        
+        Many thanks to Mikhail (@MikZyth) for the very detailed bug report,
+        allowing me to easily track down the bug.
+
+M	imap/imap.c
+
+2025-02-20 10:58:56 +0800  Kevin McCarthy  <kevin@8t8.us> (516568dc)
+
+        * automatic post-release commit for mutt-2.2.14
+
+M	ChangeLog
+M	VERSION
+
+2025-02-20 10:20:51 +0800  Kevin McCarthy  <kevin@8t8.us> (59908c2b)
+
+        * Update UPDATING file for 2.2.14 release.
+
+M	UPDATING
+
+2025-02-08 11:20:38 +0800  Kevin McCarthy  <kevin@8t8.us> (aa1bc169)
+
+        * Update copyrights to 2025.
+
+M	COPYRIGHT
+M	doc/manual.xml.head
+M	doc/mutt.man
+M	main.c
+M	po/bg.po
+M	po/ca.po
+M	po/cs.po
+M	po/da.po
+M	po/de.po
+M	po/el.po
+M	po/eo.po
+M	po/es.po
+M	po/et.po
+M	po/eu.po
+M	po/fi.po
+M	po/fr.po
+M	po/ga.po
+M	po/gl.po
+M	po/hu.po
+M	po/id.po
+M	po/it.po
+M	po/ja.po
+M	po/ko.po
+M	po/lt.po
+M	po/nl.po
+M	po/pl.po
+M	po/pt_BR.po
+M	po/ru.po
+M	po/sk.po
+M	po/sv.po
+M	po/tr.po
+M	po/uk.po
+M	po/zh_CN.po
+M	po/zh_TW.po
+
+2025-02-05 18:09:37 +0800  Kevin McCarthy  <kevin@8t8.us> (0ac64bf3)
+
+        * Fix NULL pointer dereference when calling imap_logout_all().
+        
+        When idata->status is set to IMAP_FATAL, it signals the connection is
+        in an unusable state that can't be resolved.  While doing cleanup,
+        imap_close_mailbox() will leave the idata->state unchanged, and will
+        set idata->ctx to NULL.
+        
+        So this could result in a situation where
+          idata->status == IMAP_FATAL
+          idata->state == IMAP_SELECTED
+          idata->ctx == NULL.
+        
+        Normally when idata->state == IMAP_SELECTED (or higher), Mutt assumes
+        a mailbox is selected and the ctx should be set to the open mailbox
+        CONTEXT.  However, when the status is IMAP_FATAL, mutt aborts trying
+        to do anything with that connection.  So there is no issue.
+        
+        When exiting mutt, imap_logout_all() is called, which loops through
+        any unclosed connections and calls imap_logout() for each.
+        Unfortunately, imap_logout() was overwriting idata->status to IMAP_BYE
+        without checking if it was previously set to IMAP_FATAL, and then
+        sending a "LOGOUT" commmand.
+        
+        This could result in
+          idata->status == IMAP_BYE
+          idata->state == IMAP_SELECTED
+          idata->ctx == NULL
+        in which case the IMAP code assumes a ctx will be present, because status
+        is no longer set to IMAP_FATAL.
+        
+        This commit checks for an existing IMAP_FATAL status, and skips
+        trying to reset the status and send "LOGOUT" in that case.
+        
+        Many thanks to Roberto Ricci for reporting the bug along with a stack
+        trace, and working with me as I slowly found the problem.
+
+M	imap/imap.c
+
+2024-11-29 11:40:05 +0800  Kevin McCarthy  <kevin@8t8.us> (cba1fc27)
+
+        * Remove "." from MimeSpecials (RFC2045 tspecials).
+        
+        RFC2045 declares tspecials to not include a period.  So encoding it
+        inside 2231 parameter values, or adding double quotes to MIME
+        parameter values (such as in Content-Type and Content-Disposition)
+        because of the presence of a period, while not illegal, is
+        unnecessary.
+        
+        Ticket 491 reported a case where some Android clients were not
+        decoding the "." in an attachment filename extension for some unknown
+        reason.  While this is clearly a bug in the Android client, it's also
+        true that the period need not have been encoded in the first place.
+        
+        However, "." couldn't simply be removed from MIMESpecials, because it
+        was also used for RFC2047 encoding.  RFC2047 encoded-words are used in
+        non-MIME headers, and cannot be double quoted.
+        
+        Create a third "specials" list, RFC2047Specials, adding back in the
+        ".", to keep RFC2047 encoding the same as it was.  Add a comment as to
+        why it exists, to prevent someone from making the unfortunate mistake
+        of thinking it can just be changed back to use MIMESpecials.
+        
+        Thanks to Peter Seiderer for reporting the issue and suggesting a fix,
+        which this patch is based upon.
+
+M	rfc2047.c
+M	sendlib.c
+
+2024-10-29 13:15:12 +0800  Kevin McCarthy  <kevin@8t8.us> (a5bd9821)
+
+        * Fix configure.ac AM_ICONV result checking.
+        
+        --disable-iconv seeds the cache value variable, $am_cv_func_iconv, to
+        "no" to skip the test and disable iconv.
+        
+        However, the result of an existing and *working* AM_ICONV test is
+        stored in $am_func_iconv.  The call to AC_DEFINE(HAVE_ICONV) depends
+        on that variable.
+        
+        Mutt was improperly checking $am_cv_func_iconv below.
+        
+        In the event of an existing but broken iconv, this would result in
+        HAVE_ICONV being undefined, but mutt_idna.o being added to
+        MUTT_LIB_OBJECTS.  This would cause both the stub functions in
+        mutt_idna.h and the full functions in mutt_idna.c to be defined,
+        giving a compilation error.
+        
+        Thanks to @juanitotc for the bug report and helping to test the fix.
+
+M	configure.ac
+
+2024-04-19 22:30:54 +0200  Alejandro Colomar  <alx@kernel.org> (0af8a6fc)
+
+        * crypt-gpgme.c: Fix NULL dereference
+        
+        Fixes: 1afaa74a19ee ("gpgme integration.  See documentation for $crypt_use_gpgme, and http://www.gnupg.org/aegypten2/.")
+
+M	crypt-gpgme.c
+
+2024-04-13 13:22:11 +0800  Kevin McCarthy  <kevin@8t8.us> (0d75d71a)
+
+        * Add $smime_pkcs7_default_smime_type config option.
+        
+        This works around Outlook sending application/pkcs7-mime ".p7m" parts
+        without a smime-type parameter.
+        
+        Mutt previously hardcoded an assumption that these were SignedData to
+        work around an old Outlook book.  However Outlook now appears to also
+        send EnvelopedData in this form.
+
+M	contrib/smime.rc
+M	crypt.c
+M	globals.h
+M	init.h
+
+2024-03-09 18:29:03 +0800  Kevin McCarthy  <kevin@8t8.us> (00d56288)
+
+        * automatic post-release commit for mutt-2.2.13
+
+M	ChangeLog
+M	VERSION
+
+2024-03-09 18:24:58 +0800  Kevin McCarthy  <kevin@8t8.us> (ceecc40b)
+
+        * Update UPDATING file for 2.2.13 release.
+
+M	UPDATING
+
+2024-03-09 18:01:11 +0800  Kevin McCarthy  <kevin@8t8.us> (9b967f07)
+
+        * Fix smtp client to respect $use_envelope_from option.
+        
+        The code was only looking to see if $envelope_from_address had a
+        value, not if $use_envelope_from was set.
+        
+        Add extra safety checks to make sure the mailbox value isn't NULL.
+
+M	smtp.c
+
+2024-03-09 17:54:34 +0800  Kevin McCarthy  <kevin@8t8.us> (039cc521)
+
+        * Fix smtp client $envelope_from_address possible dangling pointer.
+        
+        If the account-hook invoked by mutt_conn_find() modifies
+        $envelope_from_address, envfrom could point no longer point to the
+        address.
+        
+        Move the mutt_conn_find() before the code that determines the envelope
+        from address.
+
+M	smtp.c
+
+2023-09-09 14:45:24 +0800  Kevin McCarthy  <kevin@8t8.us> (0a81a2a7)
+
+        * automatic post-release commit for mutt-2.2.12
+
+M	ChangeLog
+M	VERSION
+
+2023-09-09 14:42:14 +0800  Kevin McCarthy  <kevin@8t8.us> (6a155b49)
+
+        * Update UPDATING file for 2.2.12 release.
+
+M	UPDATING
+
+2023-09-03 14:11:48 +0800  Kevin McCarthy  <kevin@8t8.us> (a4752eb0)
+
+        * Fix write_one_header() illegal header check.
+        
+        This is another crash caused by the rfc2047 decoding bug fixed in the
+        second prior commit.
+        
+        In this case, an empty header line followed by a header line starting
+        with ":", would result in t==end.
+        
+        The mutt_substrdup() further below would go very badly at that point,
+        with t >= end+1.  This could result in either a memcpy onto NULL or a
+        huge malloc call.
+        
+        Thanks to Chenyuan Mi (@morningbread) for giving a working example
+        draft message of the rfc2047 decoding flaw.  This allowed me, with
+        further testing, to discover this additional crash bug.
+
+M	sendlib.c
+
+2023-09-04 12:50:07 +0800  Kevin McCarthy  <kevin@8t8.us> (4cc3128a)
+
+        * Check for NULL userhdrs.
+        
+        When composing an email, miscellaneous extra headers are stored in a
+        userhdrs list.  Mutt first checks to ensure each header contains at
+        least a colon character, passes the entire userhdr field (name, colon,
+        and body) to the rfc2047 decoder, and safe_strdup()'s the result on
+        the userhdrs list.  An empty result would from the decode would result
+        in a NULL headers being added to list.
+        
+        The previous commit removed the possibility of the decoded header
+        field being empty, but it's prudent to add a check to the strchr
+        calls, in case there is another unexpected bug resulting in one.
+        
+        Thanks to Chenyuan Mi (@morningbread) for discovering the two strchr
+        crashes, giving a working example draft message, and providing the
+        stack traces for the two NULL derefences.
+
+M	sendlib.c
+
+2023-09-03 12:22:01 +0800  Kevin McCarthy  <kevin@8t8.us> (452ee330)
+
+        * Fix rfc2047 base64 decoding to abort on illegal characters.
+        
+        For some reason, the rfc2047 base64 decoder ignored illegal
+        characters, instead of aborting.  This seems innocuous, but in fact
+        leads to at least three crash-bugs elsewhere in Mutt.
+        
+        These stem from Mutt, in some cases, passing an entire header
+        field (name, colon, and body) to the rfc2047 decoder.  (It is
+        technically incorrect to do so, by the way, but is beyond scope for
+        these fixes in stable).  Mutt then assumes the result can't be empty
+        because of a previous check that the header contains at least a colon.
+        
+        This commit takes care of the source of the crashes, by aborting the
+        rfc2047 decode.  The following two commits add protective fixes to the
+        specific crash points.
+        
+        Thanks to Chenyuan Mi (@morningbread) for discovering the strchr
+        crashes, giving a working example draft message, and providing the
+        stack traces for the two NULL derefences.
+
+M	rfc2047.c
+
+2023-08-23 15:40:19 +0800  Kevin McCarthy  <kevin@8t8.us> (7eb9c18f)
+
+        * Add a documentation note that aliases are case insensitive.
+        
+        It's very old behavior, but doesn't seem to be documented anywhere.
+        
+        Thanks to Charles for pointing that out.
+
+M	doc/manual.xml.head
+
+2023-08-18 11:17:23 +0800  Kevin McCarthy  <kevin@8t8.us> (6b538297)
+
+        * automatic post-release commit for mutt-2.2.11
+
+M	ChangeLog
+M	VERSION
+
+2023-08-18 11:07:42 +0800  Kevin McCarthy  <kevin@8t8.us> (d619496e)
+
+        * Update UPDATING file for 2.2.11 release.
+
+M	UPDATING
+
+2023-08-15 12:34:05 +0800  Kevin McCarthy  <kevin@8t8.us> (d52c6115)
+
+        * Fix GPGME build failure on MacOS.
+        
+        Commit 012981e8 (in release 2.2.9) updated the GPGME autoconf files,
+        to fix a build issue with newer GPGME releases.
+        
+        Unfortunatley that caused a build issue for hosts where the gpg-error
+        header files aren't in the include path.  The newer autoconf file
+        expect GPG_ERROR_CFLAGS to be added to the list of flags for the
+        compiler.
+        
+        Thanks to Will Yardley for reporting the issue and quickly testing the
+        proposed fix.
+
+M	Makefile.am
+
+2023-06-05 18:53:55 +0800  TAKAHASHI Tamotsu  <ttakah@lapis.plala.or.jp> (a5423c40)
+
+        * Updated Japanese translation.
+
+M	po/ja.po
+
+2023-04-14 15:57:07 -0700  Kevin McCarthy  <kevin@8t8.us> (50954c4a)
+
+        * Fix <collapse-all> behavior for sort=reverse-threads.
+        
+        When uncollapsing, _mutt_traverse_thread() returns the virtual number
+        of the root message in the thread.  <collapse-thread> directly sets
+        menu->current to this value to cause the cursor to be on the *first*
+        message of the thread (which isn't the same as the root message when
+        sort=reverse-threads).  <collapse-all> finds the corresponding message
+        by searching for it after re-indexing.
+        
+        However, when collapsing, _mutt_traverse_thread() had code to try and
+        find the *first* message in the thread and return that virtual number.
+        <collapse-thread> then did the same trick, because the old first
+        message is now the new root message for sort=reverse-threads.
+        
+        However, that cleverness caused a bug for <collapse-all> - it can't
+        use that virtual number directly, and it can't "find" the message at
+        the index after reindexing.
+        
+        To fix this, remove the cleverness from _mutt_traverse_thread() when
+        collapsing.  Return the virtual number of the root.  Add searching
+        behavior for <collapse-thread> to fix its behavior.
+
+M	curs_main.c
+M	thread.c
+
+2023-03-25 13:07:19 -0700  Kevin McCarthy  <kevin@8t8.us> (e0e92c31)
+
+        * automatic post-release commit for mutt-2.2.10
+
+M	ChangeLog
+M	VERSION
+
+2023-03-25 13:03:39 -0700  Kevin McCarthy  <kevin@8t8.us> (9138232d)
+
+        * Update UPDATING files for 2.2.10 release.
+
+M	UPDATING
+
+2023-03-13 18:24:31 -0700  Kevin McCarthy  <kevin@8t8.us> (33f8b7ce)
+
+        * Update copyright notices.
+        
+        This is generated from the copyright-updater script, with manual
+        updates for the main.c and documentation, and po files.
+
+M	COPYRIGHT
+M	background.c
+M	buffy.c
+M	doc/manual.xml.head
+M	doc/mutt.man
+M	main.c
+M	mutt_sasl_gnu.c
+M	po/bg.po
+M	po/ca.po
+M	po/cs.po
+M	po/da.po
+M	po/de.po
+M	po/el.po
+M	po/eo.po
+M	po/es.po
+M	po/et.po
+M	po/eu.po
+M	po/fi.po
+M	po/fr.po
+M	po/ga.po
+M	po/gl.po
+M	po/hu.po
+M	po/id.po
+M	po/it.po
+M	po/ja.po
+M	po/ko.po
+M	po/lt.po
+M	po/nl.po
+M	po/pl.po
+M	po/pt_BR.po
+M	po/ru.po
+M	po/sk.po
+M	po/sv.po
+M	po/tr.po
+M	po/uk.po
+M	po/zh_CN.po
+M	po/zh_TW.po
+M	sidebar.c
+
+2022-11-12 10:02:01 -0800  Kevin McCarthy  <kevin@8t8.us> (9f01d4ab)
+
+        * Abort imap_fast_trash() if previously checkpointed.
+        
+        We don't want to copy the deleted flag over to the trash folder too.
+        
+        I looked into various ways to keep the UID COPY, but they lead to
+        niggling issues with error handling along with handling if the server
+        sends flag updates back to the client.
+        
+        So for that (hopefully rare) case, abort the fast trash and just use a
+        regular copy.
+
+M	imap/imap.c
+
+2023-03-06 18:55:06 -0800  Kevin McCarthy  <kevin@8t8.us> (216dd145)
+
+        * Improve smtp oauth authentication.
+        
+        Split XOAUTH2 to use two steps.
+        
+        This follows the microsoft.com documentation example for smtp.  Since
+        office365 is the main site using XOAUTH2 now, it's better to match
+        their documentation.
+        
+        It also matches msmtp's behavior, which probably means somewhere or
+        another needs it that way.
+        
+        At the same time, improve response code checking.  Mutt was using
+        smtp_get_resp() before, which returns 0 for both a ready and success
+        response code.  Make sure it's a success response code when done
+        authenticating.
+
+M	smtp.c
+
+2023-03-04 18:33:35 +0100  Sebastian Andrzej Siewior  <sebastian@breakpoint.cc> (5df86199)
+
+        * Use base64 URL safe alphabet for message id generation.
+        
+        The character '/' from base64 alphabet breaks web redirectors if the
+        message-id from an email is used as part of the URL for redirectors and/
+        or automatic pointers to an email.
+        
+        Use the URL safe alphabet from RFC4648 section 5 for message id
+        generation.
+        
+        Signed-off-by: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>
+
+M	base64.c
+M	messageid.c
+M	mime.h
+M	protos.h
+M	sendlib.c
+
+2023-03-04 18:33:34 +0100  Sebastian Andrzej Siewior  <sebastian@breakpoint.cc> (cecddeac)
+
+        * base64val: Add support to decode base64 safe URL.
+        
+        In the base64 safe URL dictionary the characters '+' and '/' are
+        replaced by '-' and '_'.
+        Add the characters to Index_64 to allow decoding if needed.
+        
+        Signed-off-by: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>
+
+M	handler.c
+
+2022-12-19 18:53:43 -0800  Cline, Wade  <wade.cline@intel.com> (7c4fa478)
+
+        * mutt_oauth2: Print access token request message
+        
+        There are cases when using the 'authcode' grant where the authorization
+        request will succeed but the access token request will fail (for
+        example: if the user's web browser and terminal use different proxy
+        settings).  The current implementation of the script does not inform
+        the user that the authorization token is being exchanged for an access
+        code, with the result that it can appear that a request has both
+        succeeded (according to the browser) and failed (according to the
+        terminal output) simultaneously.  Add a message to inform the user that
+        a second request is being made so there is less potential for confusion.
+
+M	contrib/mutt_oauth2.py
+
+2022-12-12 15:05:18 -0800  Kevin McCarthy  <kevin@8t8.us> (16d8ad64)
+
+        * Move MuttLisp boolean config note.
+        
+        I think it probably makes more sense to be inside the (if) function
+        documentation than (equal).
+
+M	doc/manual.xml.head
+
+2022-12-07 15:51:36 -0800  Kevin McCarthy  <kevin@8t8.us> (ef2abed2)
+
+        * Fix counters for external maildir 'T' flag changes.
+        
+        The maildir_check_mailbox() code was not updating the context deleted
+        and trashed counts in those cases.  This could lead to messages marked
+        as deleted, but no action being taken on a mailbox sync/close.
+        
+        wip: fix ctx counts for maildir 'T' flags updates.
+
+M	mh.c
+
+2022-12-07 12:58:40 -0800  Kevin McCarthy  <kevin@8t8.us> (d0faf2d4)
+
+        * Remove reference to $mark_old inside $mail_check_recent.
+        
+        There doesn't appear to be any relationship between $mark_old and "new
+        mail" status any more.
+        
+        Commit c26c2531 (from 2002) is the most recent commit that talked
+        about reducing the meaning of $mark_old, and may have been the commit
+        to make that separation.
+
+M	init.h
+
+2022-12-07 12:53:51 -0800  Kevin McCarthy  <kevin@8t8.us> (ba5e0dc2)
+
+        * Add doc note to MuttLisp about boolean config vars.
+        
+        They evaluate to "yes" and "no", and so need an explicit comparison to
+        those values when using the equal function.
+
+M	doc/manual.xml.head
+
+2022-11-19 13:20:25 -0800  Kevin McCarthy  <kevin@8t8.us> (2f35d2fd)
+
+        * Reset header color after mutt_set_flag().
+        
+        I partially changed this to lazily update after a thread update in
+        commit c9fa0414, but unfortunately didn't investigate the reason for
+        the color update while setting a flag.  Since it was that way, I
+        assumed it was for a purpose.
+        
+        However, it turns out there is no need to actively set the header
+        color in that function.  Many places in Mutt already simply reset the
+        color values to 0 to invalidate and cause a recheck later.
+        
+        Setting the color there so can even be detrimental, if the user has
+        slow 'color index' lines.  For example doing a <tag-pattern>~A will
+        cause the color to be computed for the *entire* mailbox.  Now, the
+        user ought to not have a slow color index line, but if they do, this
+        causes unnecessary pain.
+        
+        Note that the header->color doesn't have an actual "unset" value,
+        which could also help performance.  Maybe in the future in master
+        branch.
+
+M	flags.c
+M	mutt.h
+M	protos.h
+M	score.c
+
+2020-04-26 10:43:24 -0700  Kevin McCarthy  <kevin@8t8.us> (a60b22fe)
+
+        * Filter U+200C in pager.
+        
+        "U+200C ZERO WIDTH NON-JOINER" is generating '?' on some systems.
+
+M	pager.c
+
+2022-11-12 12:50:23 -0800  Kevin McCarthy  <kevin@8t8.us> (00093fd7)
+
+        * automatic post-release commit for mutt-2.2.9
+
+M	ChangeLog
+M	VERSION
+
+2022-11-12 12:44:13 -0800  Kevin McCarthy  <kevin@8t8.us> (b40c28ce)
+
+        * Update UPDATING file for 2.2.9.
+
+M	UPDATING
+
+2022-11-12 12:39:11 -0800  Kevin McCarthy  <kevin@8t8.us> (a5296bcd)
+
+        * Document the <1234> key syntax for bind.
+        
+        This is useful for octal values of greater (or less) than three
+        digits.
+
+M	doc/manual.xml.head
+
+2022-11-06 19:19:40 -0800  Kevin McCarthy  <kevin@8t8.us> (3c0f8597)
+
+        * Fix non-printable keyname printing to use <octal> syntax.
+        
+        The IsPrint() was grabbing values outside the range of a char.
+        Instead, restrict the range and fall back to the <octal> syntax, which
+        the muttrc actually accepts.
+
+M	keymap.c
+
+2022-11-07 14:32:59 -0800  Kevin McCarthy  <kevin@8t8.us> (52753702)
+
+        * Move AM_PATH_GPG_ERROR before AM_PATH_GPGME.
+        
+        The former sets $GPGRT_CONFIG which the latter needs to find and use
+        gpgrt-config instead of gpgme-config.
+
+M	configure.ac
+
+2022-11-07 09:01:58 -0800  Kevin McCarthy  <kevin@8t8.us> (012981e8)
+
+        * Update gpgme autoconf files to the latest versions.
+        
+        GPGME is transitioning away from gpgme-config, to gpgrt-config, and
+        the new autoconf files are required to make the transition.
+        
+        Thanks to Vincent Lefèvre for reporting the problem and helping test
+        the required fixes.
+
+M	m4/gpg-error.m4
+M	m4/gpgme.m4
+
+2022-11-06 08:48:32 -0800  Kevin McCarthy  <kevin@8t8.us> (80e79060)
+
+        * Adjust manual concerning IMAP Fcc in batch mode.
+        
+        Remove the sentence saying it isn't supported from the Batch
+        Composition Flow section of the manual.
+
+M	doc/manual.xml.head
+
+2022-11-05 13:14:09 -0700  Kevin McCarthy  <kevin@8t8.us> (57e3de6d)
+
+        * automatic post-release commit for mutt-2.2.8
+
+M	ChangeLog
+M	VERSION
+
+2022-11-05 12:37:33 -0700  Kevin McCarthy  <kevin@8t8.us> (44b9bd4f)
+
+        * Update UPDATING file for 2.2.8 release.
+
+M	UPDATING
+
+2022-11-04 13:18:51 -0700  Kevin McCarthy  <kevin@8t8.us> (db16ce47)
+
+        * Add explicit void to 0-parameter function definitions.
+        
+        These are the errors output with:
+          -Werror=implicit-int -Werror=implicit-function-declaration
+          -Werror=int-conversion -Werror=strict-prototypes
+          -Werror=old-style-definition
+
+M	autocrypt/autocrypt_acct_menu.c
+M	background.c
+M	charset.c
+M	curs_lib.c
+M	menu.c
+M	monitor.c
+M	pattern.c
+
+2022-11-03 14:01:12 -0700  Kevin McCarthy  <kevin@8t8.us> (0838a8f4)
+
+        * Clarify $uncollapse_new documentation.
+        
+        Indicate more clearly it is talking about "delivered" messages that
+        arrive in a thread, not about the unread-status of those messages.
+
+M	init.h
+
+2022-11-01 20:22:06 -0700  Kevin McCarthy  <kevin@8t8.us> (b254f2fb)
+
+        * Add a check for key->uids in create_recipient_set.
+        
+        For gpgme < 1.11.0, it used this function to create the encryption key
+        list.  The '!' was interpreted differently back then, and it
+        apparently didn't check if the returned key had any uids before
+        referencing it.  Add a check to prevent a segv as in the public key
+        block fix.
+
+M	crypt-gpgme.c
+
+2022-10-31 15:06:51 -0700  Kevin McCarthy  <kevin@8t8.us> (f0eb3586)
+
+        * Fix public key block listing for old versions of gpgme.
+        
+        Commit 382355a5 accidentally removed the data import for legacy mode,
+        which would cause it to produce empty output.
+
+M	crypt-gpgme.c
+
+2022-10-31 15:02:57 -0700  Kevin McCarthy  <kevin@8t8.us> (48b6ea32)
+
+        * Fix gpgme crash when listing keys in a public key block.
+        
+        The gpgme code handling classic application/pgp assumed each key would
+        have a uid.  Change it to check for a missing uid list.
+        
+        Also change it to list every uid (instead of only the first), and to
+        put each one on a "uid" line in the output.
+        
+        The output is only for display, so the format change won't affect
+        other parts of the code.
+        
+        Thanks to Mikko Lehto for the high quality bug report, detailing the
+        exact place of the crash with a reproducing example and a workaround
+        patch.
+
+M	crypt-gpgme.c
+
+2022-10-13 13:25:51 -0700  Kevin McCarthy  <kevin@8t8.us> (25b69530)
+
+        * Allow Fcc'ing to IMAP in batch mode.
+        
+        There are some prompts that can cause it to abruptly fail, but it
+        turns out SMTP has some of those too.
+        
+        For now, abort if $confirmcreate is set.
+        
+        Certificate prompts were fixed in commit c46db2be for 2.2.7.
+
+M	imap/imap.c
+M	send.c
+
+2022-10-13 13:18:55 -0700  Kevin McCarthy  <kevin@8t8.us> (a1c86bd2)
+
+        * Add fcc error handling in batch mode.
+        
+        If $fcc_before_send is set, then abort with an error message.
+        
+        If it's not set (the default), then continue on, as the message is
+        already sent.
+
+M	send.c
+
+2022-10-09 11:13:15 -0700  Kevin McCarthy  <kevin@8t8.us> (9cfa36ea)
+
+        * Fix scrolling when handling SIGWINCH in the index.
+        
+        The index had some (very very old) code which reset the scroll top
+        during SIGWINCH handling.  This caused a recomputation of the top,
+        which caused the index to jumble around randomly during resizing.
+        
+        The last few commits added SigWinch flag setting whenever
+        mutt_endwin() was called, which meant this jumbling would occur much
+        more often.  (For example when piping a message.)
+        
+        After looking more closely, this top reset seems to be unnecessary.  A
+        full redraw needs to properly handle the case where "current" is
+        outside the visible range, because a resize could occur in a called
+        menu.  Additionally, the menu.c code does just fine without this, and
+        is used for all the other standard menus in Mutt.
+        
+        Thanks to Vincent Lefèvre for helping test the SigWinch changes, and
+        reporting this regression.
+
+M	curs_main.c
+
+2022-10-08 13:47:15 -0700  Kevin McCarthy  <kevin@8t8.us> (082ed14e)
+
+        * Explicitly mention --with-sqlite3 in the INSTALL file.
+
+M	INSTALL
+
+2022-09-23 13:05:59 +0800  Kevin McCarthy  <kevin@8t8.us> (5649e381)
+
+        * Set the curses resize policy to use tioctl()
+        
+        mutt_resize_screen() calls mutt_reflow_windows(), which records window
+        sizes in those data structures.  After a endwin(), curses will also
+        check the terminal size, but it if uses a different policy than Mutt,
+        the screen will be drawn incorrectly.
+        
+        I looked into adding a config option to change this, but ran into a
+        chicken-egg problem.  initscr() must be called before the config is
+        processed, to allow for color setting.  However, use_env() must be
+        called before initscr().  So for now, just set to policy to ignore the
+        env vars, except as a fallback.
+
+M	configure.ac
+M	main.c
+
+2022-09-21 13:03:22 +0800  Kevin McCarthy  <kevin@8t8.us> (fede64d0)
+
+        * Remove unneeded calls in mutt_edit_file().
+        
+        The mutt_resize_screen() is no longer needed now that mutt_endwin()
+        sets SigWinch.
+        
+        The keypad() and clearok() calls are generally only needed if a
+        program takes over the screen unexpectedly (without Mutt having run
+        endwin()).
+
+M	curs_lib.c
+
+2022-09-21 13:02:40 +0800  Kevin McCarthy  <kevin@8t8.us> (9fb2755d)
+
+        * Change a few cases of endwin() to call mutt_endwin().
+        
+        The remaining cases in the Mutt code are special cases, but these two
+        should be fixed.  This ensures SigWinch is set.
+
+M	commands.c
+M	compress.c
+
+2022-09-21 13:00:44 +0800  Kevin McCarthy  <kevin@8t8.us> (619db54f)
+
+        * Add SigWinch = 1 to mutt_endwin().
+        
+        Since mutt_reflow_window() needs to be called on a resize, and it's
+        possible for programs to block SIGWINCH being sent to Mutt, this is a
+        fail-safe to ensure it's run.
+        
+        The previous commit moved SigWinch handling before refresh() in the
+        menus, which should prevent double-refresh issues.
+
+M	curs_lib.c
+
+2022-09-19 18:41:48 +0800  Kevin McCarthy  <kevin@8t8.us> (925a2927)
+
+        * Move SigWinch handling before refresh in menus.
+        
+        This will prevent an unneeded double-refresh after an endwin() when we
+        set SigWinch in the next commit.
+        
+        In the pager, change RETWINCH handling to account for a sigwinch while
+        in the handler.  Previously a redraw would occur and use/free the
+        Resize data, but since the SigWinch check now occurs before the
+        redraw, keep existing data.
+
+M	curs_main.c
+M	menu.c
+M	pager.c
+
+2022-08-30 15:31:24 -0700  Kevin McCarthy  <kevin@8t8.us> (e43a42bf)
+
+        * Ensure pop_data is freed for mailbox and fetch-mail usage.
+        
+        <fetch-mail> was only free'ing the container and not the auth_list or
+        timestamp used in authentication.
+        
+        Mailbox usage was never free'ing the pop_data object.
+        
+        Create a pop_free_pop_data() helper and use that in <fetch-mail>
+        usage where the pop_data was being free'd before.
+        
+        Since the pop code always allocates and assigns a new pop_data object
+        after each mutt_conn_find(), add a call to pop_close_mailbox() too.
+        
+        Just to make sure, reset connection->data before free'ing the pop_data
+        in each case.
+
+M	pop.c
+
+2022-08-25 13:23:43 -0700  Kevin McCarthy  <kevin@8t8.us> (c46db2be)
+
+        * Add error handling for cert prompts in batch mode.
+        
+        It looks like there are no batch mode checks before trying to throw up
+        a curses menu for certificate prompts.
+        
+        This currently affects SMTP, and I guess either hasn't been an issue
+        or people just learned to work around it.
+        
+        Mutt has no great way to deal with this, so at least for now display
+        an error and abort verification gracefully as opposed to whatever was
+        happening before (which could not have been pretty).
+        
+        Alas, this breaks my rule of adding translation strings in stable, but
+        I couldn't find another appropriate string.
+
+M	mutt_ssl.c
+M	mutt_ssl_gnutls.c
+
+2022-08-22 09:24:19 -0700  Ivan Vilata i Balaguer  <ivan@selidor.net> (56f1d398)
+
+        * Updated Catalan translation.
+
+M	po/ca.po
+
+2022-08-07 10:20:17 -0700  Kevin McCarthy  <kevin@8t8.us> (4927240d)
+
+        * automatic post-release commit for mutt-2.2.7
+
+M	ChangeLog
+M	VERSION
+
+2022-08-07 10:15:32 -0700  Kevin McCarthy  <kevin@8t8.us> (7b41537e)
+
+        * Update UPDATING file for 2.2.7 release.
+
+M	UPDATING
+
+2022-08-02 20:51:17 -0700  Kevin McCarthy  <kevin@8t8.us> (40228035)
+
+        * Fix mutt_read_rfc822_line() to use is_email_wsp().
+        
+        ISSPACE() uses isspace() which is locale-dependent.  On some
+        platforms, unexpected 8-bit chars, such as 0xa0 or 0x85 return true.
+        
+        When using $edit_headers, this can result in Subject: lines being
+        truncated if a multi-byte character ending in one of these values is
+        at the end of a line.
+        
+        There are probably other bugs that could be triggered by this, such as
+        in IMAP parsing.  However, I need more time to investigate before
+        making large-scale changes that could introduce new bugs.
+
+M	parse.c
+
+2022-08-04 10:25:26 +0200  Matthias Andree  <matthias.andree@gmx.de> (4d2b33ba)
+
+        * Drop X509 *cert from sslsockdata, unused.
+        
+        Signed-off-by: Matthias Andree <matthias.andree@gmx.de>
+        (cherry picked from commit 0d03501ac9ddd1a4a62a7274651d64da0c4c3865)
+
+M	mutt_ssl.c
+
+2022-07-29 19:52:45 -0700  Kevin McCarthy  <kevin@8t8.us> (a1a08067)
+
+        * Change mutt_display_message() $pager to use %s if present.
+        
+        Other places in the code all use mutt_do_pager(), which uses
+        mutt_expand_file_fmt().
+        
+        The use of %s was not documented (and likely not used since it's
+        broken when displaying messages), so add documentation to the $pager
+        option.
+
+M	commands.c
+M	init.h
+
+2022-07-29 10:40:33 -0700  Kevin McCarthy  <kevin@8t8.us> (4f672027)
+
+        * Overide SSL_CTX min/max protocol versions.
+        
+        Newer versions of OpenSSL disable old (insecure) protocols by default.
+        Reset the allowed versions, so that Mutt's configuration variables
+        enabling old protocols actually work if needed.
+        
+        Thanks to Matthias Andree for the patch, which this commit is based
+        upon.
+
+M	mutt_ssl.c
+
+2022-03-04 15:26:56 -0800  Kevin McCarthy  <kevin@8t8.us> (b022931d)
+
+        * Tighten $query_command parsing to allow empty name field.
+        
+        The documentation writes the output should be "each line containing a
+        tab separated address then name then some other optional information".
+        The wiki page at
+        <https://gitlab.com/muttmua/mutt/-/wikis/MuttGuide/Aliases> also
+        implies a single tab between each field.
+        
+        Since the function used strtok, consecutive tab delimeters were
+        treated as a single delimiter.  This caused a missing name field to
+        use the comment field as the name.
+        
+        Change the function to use strchr instead.  This is not without risk,
+        as the functionality is old.  Who knows what all programs have been
+        written that might assume initial, or multiple delimiters are
+        acceptable...
+        
+        Thanks to Magnus Groß for reporting the problem along with a patch,
+        which this commit is derived from.
+
+M	query.c
+
+2022-07-10 14:58:40 +0200  Matthias Andree  <matthias.andree@gmx.de> (135fb67e)
+
+        * version.sh: fix robustness on git failure
+        
+        for instance, with untrusted directory under sudo.
+        
+        Signed-off-by: Matthias Andree <matthias.andree@gmx.de>
+
+M	version.sh
+
+2022-07-17 22:20:12 +0200  Matthias Andree  <matthias.andree@gmx.de> (607efef7)
+
+        * de.po: Fix German certificate dialog translation.
+        
+        Remove the full-stop to ensure reader will continue reading rather
+        than mistake this as a conclusion.
+        
+        Also, from: to: here translate to von: bis: (not an: which would be
+        spatial not temporal).
+        
+        Finally, fix a mistranslation where SHA256 was translated as SHA1
+        
+        Reviewed by: Helge Kreutzmann <debian@helgefjell.de>
+        Signed-off-by: Matthias Andree <matthias.andree@gmx.de>
+
+M	po/de.po
+
+2022-07-06 14:39:42 -0700  Kevin McCarthy  <kevin@8t8.us> (0614c38c)
+
+        * Comment out undesirable default settings in smime.rc.
+        
+        Some distributions, such as Debian, use the contrib/smime.rc as a
+        default system configuration file (under /etc/Muttrc.d).  However
+        settings such as $smime_is_default and $crypt_autosign should not be
+        enabled by default for everyone.
+        
+        Debian previously maintained a patch against the file, commenting out
+        those settings, but the patch somehow got dropped and is causing
+        confusion for Debian users.
+        
+        Since the settings aren't necessarily desirable for anyone who wants
+        to use S/MIME, comment them out in the contrib file.
+
+M	contrib/smime.rc
+
+2022-06-09 09:22:03 -0700  Kevin McCarthy  <kevin@8t8.us> (97f8eee2)
+
+        * Decrypt S/MIME when mime-forwarding with $forward_decrypt set.
+        
+        The code was performing a decode for S/MIME, but this had the effect
+        of running attachments through the autoview routines.
+        
+        Change so it only performs a decrypt.  This is also how copying is
+        handled in set_copy_flags(), so I believe the decode was just a
+        mistake.
+
+M	sendlib.c
+
+2022-06-05 11:20:00 -0700  Kevin McCarthy  <kevin@8t8.us> (d1ee1314)
+
+        * automatic post-release commit for mutt-2.2.6
+
+M	ChangeLog
+M	VERSION
+
+2022-06-05 11:13:47 -0700  Kevin McCarthy  <kevin@8t8.us> (42c9d1ea)
+
+        * Update UPDATING file for 2.2.6 release.
+
+M	UPDATING
+
+2022-05-27 14:58:23 -0700  Kevin McCarthy  <kevin@8t8.us> (44636260)
+
+        * Fix $pgp_sort_keys sorting.
+        
+        Both gpgme and pgpkey used nonsensical comparison return values, for
+        example: "return r > 0".
+        
+        Adjust numeric comparisons to use mutt_numeric_cmp() and have the
+        comparator return the result of the actual comparison.
+        
+        Adjust the "trust" sorting of gpgme to be the same as classic-pgp:
+        putting restrictions at the bottom, but reverse sorting validity,
+        length and timestamp values so they come first in the list.
+
+M	crypt-gpgme.c
+M	pgpkey.c
+
+2022-05-22 19:03:33 -0700  Kevin McCarthy  <kevin@8t8.us> (818ea32c)
+
+        * Adjust browser and sidebar numeric sorting to use mutt_numeric_cmp()
+        
+        Large values shouldn't use subtraction into an integer return type, so
+        just convert all of them to use the macro, to be safe.
+
+M	browser.c
+M	sidebar.c
+
+2022-05-27 13:24:11 -0700  Kevin McCarthy  <kevin@8t8.us> (f8336984)
+
+        * Fix mbrtowc() error handling in mutt_which_case().
+        
+        The function did not reset the increment value on a -2 return value.
+        
+        Increase the maximum conversion size to the string length, and check
+        for -2.  Since we're looking at the whole string, we can then just
+        terminate the loop on either value, assuming a case-sensitive search.
+        
+        mbrtowc() will return -2 if passed n==0, so add an explicit check for
+        the end of string and a positive n count.
+
+M	pattern.c
+
+2022-05-27 13:22:22 -0700  Kevin McCarthy  <kevin@8t8.us> (def28317)
+
+        * Fix mbrtowc() error handling in check_alias_name().
+        
+        The function did not reset the increment value on any error.  Increase
+        the maximum conversion size to the string length, and check for -2.
+        Since we're looking at the whole string, we can then just terminate
+        the loop on a -2 return value.
+
+M	alias.c
+
+2022-05-26 11:29:15 -0700  Kevin McCarthy  <kevin@8t8.us> (51c67ba9)
+
+        * Convert my_width() to use mbrtowc().
+        
+        This allows handling a single corrupted character vs an incomplete
+        multibyte character differently, as other parts of Mutt do.
+
+M	sendlib.c
+
+2022-05-25 20:59:39 -0700  Kevin McCarthy  <kevin@8t8.us> (ca960228)
+
+        * Fix header folding my_width() calculation.
+        
+        After calculating the width of a character, the routine would only
+        increment the string pointer by one byte.  Any errors returned by
+        mbtowc() would also increment the width by one.  This means multibyte
+        characters would overcount width by the number of bytes minus one.
+        
+        Change it to check the return value and use that value to increment
+        the string pointer.
+        
+        Change mbtowc() to look at the whole rest of the string instead of
+        just MB_CUR_MAX, as the manpage says even MB_CUR_MAX may not be enough
+        in some circumstances.
+        
+        Since we calculate strlen, use that as well as '\0' for the loop
+        termination check.  Also check for mbtowc() returning 0 just for extra
+        safety.
+        
+        Reset the internal mbstate_t before converting, and on any error.
+        
+        If mbtowc() returns an error, use replacment_char() as a substitue for
+        width calcluation, as mutt_strwidth() and other parts of Mutt do.
+
+M	sendlib.c
+
+2022-05-25 09:53:07 -0700  Kevin McCarthy  <kevin@8t8.us> (67bb3d35)
+
+        * Filter Arabic Letter Mark due to display corruption.
+        
+        Under GNU Screen, the directional marker causes display corruption in
+        the index.
+        
+        This (along with past filters added) should perhaps be considered GNU
+        Screen bugs.  They've been reported upstream a while ago, but so far
+        not received any attention.  So for Mutt users' benefit it's better to
+        filter them out for now.
+        
+        Thanks to Vincent Lefèvre for debugging and reporting the problem,
+        along with providing historical information from similar past issues.
+
+M	mbyte.c
+
+2022-05-21 09:18:04 -0700  Kevin McCarthy  <kevin@8t8.us> (ceb6c4fc)
+
+        * Fix browser completion path expansion to preserve a trailing slash.
+        
+        The browser lists the contents of a directory passed as 'f' when it
+        has a trailing slash; without, it lists everything matching that name
+        in the parent directory.
+        
+        Since the browser does its own relative path expansion, we can just
+        use mutt_buffer_path_norel() to keep a trailing slash in 'f'.
+
+M	browser.c
+
+2022-05-21 09:07:23 -0700  Kevin McCarthy  <kevin@8t8.us> (599806a0)
+
+        * Decouple expand_path() relpath vs trailing slash handling.
+        
+        This change was originally done for the next commit, to fix browser
+        completion handling.  However, I discovered the browser does its own
+        relative path expansion, and could just be fixed by using the _norel()
+        version.
+        
+        Still, I think this change is a good idea in any case.  There may be a
+        few more fixes needed that require relpath expansion while keeping
+        trailing slashes.
+        
+        Since the number of flag parameters to expand_path would become
+        excessive by adding a "remove_trailing_slash" paremeter, convert it to
+        use a single 'flags' parameter instead.
+
+M	hook.c
+M	mutt.h
+M	muttlib.c
+M	protos.h
+
+2022-05-20 08:51:05 -0700  Helge Kreutzmann  <debian@helgefjell.de> (5006b546)
+
+        * Update de.po.
+
+M	po/de.po
+
+2022-05-19 12:36:06 -0700  Kevin McCarthy  <kevin@8t8.us> (80d90e0c)
+
+        * Document $sendmail invocation behavior.
+        
+        This variable is handled differently from other "command" variables in
+        Mutt.  It's tokenized by space and then executed via execvp().  This
+        means spaces in command/arguments are not supported, and neither is
+        shell quoting.
+        
+        I don't know if it was done this way out of some security concern, but
+        it seems like using mutt_system() and mutt_buffer_quote_filename() for
+        recipient arguments should at least be investigated.
+
+M	init.h
+
+2022-05-16 10:20:30 -0700  Kevin McCarthy  <kevin@8t8.us> (a8c7fba1)
+
+        * automatic post-release commit for mutt-2.2.5
+
+M	ChangeLog
+M	VERSION
+
+2022-05-16 10:16:07 -0700  Kevin McCarthy  <kevin@8t8.us> (c94b511a)
+
+        * Update UPDATING file for 2.2.5.
+
+M	UPDATING
+
+2022-05-13 15:37:58 -0700  Kevin McCarthy  <kevin@8t8.us> (6688bfbf)
+
+        * Set gsasl hostname callback value.
+        
+        This is needed for GSSAPI, and apparently DIGEST-MD5 too.
+        
+        The gsasl documentation is a little confusing, saying it "should be
+        the local host name of the machine", however the imap/auth_gss.c code
+        seems to be using the server name, and the msmtp source also uses the
+        server name for this callback.
+        
+        Thanks to brian m. carlson and Gábor Gombás for reporting this issue
+        in Debian ticket 1010915, and an additional thanks to brian for
+        quickly testing the fix.
+
+M	mutt_sasl_gnu.c
+
+2022-05-06 12:51:56 -0700  Kevin McCarthy  <kevin@8t8.us> (9d5db7cb)
+
+        * Force IR with gsasl SMTP PLAIN authentication.
+        
+        Debian ticket 1010658 showed a server violating RFC 4954 by sending
+        non-base64 data in the 334 response when Mutt sends "AUTH PLAIN"
+        (without IR).
+        
+        The msmtp source also seems to force IR with PLAIN because it found
+        other broken servers.
+        
+        So the best option seems to be just handling PLAIN specially for now.
+
+M	smtp.c
+
+2022-04-30 12:41:43 -0700  Kevin McCarthy  <kevin@8t8.us> (c3baa83e)
+
+        * automatic post-release commit for mutt-2.2.4
+
+M	ChangeLog
+M	VERSION
+
+2022-04-30 12:38:09 -0700  Kevin McCarthy  <kevin@8t8.us> (4d082513)
+
+        * Update UPDATING file for 2.2.4 release.
+
+M	UPDATING
+
+2022-04-30 11:11:04 -0700  Kevin McCarthy  <kevin@8t8.us> (7dec694f)
+
+        * Document $header_cache behavior change wrt directories.
+        
+        Although not documented, Mutt would previously intepret a
+        $header_cache value ending in '/' as a directory even if it didn't
+        exist.  The new DT_PATH normalization prevents this possibility, so a
+        directory will need to be created in advance.
+        
+        I'm not fond of "fixing" regressions with documentation, but I believe
+        this is a small issue, easily worked around for first-time use, and
+        the benefits of the normalization are worth this small change.
+
+M	doc/manual.xml.head
+M	init.h
+
+2022-04-28 12:48:09 -0700  Kevin McCarthy  <kevin@8t8.us> (a20ed9b4)
+
+        * When expanding local paths, normalize to remove a trailing '/'.
+        
+        Commit 986e9e74 normalized Maildir/mh paths upon opening, to aid in
+        mailbox comparison issues that can crop up (as the IMAP path
+        normalization does).
+        
+        Unfortunately, this caused other problems in cases where users were
+        explicitly adding a trailing '/' to their config settings, such as
+        with buffy mailboxes, or with $spoolfile.
+        
+        To normalize properly, we need to do as the IMAP code does - both on
+        the context opening, and expand_path (as imap_expand_path() and
+        imap_fix_path() do).
+        
+        This also helps other cases; for example, the file browser returns
+        entries without a trailing '/', while tab completion in the editor
+        menu appends a trailing '/'.
+        
+        Right now the only regression I'm aware of is with $header_cache on
+        first use, which I will document in the next commit.  If it turns out
+        there are more important regressions I may have to back this and the
+        original commit out.
+
+M	muttlib.c
+
+2022-04-21 22:58:48 +0300  Emir SARI  <emir_sari@icloud.com> (b69aed8e)
+
+        * Minor translation fixes
+
+M	po/tr.po
+
+2022-04-12 11:23:07 -0700  Kevin McCarthy  <kevin@8t8.us> (d9199322)
+
+        * automatic post-release commit for mutt-2.2.3
+
+M	ChangeLog
+M	VERSION
+
 2022-04-12 11:14:38 -0700  Kevin McCarthy  <kevin@8t8.us> (03f8c660)
 
         * Update UPDATING file for 2.2.3.

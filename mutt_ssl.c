@@ -46,6 +46,15 @@
 #define SSL_has_pending SSL_pending
 #endif
 
+/* Starting OpenSSL v4, the ASN1_STRING type is now opaque */
+#if (defined(OPENSSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x40000000L)
+  #define mutt_get_asn1_string_length(str) ASN1_STRING_length((str))
+  #define mutt_get_asn1_string_data(str) ASN1_STRING_get0_data((str))
+#else
+  #define mutt_get_asn1_string_length(str) (str)->length
+  #define mutt_get_asn1_string_data(str) (str)->data
+#endif
+
 #undef _
 
 #include <string.h>
@@ -62,7 +71,7 @@
 #define DEVRANDOM "/dev/urandom"
 #endif
 
-#define HAVE_ENTROPY()	(RAND_status() == 1)
+#define HAVE_ENTROPY()  (RAND_status() == 1)
 
 /* index for storing hostname as application specific data in SSL structure */
 static int HostExDataIndex = -1;
@@ -80,28 +89,26 @@ typedef struct
 {
   SSL_CTX *ctx;
   SSL *ssl;
-  X509 *cert;
   unsigned char isopen;
-}
-sslsockdata;
+} sslsockdata;
 
 /* local prototypes */
-static int ssl_init (void);
-static int add_entropy (const char *file);
-static int ssl_socket_read (CONNECTION* conn, char* buf, size_t len);
-static int ssl_socket_write (CONNECTION* conn, const char* buf, size_t len);
-static int ssl_socket_poll (CONNECTION* conn, time_t wait_secs);
-static int ssl_socket_open (CONNECTION * conn);
-static int ssl_socket_close (CONNECTION * conn);
-static int tls_close (CONNECTION* conn);
-static void ssl_err (sslsockdata *data, int err);
-static void ssl_dprint_err_stack (void);
-static int ssl_cache_trusted_cert (X509 *cert);
-static int ssl_verify_callback (int preverify_ok, X509_STORE_CTX *ctx);
-static int interactive_check_cert (X509 *cert, int idx, int len, SSL *ssl, int allow_always);
+static int ssl_init(void);
+static int add_entropy(const char *file);
+static int ssl_socket_read(CONNECTION *conn, char *buf, size_t len);
+static int ssl_socket_write(CONNECTION *conn, const char *buf, size_t len);
+static int ssl_socket_poll(CONNECTION *conn, time_t wait_secs);
+static int ssl_socket_open(CONNECTION * conn);
+static int ssl_socket_close(CONNECTION * conn);
+static int starttls_close(CONNECTION *conn);
+static void ssl_err(sslsockdata *data, int err);
+static void ssl_dprint_err_stack(void);
+static int ssl_cache_trusted_cert(X509 *cert);
+static int ssl_verify_callback(int preverify_ok, X509_STORE_CTX *ctx);
+static int interactive_check_cert(X509 *cert, int idx, int len, SSL *ssl, int allow_always);
 static void ssl_get_client_cert(sslsockdata *ssldata, CONNECTION *conn);
 static int ssl_passwd_cb(char *buf, int size, int rwflag, void *userdata);
-static int ssl_negotiate (CONNECTION *conn, sslsockdata*);
+static int ssl_negotiate(CONNECTION *conn, sslsockdata*);
 
 /* ssl certificate verification can behave strangely if there are expired
  * certs loaded into the trusted store.  This function filters out expired
@@ -109,7 +116,7 @@ static int ssl_negotiate (CONNECTION *conn, sslsockdata*);
  * Previously the code used this form:
  *     SSL_CTX_load_verify_locations (ssldata->ctx, SslCertFile, NULL);
  */
-static int ssl_load_certificates (SSL_CTX *ctx)
+static int ssl_load_certificates(SSL_CTX *ctx)
 {
   FILE *fp;
   X509 *cert = NULL;
@@ -119,28 +126,28 @@ static int ssl_load_certificates (SSL_CTX *ctx)
   char buf[STRING];
 #endif
 
-  dprint (2, (debugfile, "ssl_load_certificates: loading trusted certificates\n"));
-  store = SSL_CTX_get_cert_store (ctx);
+  muttdbg(2, "loading trusted certificates");
+  store = SSL_CTX_get_cert_store(ctx);
   if (!store)
   {
-    store = X509_STORE_new ();
-    SSL_CTX_set_cert_store (ctx, store);
+    store = X509_STORE_new();
+    SSL_CTX_set_cert_store(ctx, store);
   }
 
-  if ((fp = fopen (SslCertFile, "rt")) == NULL)
+  if ((fp = fopen(SslCertFile, "rt")) == NULL)
     return 0;
 
-  while (NULL != PEM_read_X509 (fp, &cert, NULL, NULL))
+  while (NULL != PEM_read_X509(fp, &cert, NULL, NULL))
   {
-    if ((X509_cmp_current_time (X509_get0_notBefore (cert)) >= 0) ||
-        (X509_cmp_current_time (X509_get0_notAfter (cert)) <= 0))
+    if ((X509_cmp_current_time(X509_get0_notBefore(cert)) >= 0) ||
+        (X509_cmp_current_time(X509_get0_notAfter(cert)) <= 0))
     {
-      dprint (2, (debugfile, "ssl_load_certificates: filtering expired cert: %s\n",
-                  X509_NAME_oneline (X509_get_subject_name (cert), buf, sizeof (buf))));
+      muttdbg(2, "filtering expired cert: %s",
+              X509_NAME_oneline(X509_get_subject_name(cert), buf, sizeof(buf)));
     }
     else
     {
-      X509_STORE_add_cert (store, cert);
+      X509_STORE_add_cert(store, cert);
     }
   }
   /* PEM_read_X509 sets the error NO_START_LINE on eof */
@@ -148,19 +155,19 @@ static int ssl_load_certificates (SSL_CTX *ctx)
     rv = 0;
   ERR_clear_error();
 
-  X509_free (cert);
-  safe_fclose (&fp);
+  X509_free(cert);
+  safe_fclose(&fp);
 
   return rv;
 }
 
-static int ssl_set_verify_partial (SSL_CTX *ctx)
+static int ssl_set_verify_partial(SSL_CTX *ctx)
 {
   int rv = 0;
 #ifdef HAVE_SSL_PARTIAL_CHAIN
   X509_VERIFY_PARAM *param;
 
-  if (option (OPTSSLVERIFYPARTIAL))
+  if (option(OPTSSLVERIFYPARTIAL))
   {
     param = X509_VERIFY_PARAM_new();
     if (param)
@@ -168,14 +175,14 @@ static int ssl_set_verify_partial (SSL_CTX *ctx)
       X509_VERIFY_PARAM_set_flags(param, X509_V_FLAG_PARTIAL_CHAIN);
       if (0 == SSL_CTX_set1_param(ctx, param))
       {
-        dprint (2, (debugfile, "ssl_set_verify_partial: SSL_CTX_set1_param() failed."));
+        muttdbg(2, "SSL_CTX_set1_param() failed.");
         rv = -1;
       }
       X509_VERIFY_PARAM_free(param);
     }
     else
     {
-      dprint (2, (debugfile, "ssl_set_verify_partial: X509_VERIFY_PARAM_new() failed."));
+      muttdbg(2, "X509_VERIFY_PARAM_new() failed.");
       rv = -1;
     }
   }
@@ -183,42 +190,56 @@ static int ssl_set_verify_partial (SSL_CTX *ctx)
   return rv;
 }
 
-/* mutt_ssl_starttls: Negotiate TLS over an already opened connection.
- *   TODO: Merge this code better with ssl_socket_open. */
-int mutt_ssl_starttls (CONNECTION* conn)
+/* Reset the min/max proto version allowed so that enabling old
+ * (insecure) protocols inside Mutt will actually use them.
+ *
+ * SSL_CTX_set_min/max_proto_version were added in OpenSSL 1.1 and
+ * LibreSSL 2.6.1.
+ */
+static void reset_allowed_proto_version_range(sslsockdata *ssldata)
 {
-  sslsockdata* ssldata;
-  int maxbits;
-  long ssl_options = 0;
+#if (!defined(LIBRESSL_VERSION_NUMBER) &&       \
+     defined(OPENSSL_VERSION_NUMBER) &&         \
+     OPENSSL_VERSION_NUMBER >= 0x10100000L)     \
+  ||                                            \
+  (defined(LIBRESSL_VERSION_NUMBER) &&          \
+   LIBRESSL_VERSION_NUMBER >= 0x2060100fL)
 
-  if (mutt_socket_has_buffered_input (conn))
-  {
-    /* L10N:
-       The server is not supposed to send data immediately after
-       confirming STARTTLS.  This warns the user that something
-       weird is going on.
-    */
-    mutt_error _("Warning: clearing unexpected server data before TLS negotiation");
-    mutt_sleep (0);
-    mutt_socket_clear_buffered_input (conn);
-  }
+  /* 0 is magic for lowest/highest possible value in these calls */
+  SSL_CTX_set_min_proto_version(ssldata->ctx, 0);
+  SSL_CTX_set_max_proto_version(ssldata->ctx, 0);
+
+#endif
+}
+
+/* mutt_ssl_setup_common: common code paths for Implicit TLS and in-band STARTTLS (STLS) modes */
+static int mutt_ssl_setup_common(CONNECTION *conn, long ssl_options)
+{
+  sslsockdata *data;
+  int maxbits;
 
   if (ssl_init())
     goto bail;
 
-  ssldata = (sslsockdata*) safe_calloc (1, sizeof (sslsockdata));
-  /* the ssl_use_xxx protocol options don't apply. We must use TLS in TLS.
+  data = (sslsockdata*) safe_calloc(1, sizeof(sslsockdata));
+  /* the ssl_use_sslxxx protocol options don't apply to starttls,
+   * we must use TLS in TLS, so we do not refactor these.
    *
    * However, we need to be able to negotiate amongst various TLS versions,
    * which at present can only be done with the SSLv23_client_method;
    * TLSv1_client_method gives us explicitly TLSv1.0, not 1.1 or 1.2 (True as
-   * of OpenSSL 1.0.1c)
+   * of OpenSSL 1.0.1c ... 3.0.x)
    */
-  if (! (ssldata->ctx = SSL_CTX_new (SSLv23_client_method())))
+  if (! (data->ctx = SSL_CTX_new(SSLv23_client_method())))
   {
-    dprint (1, (debugfile, "mutt_ssl_starttls: Error allocating SSL_CTX\n"));
+    muttdbg(1, "mutt_ssl_starttls: Error allocating SSL_CTX");
+    mutt_error(_("Unable to create SSL context"));
+    ssl_dprint_err_stack();
     goto bail_ssldata;
   }
+
+  reset_allowed_proto_version_range(data);
+
 #ifdef SSL_OP_NO_TLSv1_3
   if (!option(OPTTLSV1_3))
     ssl_options |= SSL_OP_NO_TLSv1_3;
@@ -235,6 +256,93 @@ int mutt_ssl_starttls (CONNECTION* conn)
   if (!option(OPTTLSV1))
     ssl_options |= SSL_OP_NO_TLSv1;
 #endif
+  (void)SSL_CTX_set_options(data->ctx, ssl_options); /* would only return new values -> discard */
+
+  if (option(OPTSSLSYSTEMCERTS))
+  {
+    if (! SSL_CTX_set_default_verify_paths(data->ctx))
+    {
+      muttdbg(1, "mutt_ssl_starttls: Error setting default verify paths");
+      goto bail_ctx;
+    }
+  }
+
+  if (SslCertFile && !ssl_load_certificates(data->ctx))
+    muttdbg(1, "Error loading trusted certificates");
+
+  ssl_get_client_cert(data, conn);
+
+  if (SslCiphers)
+  {
+    if (!SSL_CTX_set_cipher_list(data->ctx, SslCiphers))
+    {
+      muttdbg(1, "Could not select preferred ciphers");
+      goto bail_ctx;
+    }
+  }
+
+  if (ssl_set_verify_partial(data->ctx))
+  {
+    mutt_error(_("Warning: error enabling ssl_verify_partial_chains"));
+    mutt_sleep(2);
+  }
+
+  if (! (data->ssl = SSL_new(data->ctx)))
+  {
+    muttdbg(1, "Error allocating SSL");
+    goto bail_ctx;
+  }
+
+  if (SSL_set_fd(data->ssl, conn->fd) != 1)
+  {
+    muttdbg(1, "Error setting fd");
+    goto bail_ssl;
+  }
+
+  if (ssl_negotiate(conn, data))
+    goto bail_ssl;
+
+  conn->ssf = SSL_CIPHER_get_bits(SSL_get_current_cipher(data->ssl),
+                                  &maxbits);
+
+  data->isopen = 1;
+
+  /* hmm. watch out if we're starting TLS over any method other than raw,
+     because close will reset to the raw_* methods. */
+  conn->sockdata = data;
+
+  /* success */
+  return 0;
+
+bail_ssl:
+  SSL_free(data->ssl);
+  data->ssl = 0;
+bail_ctx:
+  SSL_CTX_free(data->ctx);
+  data->ctx = 0;
+bail_ssldata:
+  FREE(&data);
+bail:
+  return -1;
+}
+
+/* mutt_ssl_starttls: Negotiate TLS over an already opened connection. */
+int mutt_ssl_starttls(CONNECTION *conn)
+{
+  long ssl_options = 0;
+
+  if (mutt_socket_has_buffered_input(conn))
+  {
+    /* L10N:
+       The server is not supposed to send data immediately after
+       confirming STARTTLS.  This warns the user that something
+       weird is going on.
+    */
+    mutt_error _("Warning: clearing unexpected server data before TLS negotiation");
+    mutt_sleep(0);
+    mutt_socket_clear_buffered_input(conn);
+  }
+
   /* these are always set */
 #ifdef SSL_OP_NO_SSLv3
   ssl_options |= SSL_OP_NO_SSLv3;
@@ -242,80 +350,16 @@ int mutt_ssl_starttls (CONNECTION* conn)
 #ifdef SSL_OP_NO_SSLv2
   ssl_options |= SSL_OP_NO_SSLv2;
 #endif
-  if (! SSL_CTX_set_options(ssldata->ctx, ssl_options))
-  {
-    dprint(1, (debugfile, "mutt_ssl_starttls: Error setting options to %ld\n", ssl_options));
-    goto bail_ctx;
-  }
 
-  if (option (OPTSSLSYSTEMCERTS))
-  {
-    if (! SSL_CTX_set_default_verify_paths (ssldata->ctx))
-    {
-      dprint (1, (debugfile, "mutt_ssl_starttls: Error setting default verify paths\n"));
-      goto bail_ctx;
-    }
-  }
+  if (mutt_ssl_setup_common(conn, ssl_options))
+    return -1;
 
-  if (SslCertFile && !ssl_load_certificates (ssldata->ctx))
-    dprint (1, (debugfile, "mutt_ssl_starttls: Error loading trusted certificates\n"));
-
-  ssl_get_client_cert(ssldata, conn);
-
-  if (SslCiphers)
-  {
-    if (!SSL_CTX_set_cipher_list (ssldata->ctx, SslCiphers))
-    {
-      dprint (1, (debugfile, "mutt_ssl_starttls: Could not select preferred ciphers\n"));
-      goto bail_ctx;
-    }
-  }
-
-  if (ssl_set_verify_partial (ssldata->ctx))
-  {
-    mutt_error (_("Warning: error enabling ssl_verify_partial_chains"));
-    mutt_sleep (2);
-  }
-
-  if (! (ssldata->ssl = SSL_new (ssldata->ctx)))
-  {
-    dprint (1, (debugfile, "mutt_ssl_starttls: Error allocating SSL\n"));
-    goto bail_ctx;
-  }
-
-  if (SSL_set_fd (ssldata->ssl, conn->fd) != 1)
-  {
-    dprint (1, (debugfile, "mutt_ssl_starttls: Error setting fd\n"));
-    goto bail_ssl;
-  }
-
-  if (ssl_negotiate (conn, ssldata))
-    goto bail_ssl;
-
-  ssldata->isopen = 1;
-
-  /* hmm. watch out if we're starting TLS over any method other than raw. */
-  conn->sockdata = ssldata;
   conn->conn_read = ssl_socket_read;
   conn->conn_write = ssl_socket_write;
-  conn->conn_close = tls_close;
+  conn->conn_close = starttls_close;
   conn->conn_poll = ssl_socket_poll;
 
-  conn->ssf = SSL_CIPHER_get_bits (SSL_get_current_cipher (ssldata->ssl),
-                                   &maxbits);
-
   return 0;
-
-bail_ssl:
-  SSL_free (ssldata->ssl);
-  ssldata->ssl = 0;
-bail_ctx:
-  SSL_CTX_free (ssldata->ctx);
-  ssldata->ctx = 0;
-bail_ssldata:
-  FREE (&ssldata);
-bail:
-  return -1;
 }
 
 /*
@@ -328,7 +372,7 @@ bail:
  * versions also. (That's the reason for the ugly #ifdefs and macros,
  * otherwise I could have simply #ifdef'd the whole ssl_init function)
  */
-static int ssl_init (void)
+static int ssl_init(void)
 {
   BUFFER *path = NULL;
   static unsigned char init_complete = 0;
@@ -339,28 +383,28 @@ static int ssl_init (void)
   if (! HAVE_ENTROPY())
   {
     /* load entropy from files */
-    add_entropy (SslEntropyFile);
+    add_entropy(SslEntropyFile);
 
-    path = mutt_buffer_pool_get ();
-    add_entropy (RAND_file_name (path->data, path->dsize));
+    path = mutt_buffer_pool_get();
+    add_entropy(RAND_file_name(path->data, path->dsize));
 
     /* load entropy from egd sockets */
 #ifdef HAVE_RAND_EGD
-    add_entropy (getenv ("EGDSOCKET"));
-    mutt_buffer_printf (path, "%s/.entropy", NONULL(Homedir));
-    add_entropy (mutt_b2s (path));
-    add_entropy ("/tmp/entropy");
+    add_entropy(getenv("EGDSOCKET"));
+    mutt_buffer_printf(path, "%s/.entropy", NONULL(Homedir));
+    add_entropy(mutt_b2s(path));
+    add_entropy("/tmp/entropy");
 #endif
 
     /* shuffle $RANDFILE (or ~/.rnd if unset) */
-    RAND_write_file (RAND_file_name (path->data, path->dsize));
-    mutt_buffer_pool_release (&path);
+    RAND_write_file(RAND_file_name(path->data, path->dsize));
+    mutt_buffer_pool_release(&path);
 
-    mutt_clear_error ();
+    mutt_clear_error();
     if (! HAVE_ENTROPY())
     {
-      mutt_error (_("Failed to find enough entropy on your system"));
-      mutt_sleep (2);
+      mutt_error(_("Failed to find enough entropy on your system"));
+      mutt_sleep(2);
       return -1;
     }
   }
@@ -378,47 +422,47 @@ static int ssl_init (void)
   return 0;
 }
 
-static int add_entropy (const char *file)
+static int add_entropy(const char *file)
 {
   struct stat st;
   int n = -1;
 
   if (!file) return 0;
 
-  if (stat (file, &st) == -1)
+  if (stat(file, &st) == -1)
     return errno == ENOENT ? 0 : -1;
 
-  mutt_message (_("Filling entropy pool: %s...\n"),
-		file);
+  mutt_message(_("Filling entropy pool: %s...\n"),
+               file);
 
   /* check that the file permissions are secure */
-  if (st.st_uid != getuid () ||
+  if (st.st_uid != getuid() ||
       ((st.st_mode & (S_IWGRP | S_IRGRP)) != 0) ||
       ((st.st_mode & (S_IWOTH | S_IROTH)) != 0))
   {
-    mutt_error (_("%s has insecure permissions!"), file);
-    mutt_sleep (2);
+    mutt_error(_("%s has insecure permissions!"), file);
+    mutt_sleep(2);
     return -1;
   }
 
 #ifdef HAVE_RAND_EGD
-  n = RAND_egd (file);
+  n = RAND_egd(file);
 #endif
   if (n <= 0)
-    n = RAND_load_file (file, -1);
+    n = RAND_load_file(file, -1);
 
   return n;
 }
 
-static int ssl_socket_open_err (CONNECTION *conn)
+static int ssl_socket_open_err(CONNECTION *conn)
 {
-  mutt_error (_("SSL disabled due to the lack of entropy"));
-  mutt_sleep (2);
+  mutt_error(_("SSL disabled due to the lack of entropy"));
+  mutt_sleep(2);
   return -1;
 }
 
 
-int mutt_ssl_socket_setup (CONNECTION * conn)
+int mutt_ssl_socket_setup(CONNECTION * conn)
 {
   if (ssl_init() < 0)
   {
@@ -426,159 +470,85 @@ int mutt_ssl_socket_setup (CONNECTION * conn)
     return -1;
   }
 
-  conn->conn_open	= ssl_socket_open;
-  conn->conn_read	= ssl_socket_read;
-  conn->conn_write	= ssl_socket_write;
-  conn->conn_close	= ssl_socket_close;
+  conn->conn_open       = ssl_socket_open;
+  conn->conn_read       = ssl_socket_read;
+  conn->conn_write      = ssl_socket_write;
+  conn->conn_close      = ssl_socket_close;
   conn->conn_poll       = ssl_socket_poll;
 
   return 0;
 }
 
-static int ssl_socket_read (CONNECTION* conn, char* buf, size_t len)
+static int ssl_socket_read(CONNECTION *conn, char *buf, size_t len)
 {
   sslsockdata *data = conn->sockdata;
   int rc;
 
-  rc = SSL_read (data->ssl, buf, len);
+  rc = SSL_read(data->ssl, buf, len);
   if (rc <= 0)
   {
     data->isopen = 0;
-    ssl_err (data, rc);
+    ssl_err(data, rc);
   }
 
   return rc;
 }
 
-static int ssl_socket_write (CONNECTION* conn, const char* buf, size_t len)
+static int ssl_socket_write(CONNECTION *conn, const char *buf, size_t len)
 {
   sslsockdata *data = conn->sockdata;
   int rc;
 
-  rc = SSL_write (data->ssl, buf, len);
+  rc = SSL_write(data->ssl, buf, len);
   if (rc <= 0)
-    ssl_err (data, rc);
+    ssl_err(data, rc);
 
   return rc;
 }
 
-static int ssl_socket_poll (CONNECTION* conn, time_t wait_secs)
+static int ssl_socket_poll(CONNECTION *conn, time_t wait_secs)
 {
   sslsockdata *data = conn->sockdata;
 
   if (!data)
     return -1;
 
-  if (SSL_has_pending (data->ssl))
+  if (SSL_has_pending(data->ssl))
     return 1;
   else
-    return raw_socket_poll (conn, wait_secs);
+    return raw_socket_poll(conn, wait_secs);
 }
 
-static int ssl_socket_open (CONNECTION * conn)
+static int ssl_socket_open(CONNECTION * conn)
 {
-  sslsockdata *data;
-  int maxbits;
+  long ssl_options = 0;
 
-  if (raw_socket_open (conn) < 0)
+  if (raw_socket_open(conn) < 0)
     return -1;
 
-  data = (sslsockdata *) safe_calloc (1, sizeof (sslsockdata));
-  conn->sockdata = data;
-
-  if (! (data->ctx = SSL_CTX_new (SSLv23_client_method ())))
-  {
-    /* L10N: an SSL context is a data structure returned by the OpenSSL
-     *       function SSL_CTX_new().  In this case it returned NULL: an
-     *       error condition.
-     */
-    mutt_error (_("Unable to create SSL context"));
-    ssl_dprint_err_stack ();
-    mutt_socket_close (conn);
-    return -1;
-  }
-
-  /* disable SSL protocols as needed */
-  if (!option(OPTTLSV1))
-  {
-    SSL_CTX_set_options(data->ctx, SSL_OP_NO_TLSv1);
-  }
-  /* TLSv1.1/1.2 support was added in OpenSSL 1.0.1, but some OS distros such
-   * as Fedora 17 are on OpenSSL 1.0.0.
-   */
-#ifdef SSL_OP_NO_TLSv1_1
-  if (!option(OPTTLSV1_1))
-  {
-    SSL_CTX_set_options(data->ctx, SSL_OP_NO_TLSv1_1);
-  }
-#endif
-#ifdef SSL_OP_NO_TLSv1_2
-  if (!option(OPTTLSV1_2))
-  {
-    SSL_CTX_set_options(data->ctx, SSL_OP_NO_TLSv1_2);
-  }
-#endif
-#ifdef SSL_OP_NO_TLSv1_3
-  if (!option(OPTTLSV1_3))
-  {
-    SSL_CTX_set_options(data->ctx, SSL_OP_NO_TLSv1_3);
-  }
-#endif
+  /* these are specific for the older Implicit SSL (SSL-wrapped)
+     mode and do not apply to STARTTLS, which requires TLS v1.0 or newer */
+#ifdef SSL_OP_NO_SSLv2
   if (!option(OPTSSLV2))
-  {
-    SSL_CTX_set_options(data->ctx, SSL_OP_NO_SSLv2);
-  }
+    ssl_options |= SSL_OP_NO_SSLv2;
+#endif
+#ifdef SSL_OP_NO_SSLv3
   if (!option(OPTSSLV3))
+    ssl_options |= SSL_OP_NO_SSLv3;
+#endif
+
+  if (mutt_ssl_setup_common(conn, ssl_options))
   {
-    SSL_CTX_set_options(data->ctx, SSL_OP_NO_SSLv3);
-  }
-
-  if (option (OPTSSLSYSTEMCERTS))
-  {
-    if (! SSL_CTX_set_default_verify_paths (data->ctx))
-    {
-      dprint (1, (debugfile, "ssl_socket_open: Error setting default verify paths\n"));
-      mutt_socket_close (conn);
-      return -1;
-    }
-  }
-
-  if (SslCertFile && !ssl_load_certificates (data->ctx))
-    dprint (1, (debugfile, "ssl_socket_open: Error loading trusted certificates\n"));
-
-  ssl_get_client_cert(data, conn);
-
-  if (SslCiphers)
-  {
-    SSL_CTX_set_cipher_list (data->ctx, SslCiphers);
-  }
-
-  if (ssl_set_verify_partial (data->ctx))
-  {
-    mutt_error (_("Warning: error enabling ssl_verify_partial_chains"));
-    mutt_sleep (2);
-  }
-
-  data->ssl = SSL_new (data->ctx);
-  SSL_set_fd (data->ssl, conn->fd);
-
-  if (ssl_negotiate(conn, data))
-  {
-    mutt_socket_close (conn);
+    mutt_socket_close(conn);
     return -1;
   }
-
-  data->isopen = 1;
-
-  conn->ssf = SSL_CIPHER_get_bits (SSL_get_current_cipher (data->ssl),
-                                   &maxbits);
 
   return 0;
 }
 
 /* ssl_negotiate: After SSL state has been initialized, attempt to negotiate
  *   SSL over the wire, including certificate checks. */
-static int ssl_negotiate (CONNECTION *conn, sslsockdata* ssldata)
+static int ssl_negotiate(CONNECTION *conn, sslsockdata *ssldata)
 {
   int err;
   const char *errmsg;
@@ -586,60 +556,66 @@ static int ssl_negotiate (CONNECTION *conn, sslsockdata* ssldata)
 
   hostname = SslVerifyHostOverride ? SslVerifyHostOverride : conn->account.host;
 
-  if ((HostExDataIndex = SSL_get_ex_new_index (0, "host", NULL, NULL, NULL)) == -1)
+  if (HostExDataIndex == -1)
   {
-    dprint (1, (debugfile, "failed to get index for application specific data\n"));
+    if ((HostExDataIndex = SSL_get_ex_new_index(0, "host", NULL, NULL, NULL)) == -1)
+    {
+      muttdbg(1, "failed to get index for application specific data");
+      return -1;
+    }
+  }
+
+  if (! SSL_set_ex_data(ssldata->ssl, HostExDataIndex, hostname))
+  {
+    muttdbg(1, "failed to save hostname in SSL structure");
     return -1;
   }
 
-  if (! SSL_set_ex_data (ssldata->ssl, HostExDataIndex, hostname))
+  if (SkipModeExDataIndex == -1)
   {
-    dprint (1, (debugfile, "failed to save hostname in SSL structure\n"));
+    if ((SkipModeExDataIndex = SSL_get_ex_new_index(0, "skip", NULL, NULL, NULL)) == -1)
+    {
+      muttdbg(1, "failed to get index for application specific data");
+      return -1;
+    }
+  }
+
+  if (! SSL_set_ex_data(ssldata->ssl, SkipModeExDataIndex, NULL))
+  {
+    muttdbg(1, "failed to save skip mode in SSL structure");
     return -1;
   }
 
-  if ((SkipModeExDataIndex = SSL_get_ex_new_index (0, "skip", NULL, NULL, NULL)) == -1)
-  {
-    dprint (1, (debugfile, "failed to get index for application specific data\n"));
-    return -1;
-  }
+  SSL_set_verify(ssldata->ssl, SSL_VERIFY_PEER, ssl_verify_callback);
+  SSL_set_mode(ssldata->ssl, SSL_MODE_AUTO_RETRY);
 
-  if (! SSL_set_ex_data (ssldata->ssl, SkipModeExDataIndex, NULL))
-  {
-    dprint (1, (debugfile, "failed to save skip mode in SSL structure\n"));
-    return -1;
-  }
-
-  SSL_set_verify (ssldata->ssl, SSL_VERIFY_PEER, ssl_verify_callback);
-  SSL_set_mode (ssldata->ssl, SSL_MODE_AUTO_RETRY);
-
-  if (!SSL_set_tlsext_host_name (ssldata->ssl, hostname))
+  if (!SSL_set_tlsext_host_name(ssldata->ssl, hostname))
   {
     /* L10N: This is a warning when trying to set the host name for
      * TLS Server Name Indication (SNI).  This allows the server to present
      * the correct certificate if it supports multiple hosts. */
     mutt_error _("Warning: unable to set TLS SNI host name");
-    mutt_sleep (1);
+    mutt_sleep(1);
   }
 
-  ERR_clear_error ();
+  ERR_clear_error();
 
-  if ((err = SSL_connect (ssldata->ssl)) != 1)
+  if ((err = SSL_connect(ssldata->ssl)) != 1)
   {
-    switch (SSL_get_error (ssldata->ssl, err))
+    switch (SSL_get_error(ssldata->ssl, err))
     {
       case SSL_ERROR_SYSCALL:
         errmsg = _("I/O error");
         break;
       case SSL_ERROR_SSL:
-        errmsg = ERR_error_string (ERR_get_error (), NULL);
+        errmsg = ERR_error_string(ERR_get_error(), NULL);
         break;
       default:
         errmsg = _("unknown error");
     }
 
-    mutt_error (_("SSL failed: %s"), errmsg);
-    mutt_sleep (1);
+    mutt_error(_("SSL failed: %s"), errmsg);
+    mutt_sleep(1);
 
     return -1;
   }
@@ -648,41 +624,36 @@ static int ssl_negotiate (CONNECTION *conn, sslsockdata* ssldata)
      %1$s is version (e.g. "TLSv1.2")
      %2$s is cipher_version (e.g. "TLSv1/SSLv3")
      %3$s is cipher_name (e.g. "ECDHE-RSA-AES128-GCM-SHA256") */
-  mutt_message (_("%s connection using %s (%s)"),
-                SSL_get_version(ssldata->ssl),
-                SSL_get_cipher_version (ssldata->ssl),
-                SSL_get_cipher_name (ssldata->ssl));
-  mutt_sleep (0);
+  mutt_message(_("%s connection using %s (%s)"),
+               SSL_get_version(ssldata->ssl),
+               SSL_get_cipher_version(ssldata->ssl),
+               SSL_get_cipher_name(ssldata->ssl));
+  mutt_sleep(0);
 
   return 0;
 }
 
-static int ssl_socket_close (CONNECTION * conn)
+static int ssl_socket_close(CONNECTION * conn)
 {
   sslsockdata *data = conn->sockdata;
   if (data)
   {
     if (data->isopen)
-      SSL_shutdown (data->ssl);
+      SSL_shutdown(data->ssl);
 
-    /* hold onto this for the life of mutt, in case we want to reconnect.
-     * The purist in me wants a mutt_exit hook. */
-#if 0
-    X509_free (data->cert);
-#endif
-    SSL_free (data->ssl);
-    SSL_CTX_free (data->ctx);
-    FREE (&conn->sockdata);
+    SSL_free(data->ssl);
+    SSL_CTX_free(data->ctx);
+    FREE(&conn->sockdata);
   }
 
-  return raw_socket_close (conn);
+  return raw_socket_close(conn);
 }
 
-static int tls_close (CONNECTION* conn)
+static int starttls_close(CONNECTION *conn)
 {
   int rc;
 
-  rc = ssl_socket_close (conn);
+  rc = ssl_socket_close(conn);
   conn->conn_read = raw_socket_read;
   conn->conn_write = raw_socket_write;
   conn->conn_close = raw_socket_close;
@@ -691,12 +662,12 @@ static int tls_close (CONNECTION* conn)
   return rc;
 }
 
-static void ssl_err (sslsockdata *data, int err)
+static void ssl_err(sslsockdata *data, int err)
 {
-  const char* errmsg;
+  const char *errmsg;
   unsigned long sslerr;
 
-  switch (SSL_get_error (data->ssl, err))
+  switch (SSL_get_error(data->ssl, err))
   {
     case SSL_ERROR_NONE:
       return;
@@ -724,7 +695,7 @@ static void ssl_err (sslsockdata *data, int err)
       data->isopen = 0;
       break;
     case SSL_ERROR_SSL:
-      sslerr = ERR_get_error ();
+      sslerr = ERR_get_error();
       switch (sslerr)
       {
         case 0:
@@ -738,17 +709,18 @@ static void ssl_err (sslsockdata *data, int err)
           }
           break;
         default:
-          errmsg = ERR_error_string (sslerr, NULL);
+          errmsg = ERR_error_string(sslerr, NULL);
       }
       break;
     default:
       errmsg = "unknown error";
   }
 
-  dprint (1, (debugfile, "SSL error: %s\n", errmsg));
+  (void)errmsg;  /* Silence warning when configured with --disable-debug */
+  muttdbg(1, "SSL error: %s", errmsg);
 }
 
-static void ssl_dprint_err_stack (void)
+static void ssl_dprint_err_stack(void)
 {
 #ifdef DEBUG
   BIO *bio;
@@ -756,74 +728,74 @@ static void ssl_dprint_err_stack (void)
   long buflen;
   char *output;
 
-  if (! (bio = BIO_new (BIO_s_mem ())))
+  if (! (bio = BIO_new(BIO_s_mem())))
     return;
-  ERR_print_errors (bio);
-  if ((buflen = BIO_get_mem_data (bio, &buf)) > 0)
+  ERR_print_errors(bio);
+  if ((buflen = BIO_get_mem_data(bio, &buf)) > 0)
   {
-    output = safe_malloc (buflen + 1);
-    memcpy (output, buf, buflen);
+    output = safe_malloc(buflen + 1);
+    memcpy(output, buf, buflen);
     output[buflen] = '\0';
-    dprint (1, (debugfile, "SSL error stack: %s\n", output));
-    FREE (&output);
+    muttdbg(1, "SSL error stack: %s", output);
+    FREE(&output);
   }
-  BIO_free (bio);
+  BIO_free(bio);
 #endif
 }
 
 
-static char *x509_get_part (X509_NAME *name, int nid)
+static char *x509_get_part(X509_NAME *name, int nid)
 {
   static char ret[SHORT_STRING];
 
   if (!name ||
-      X509_NAME_get_text_by_NID (name, nid, ret, sizeof (ret)) < 0)
-    strfcpy (ret, _("Unknown"), sizeof (ret));
+      X509_NAME_get_text_by_NID(name, nid, ret, sizeof(ret)) < 0)
+    strfcpy(ret, _("Unknown"), sizeof(ret));
 
   return ret;
 }
 
-static void x509_fingerprint (char *s, int l, X509 * cert, const EVP_MD *(*hashfunc)(void))
+static void x509_fingerprint(char *s, int l, X509 * cert, const EVP_MD *(*hashfunc)(void))
 {
   unsigned char md[EVP_MAX_MD_SIZE];
   unsigned int n;
   int j;
 
-  if (!X509_digest (cert, hashfunc(), md, &n))
+  if (!X509_digest(cert, hashfunc(), md, &n))
   {
-    snprintf (s, l, "%s", _("[unable to calculate]"));
+    snprintf(s, l, "%s", _("[unable to calculate]"));
   }
   else
   {
     for (j = 0; j < (int) n; j++)
     {
       char ch[8];
-      snprintf (ch, 8, "%02X%s", md[j], (j % 2 ? " " : ""));
-      safe_strcat (s, l, ch);
+      snprintf(ch, 8, "%02X%s", md[j], (j % 2 ? " " : ""));
+      safe_strcat(s, l, ch);
     }
   }
 }
 
-static char *asn1time_to_string (ASN1_UTCTIME *tm)
+static char *asn1time_to_string(ASN1_UTCTIME *tm)
 {
   static char buf[64];
   BIO *bio;
 
-  strfcpy (buf, _("[invalid date]"), sizeof (buf));
+  strfcpy(buf, _("[invalid date]"), sizeof(buf));
 
-  bio = BIO_new (BIO_s_mem());
+  bio = BIO_new(BIO_s_mem());
   if (bio)
   {
-    if (ASN1_TIME_print (bio, tm))
-      (void) BIO_read (bio, buf, sizeof (buf));
-    BIO_free (bio);
+    if (ASN1_TIME_print(bio, tm))
+      (void) BIO_read(bio, buf, sizeof(buf));
+    BIO_free(bio);
   }
 
   return buf;
 }
 
-static int compare_certificates (X509 *cert, X509 *peercert,
-                                 unsigned char *peermd, unsigned int peermdlen)
+static int compare_certificates(X509 *cert, X509 *peercert,
+                                unsigned char *peermd, unsigned int peermdlen)
 {
   unsigned char md[EVP_MAX_MD_SIZE];
   unsigned int mdlen;
@@ -831,11 +803,11 @@ static int compare_certificates (X509 *cert, X509 *peercert,
   /* Avoid CPU-intensive digest calculation if the certificates are
    * not even remotely equal.
    */
-  if (X509_subject_name_cmp (cert, peercert) != 0 ||
-      X509_issuer_name_cmp (cert, peercert) != 0)
+  if (X509_subject_name_cmp(cert, peercert) != 0 ||
+      X509_issuer_name_cmp(cert, peercert) != 0)
     return -1;
 
-  if (!X509_digest (cert, EVP_sha256(), md, &mdlen) || peermdlen != mdlen)
+  if (!X509_digest(cert, EVP_sha256(), md, &mdlen) || peermdlen != mdlen)
     return -1;
 
   if (memcmp(peermd, md, mdlen) != 0)
@@ -844,23 +816,23 @@ static int compare_certificates (X509 *cert, X509 *peercert,
   return 0;
 }
 
-static int check_certificate_cache (X509 *peercert)
+static int check_certificate_cache(X509 *peercert)
 {
   unsigned char peermd[EVP_MAX_MD_SIZE];
   unsigned int peermdlen;
   X509 *cert;
   int i;
 
-  if (!X509_digest (peercert, EVP_sha256(), peermd, &peermdlen)
+  if (!X509_digest(peercert, EVP_sha256(), peermd, &peermdlen)
       || !SslSessionCerts)
   {
     return 0;
   }
 
-  for (i = sk_X509_num (SslSessionCerts); i-- > 0;)
+  for (i = sk_X509_num(SslSessionCerts); i-- > 0;)
   {
-    cert = sk_X509_value (SslSessionCerts, i);
-    if (!compare_certificates (cert, peercert, peermd, peermdlen))
+    cert = sk_X509_value(SslSessionCerts, i);
+    if (!compare_certificates(cert, peercert, peermd, peermdlen))
     {
       return 1;
     }
@@ -869,27 +841,27 @@ static int check_certificate_cache (X509 *peercert)
   return 0;
 }
 
-static int check_certificate_expiration (X509 *peercert, int silent)
+static int check_certificate_expiration(X509 *peercert, int silent)
 {
-  if (option (OPTSSLVERIFYDATES) != MUTT_NO)
+  if (option(OPTSSLVERIFYDATES) != MUTT_NO)
   {
-    if (X509_cmp_current_time (X509_get0_notBefore (peercert)) >= 0)
+    if (X509_cmp_current_time(X509_get0_notBefore(peercert)) >= 0)
     {
       if (!silent)
       {
-        dprint (2, (debugfile, "Server certificate is not yet valid\n"));
-        mutt_error (_("Server certificate is not yet valid"));
-        mutt_sleep (2);
+        muttdbg(2, "Server certificate is not yet valid");
+        mutt_error(_("Server certificate is not yet valid"));
+        mutt_sleep(2);
       }
       return 0;
     }
-    if (X509_cmp_current_time (X509_get0_notAfter (peercert)) <= 0)
+    if (X509_cmp_current_time(X509_get0_notAfter(peercert)) <= 0)
     {
       if (!silent)
       {
-        dprint (2, (debugfile, "Server certificate has expired\n"));
-        mutt_error (_("Server certificate has expired"));
-        mutt_sleep (2);
+        muttdbg(2, "Server certificate has expired");
+        mutt_error(_("Server certificate has expired"));
+        mutt_sleep(2);
       }
       return 0;
     }
@@ -898,7 +870,7 @@ static int check_certificate_expiration (X509 *peercert, int silent)
   return 1;
 }
 
-static int check_certificate_file (X509 *peercert)
+static int check_certificate_file(X509 *peercert)
 {
   unsigned char peermd[EVP_MAX_MD_SIZE];
   unsigned int peermdlen;
@@ -909,19 +881,19 @@ static int check_certificate_file (X509 *peercert)
   if (!SslCertFile)
     return 0;
 
-  if ((fp = fopen (SslCertFile, "rt")) == NULL)
+  if ((fp = fopen(SslCertFile, "rt")) == NULL)
     return 0;
 
-  if (!X509_digest (peercert, EVP_sha256(), peermd, &peermdlen))
+  if (!X509_digest(peercert, EVP_sha256(), peermd, &peermdlen))
   {
-    safe_fclose (&fp);
+    safe_fclose(&fp);
     return 0;
   }
 
-  while (PEM_read_X509 (fp, &cert, NULL, NULL) != NULL)
+  while (PEM_read_X509(fp, &cert, NULL, NULL) != NULL)
   {
-    if ((compare_certificates (cert, peercert, peermd, peermdlen) == 0) &&
-        check_certificate_expiration (cert, 1))
+    if ((compare_certificates(cert, peercert, peermd, peermdlen) == 0) &&
+        check_certificate_expiration(cert, 1))
     {
       pass = 1;
       break;
@@ -930,20 +902,20 @@ static int check_certificate_file (X509 *peercert)
   /* PEM_read_X509 sets an error on eof */
   if (!pass)
     ERR_clear_error();
-  X509_free (cert);
-  safe_fclose (&fp);
+  X509_free(cert);
+  safe_fclose(&fp);
 
   return pass;
 }
 
-static int check_certificate_by_digest (X509 *peercert)
+static int check_certificate_by_digest(X509 *peercert)
 {
-  return check_certificate_expiration (peercert, 0) &&
-    check_certificate_file (peercert);
+  return check_certificate_expiration(peercert, 0) &&
+    check_certificate_file(peercert);
 }
 
 /* port to mutt from msmtp's tls.c */
-static int hostname_match (const char *hostname, const char *certname)
+static int hostname_match(const char *hostname, const char *certname)
 {
   const char *cmp1, *cmp2;
 
@@ -980,7 +952,7 @@ static int hostname_match (const char *hostname, const char *certname)
 }
 
 /* port to mutt from msmtp's tls.c */
-static int check_host (X509 *x509cert, const char *hostname, char *err, size_t errlen)
+static int check_host(X509 *x509cert, const char *hostname, char *err, size_t errlen)
 {
   int i, rc = 0;
   /* hostname in ASCII format: */
@@ -994,7 +966,7 @@ static int check_host (X509 *x509cert, const char *hostname, char *err, size_t e
   int subj_alt_names_count;
   GENERAL_NAME *subj_alt_name;
   /* did we find a name matching hostname? */
-  int match_found;
+  int match_found, has_dns_entry = 0;
 
   /* Check if 'hostname' matches the one of the subjectAltName extensions of
    * type DNS or the Common Name (CN). */
@@ -1011,7 +983,7 @@ static int check_host (X509 *x509cert, const char *hostname, char *err, size_t e
   /* Try the DNS subjectAltNames. */
   match_found = 0;
   if ((subj_alt_names = X509_get_ext_d2i(x509cert, NID_subject_alt_name,
-					 NULL, NULL)))
+                                         NULL, NULL)))
   {
     subj_alt_names_count = sk_GENERAL_NAME_num(subj_alt_names);
     for (i = 0; i < subj_alt_names_count; i++)
@@ -1019,16 +991,27 @@ static int check_host (X509 *x509cert, const char *hostname, char *err, size_t e
       subj_alt_name = sk_GENERAL_NAME_value(subj_alt_names, i);
       if (subj_alt_name->type == GEN_DNS)
       {
-	if (subj_alt_name->d.ia5->length >= 0 &&
-	    mutt_strlen((char *)subj_alt_name->d.ia5->data) == (size_t)subj_alt_name->d.ia5->length &&
-	    (match_found = hostname_match(hostname_ascii,
-					  (char *)(subj_alt_name->d.ia5->data))))
-	{
-	  break;
-	}
+        int subj_alt_name_len = mutt_get_asn1_string_length(subj_alt_name->d.ia5);
+        const char *subj_alt_name_str = (const char *) mutt_get_asn1_string_data(subj_alt_name->d.ia5);
+
+        has_dns_entry = 1;
+        if (subj_alt_name_len >= 0 &&
+            mutt_strlen(subj_alt_name_str) == (size_t) subj_alt_name_len &&
+            (match_found = hostname_match(hostname_ascii, subj_alt_name_str)))
+        {
+          break;
+        }
       }
     }
     GENERAL_NAMES_free(subj_alt_names);
+  }
+
+  if (has_dns_entry && !match_found)
+  {
+    if (err && errlen)
+      snprintf(err, errlen, _("certificate owner does not match hostname %s"),
+               hostname);
+    goto out;
   }
 
   if (!match_found)
@@ -1037,26 +1020,26 @@ static int check_host (X509 *x509cert, const char *hostname, char *err, size_t e
     if (!(x509_subject = X509_get_subject_name(x509cert)))
     {
       if (err && errlen)
-	strfcpy (err, _("cannot get certificate subject"), errlen);
+        strfcpy(err, _("cannot get certificate subject"), errlen);
       goto out;
     }
 
     /* first get the space requirements */
     bufsize = X509_NAME_get_text_by_NID(x509_subject, NID_commonName,
-					NULL, 0);
+                                        NULL, 0);
     if (bufsize == -1)
     {
       if (err && errlen)
-	strfcpy (err, _("cannot get certificate common name"), errlen);
+        strfcpy(err, _("cannot get certificate common name"), errlen);
       goto out;
     }
     bufsize++; /* space for the terminal nul char */
     buf = safe_malloc((size_t)bufsize);
     if (X509_NAME_get_text_by_NID(x509_subject, NID_commonName,
-				  buf, bufsize) == -1)
+                                  buf, bufsize) == -1)
     {
       if (err && errlen)
-	strfcpy (err, _("cannot get certificate common name"), errlen);
+        strfcpy(err, _("cannot get certificate common name"), errlen);
       goto out;
     }
     /* cast is safe since bufsize is incremented above, so bufsize-1 is always
@@ -1071,8 +1054,8 @@ static int check_host (X509 *x509cert, const char *hostname, char *err, size_t e
   if (!match_found)
   {
     if (err && errlen)
-      snprintf (err, errlen, _("certificate owner does not match hostname %s"),
-		hostname);
+      snprintf(err, errlen, _("certificate owner does not match hostname %s"),
+               hostname);
     goto out;
   }
 
@@ -1085,18 +1068,18 @@ out:
   return rc;
 }
 
-static int ssl_cache_trusted_cert (X509 *c)
+static int ssl_cache_trusted_cert(X509 *c)
 {
-  dprint (1, (debugfile, "ssl_cache_trusted_cert: trusted\n"));
+  muttdbg(1, "trusted");
   if (!SslSessionCerts)
     SslSessionCerts = sk_X509_new_null();
-  return (sk_X509_push (SslSessionCerts, X509_dup(c)));
+  return (sk_X509_push(SslSessionCerts, X509_dup(c)));
 }
 
 /* certificate verification callback, called for each certificate in the chain
  * sent by the peer, starting from the root; returning 1 means that the given
  * certificate is trusted, returning 0 immediately aborts the SSL connection */
-static int ssl_verify_callback (int preverify_ok, X509_STORE_CTX *ctx)
+static int ssl_verify_callback(int preverify_ok, X509_STORE_CTX *ctx)
 {
   char buf[STRING];
   const char *host;
@@ -1111,14 +1094,14 @@ static int ssl_verify_callback (int preverify_ok, X509_STORE_CTX *ctx)
   unsigned int last_cert_mdlen;
 #endif
 
-  if (! (ssl = X509_STORE_CTX_get_ex_data (ctx, SSL_get_ex_data_X509_STORE_CTX_idx ())))
+  if (! (ssl = X509_STORE_CTX_get_ex_data(ctx, SSL_get_ex_data_X509_STORE_CTX_idx())))
   {
-    dprint (1, (debugfile, "ssl_verify_callback: failed to retrieve SSL structure from X509_STORE_CTX\n"));
+    muttdbg(1, "failed to retrieve SSL structure from X509_STORE_CTX");
     return 0;
   }
-  if (! (host = SSL_get_ex_data (ssl, HostExDataIndex)))
+  if (! (host = SSL_get_ex_data(ssl, HostExDataIndex)))
   {
-    dprint (1, (debugfile, "ssl_verify_callback: failed to retrieve hostname from SSL structure\n"));
+    muttdbg(1, "failed to retrieve hostname from SSL structure");
     return 0;
   }
 
@@ -1128,93 +1111,91 @@ static int ssl_verify_callback (int preverify_ok, X509_STORE_CTX *ctx)
    * In this case, all following certificates need to be treated as non-verified
    * until one is actually verified.
    */
-  skip_mode = (SSL_get_ex_data (ssl, SkipModeExDataIndex) != NULL);
+  skip_mode = (SSL_get_ex_data(ssl, SkipModeExDataIndex) != NULL);
 
-  cert = X509_STORE_CTX_get_current_cert (ctx);
-  pos = X509_STORE_CTX_get_error_depth (ctx);
-  len = sk_X509_num (X509_STORE_CTX_get0_chain (ctx));
+  cert = X509_STORE_CTX_get_current_cert(ctx);
+  pos = X509_STORE_CTX_get_error_depth(ctx);
+  len = sk_X509_num(X509_STORE_CTX_get0_chain(ctx));
 
-  dprint (1, (debugfile,
-              "ssl_verify_callback: checking cert chain entry %s (preverify: %d skipmode: %d)\n",
-              X509_NAME_oneline (X509_get_subject_name (cert), buf, sizeof (buf)),
-              preverify_ok, skip_mode));
+  muttdbg(1, "checking cert chain entry %s (preverify: %d skipmode: %d)",
+          X509_NAME_oneline(X509_get_subject_name(cert), buf, sizeof(buf)),
+          preverify_ok, skip_mode);
 
 #ifdef HAVE_SSL_PARTIAL_CHAIN
   /* Sometimes, when a certificate is (s)kipped, OpenSSL will pass it
    * a second time with preverify_ok = 1.  Don't show it or the user
    * will think their "s" key is broken.
    */
-  if (option (OPTSSLVERIFYPARTIAL))
+  if (option(OPTSSLVERIFYPARTIAL))
   {
     if (skip_mode && preverify_ok && (pos == last_pos) && last_cert)
     {
-      if (X509_digest (last_cert, EVP_sha256(), last_cert_md, &last_cert_mdlen) &&
-          !compare_certificates (cert, last_cert, last_cert_md, last_cert_mdlen))
+      if (X509_digest(last_cert, EVP_sha256(), last_cert_md, &last_cert_mdlen) &&
+          !compare_certificates(cert, last_cert, last_cert_md, last_cert_mdlen))
       {
-        dprint (2, (debugfile,
-                    "ssl_verify_callback: ignoring duplicate skipped certificate.\n"));
+        muttdbg(2, "ignoring duplicate skipped certificate.");
         return 1;
       }
     }
 
     last_pos = pos;
     if (last_cert)
-      X509_free (last_cert);
-    last_cert = X509_dup (cert);
+      X509_free(last_cert);
+    last_cert = X509_dup(cert);
   }
 #endif
 
   /* check session cache first */
-  if (check_certificate_cache (cert))
+  if (check_certificate_cache(cert))
   {
-    dprint (2, (debugfile, "ssl_verify_callback: using cached certificate\n"));
-    SSL_set_ex_data (ssl, SkipModeExDataIndex, NULL);
+    muttdbg(2, "using cached certificate");
+    SSL_set_ex_data(ssl, SkipModeExDataIndex, NULL);
     return 1;
   }
 
   /* check hostname only for the leaf certificate */
   buf[0] = 0;
-  if (pos == 0 && option (OPTSSLVERIFYHOST) != MUTT_NO)
+  if (pos == 0 && option(OPTSSLVERIFYHOST) != MUTT_NO)
   {
-    if (!check_host (cert, host, buf, sizeof (buf)))
+    if (!check_host(cert, host, buf, sizeof(buf)))
     {
-      mutt_error (_("Certificate host check failed: %s"), buf);
-      mutt_sleep (2);
+      mutt_error(_("Certificate host check failed: %s"), buf);
+      mutt_sleep(2);
       /* we disallow (a)ccept always in the prompt, because it will have no effect
        * for hostname mismatches. */
-      return interactive_check_cert (cert, pos, len, ssl, 0);
+      return interactive_check_cert(cert, pos, len, ssl, 0);
     }
-    dprint (2, (debugfile, "ssl_verify_callback: hostname check passed\n"));
+    muttdbg(2, "hostname check passed");
   }
 
   if (!preverify_ok || skip_mode)
   {
     /* automatic check from user's database */
-    if (SslCertFile && check_certificate_by_digest (cert))
+    if (SslCertFile && check_certificate_by_digest(cert))
     {
-      dprint (2, (debugfile, "ssl_verify_callback: digest check passed\n"));
-      SSL_set_ex_data (ssl, SkipModeExDataIndex, NULL);
+      muttdbg(2, "digest check passed");
+      SSL_set_ex_data(ssl, SkipModeExDataIndex, NULL);
       return 1;
     }
 
 #ifdef DEBUG
     /* log verification error */
     {
-      int err = X509_STORE_CTX_get_error (ctx);
-      snprintf (buf, sizeof (buf), "%s (%d)",
-                X509_verify_cert_error_string (err), err);
-      dprint (2, (debugfile, "X509_verify_cert: %s\n", buf));
+      int err = X509_STORE_CTX_get_error(ctx);
+      snprintf(buf, sizeof(buf), "%s (%d)",
+               X509_verify_cert_error_string(err), err);
+      muttdbg(2, "X509_verify_cert: %s", buf);
     }
 #endif
 
     /* prompt user */
-    return interactive_check_cert (cert, pos, len, ssl, 1);
+    return interactive_check_cert(cert, pos, len, ssl, 1);
   }
 
   return 1;
 }
 
-static int interactive_check_cert (X509 *cert, int idx, int len, SSL *ssl, int allow_always)
+static int interactive_check_cert(X509 *cert, int idx, int len, SSL *ssl, int allow_always)
 {
   static const int part[] =
     { NID_commonName,             /* CN */
@@ -1229,67 +1210,75 @@ static int interactive_check_cert (X509 *cert, int idx, int len, SSL *ssl, int a
   char helpstr[LONG_STRING];
   char buf[STRING];
   char title[STRING];
-  MUTTMENU *menu = mutt_new_menu (MENU_GENERIC);
+  MUTTMENU *menu;
   int done;
   BUFFER *drow = NULL;
   unsigned u;
   FILE *fp;
   int allow_skip = 0, reset_ignoremacro = 0;
 
-  mutt_push_current_menu (menu);
-
-  drow = mutt_buffer_pool_get ();
-
-  mutt_menu_add_dialog_row (menu, _("This certificate belongs to:"));
-  x509_subject = X509_get_subject_name (cert);
-  for (u = 0; u < mutt_array_size (part); u++)
+  if (option(OPTNOCURSES))
   {
-    mutt_buffer_printf (drow, "   %s", x509_get_part (x509_subject, part[u]));
-    mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
+    muttdbg(1, "unable to prompt for certificate in batch mode");
+    mutt_error _("Untrusted server certificate");
+    return 0;
   }
 
-  mutt_menu_add_dialog_row (menu, "");
-  mutt_menu_add_dialog_row (menu, _("This certificate was issued by:"));
-  x509_issuer = X509_get_issuer_name (cert);
-  for (u = 0; u < mutt_array_size (part); u++)
+  menu = mutt_new_menu(MENU_GENERIC);
+  mutt_push_current_menu(menu);
+
+  drow = mutt_buffer_pool_get();
+
+  mutt_menu_add_dialog_row(menu, _("This certificate belongs to:"));
+  x509_subject = X509_get_subject_name(cert);
+  for (u = 0; u < mutt_array_size(part); u++)
   {
-    mutt_buffer_printf (drow, "   %s", x509_get_part (x509_issuer, part[u]));
-    mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
+    mutt_buffer_printf(drow, "   %s", x509_get_part(x509_subject, part[u]));
+    mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
   }
 
-  mutt_menu_add_dialog_row (menu, "");
-  mutt_menu_add_dialog_row (menu, _("This certificate is valid"));
-  mutt_buffer_printf (drow, _("   from %s"),
-            asn1time_to_string (X509_getm_notBefore (cert)));
-  mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
-  mutt_buffer_printf (drow, _("     to %s"),
-            asn1time_to_string (X509_getm_notAfter (cert)));
-  mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
+  mutt_menu_add_dialog_row(menu, "");
+  mutt_menu_add_dialog_row(menu, _("This certificate was issued by:"));
+  x509_issuer = X509_get_issuer_name(cert);
+  for (u = 0; u < mutt_array_size(part); u++)
+  {
+    mutt_buffer_printf(drow, "   %s", x509_get_part(x509_issuer, part[u]));
+    mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
+  }
 
-  mutt_menu_add_dialog_row (menu, "");
+  mutt_menu_add_dialog_row(menu, "");
+  mutt_menu_add_dialog_row(menu, _("This certificate is valid"));
+  mutt_buffer_printf(drow, _("   from %s"),
+                     asn1time_to_string(X509_getm_notBefore(cert)));
+  mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
+  mutt_buffer_printf(drow, _("     to %s"),
+                     asn1time_to_string(X509_getm_notAfter(cert)));
+  mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
+
+  mutt_menu_add_dialog_row(menu, "");
   buf[0] = '\0';
-  x509_fingerprint (buf, sizeof (buf), cert, EVP_sha1);
-  mutt_buffer_printf (drow, _("SHA1 Fingerprint: %s"), buf);
-  mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
+  x509_fingerprint(buf, sizeof(buf), cert, EVP_sha1);
+  mutt_buffer_printf(drow, _("SHA1 Fingerprint: %s"), buf);
+  mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
   buf[0] = '\0';
   buf[40] = '\0';  /* Ensure the second printed line is null terminated */
-  x509_fingerprint (buf, sizeof (buf), cert, EVP_sha256);
+  x509_fingerprint(buf, sizeof(buf), cert, EVP_sha256);
   buf[39] = '\0';  /* Divide into two lines of output */
-  mutt_buffer_printf (drow, "%s%s", _("SHA256 Fingerprint: "), buf);
-  mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
-  mutt_buffer_printf (drow, "%*s%s",
-            (int)mutt_strlen (_("SHA256 Fingerprint: ")), "", buf + 40);
-  mutt_menu_add_dialog_row (menu, mutt_b2s (drow));
+  mutt_buffer_printf(drow, "%s%s", _("SHA256 Fingerprint: "), buf);
+  mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
+  mutt_buffer_printf(drow, "%*s%s",
+                     (int)mutt_strlen(_("SHA256 Fingerprint: ")), "", buf + 40);
+  mutt_menu_add_dialog_row(menu, mutt_b2s(drow));
 
-  snprintf (title, sizeof (title),
-	    _("SSL Certificate check (certificate %d of %d in chain)"),
-	    len - idx, len);
+  snprintf(title, sizeof(title),
+           _("SSL Certificate check (certificate %d of %d in chain)"),
+           len - idx, len);
   menu->title = title;
 
   /* The leaf/host certificate can't be skipped. */
 #ifdef HAVE_SSL_PARTIAL_CHAIN
   if ((idx != 0) &&
-      (option (OPTSSLVERIFYPARTIAL)))
+      (option(OPTSSLVERIFYPARTIAL)))
     allow_skip = 1;
 #endif
 
@@ -1300,7 +1289,7 @@ static int interactive_check_cert (X509 *cert, int idx, int len, SSL *ssl, int a
    */
   allow_always = allow_always &&
     SslCertFile &&
-    check_certificate_expiration (cert, 1);
+    check_certificate_expiration(cert, 1);
 
   /* L10N:
    * These four letters correspond to the choices in the next four strings:
@@ -1325,69 +1314,69 @@ static int interactive_check_cert (X509 *cert, int idx, int len, SSL *ssl, int a
   }
 
   helpstr[0] = '\0';
-  mutt_make_help (buf, sizeof (buf), _("Exit  "), MENU_GENERIC, OP_EXIT);
-  safe_strcat (helpstr, sizeof (helpstr), buf);
-  mutt_make_help (buf, sizeof (buf), _("Help"), MENU_GENERIC, OP_HELP);
-  safe_strcat (helpstr, sizeof (helpstr), buf);
+  mutt_make_help(buf, sizeof(buf), _("Exit  "), MENU_GENERIC, OP_EXIT);
+  safe_strcat(helpstr, sizeof(helpstr), buf);
+  mutt_make_help(buf, sizeof(buf), _("Help"), MENU_GENERIC, OP_HELP);
+  safe_strcat(helpstr, sizeof(helpstr), buf);
   menu->help = helpstr;
 
   done = 0;
 
-  if (!option (OPTIGNOREMACROEVENTS))
+  if (!option(OPTIGNOREMACROEVENTS))
   {
-    set_option (OPTIGNOREMACROEVENTS);
+    set_option(OPTIGNOREMACROEVENTS);
     reset_ignoremacro = 1;
   }
   while (!done)
   {
-    switch (mutt_menuLoop (menu))
+    switch (mutt_menuLoop(menu))
     {
-      case -1:			/* abort */
-      case OP_MAX + 1:		/* reject */
+      case -1:                  /* abort */
+      case OP_MAX + 1:          /* reject */
       case OP_EXIT:
         done = 1;
         break;
-      case OP_MAX + 3:		/* accept always */
+      case OP_MAX + 3:          /* accept always */
         if (!allow_always)
           break;
         done = 0;
-        if ((fp = fopen (SslCertFile, "a")))
-	{
-	  if (PEM_write_X509 (fp, cert))
-	    done = 1;
-	  safe_fclose (&fp);
-	}
-	if (!done)
+        if ((fp = fopen(SslCertFile, "a")))
         {
-	  mutt_error (_("Warning: Couldn't save certificate"));
-	  mutt_sleep (2);
-	}
-	else
+          if (PEM_write_X509(fp, cert))
+            done = 1;
+          safe_fclose(&fp);
+        }
+        if (!done)
         {
-	  mutt_message (_("Certificate saved"));
-	  mutt_sleep (0);
-	}
+          mutt_error(_("Warning: Couldn't save certificate"));
+          mutt_sleep(2);
+        }
+        else
+        {
+          mutt_message(_("Certificate saved"));
+          mutt_sleep(0);
+        }
         /* fall through */
-      case OP_MAX + 2:		/* accept once */
+      case OP_MAX + 2:          /* accept once */
         done = 2;
-        SSL_set_ex_data (ssl, SkipModeExDataIndex, NULL);
-	ssl_cache_trusted_cert (cert);
+        SSL_set_ex_data(ssl, SkipModeExDataIndex, NULL);
+        ssl_cache_trusted_cert(cert);
         break;
       case OP_MAX + 4:          /* skip */
         if (!allow_skip)
           break;
         done = 2;
-        SSL_set_ex_data (ssl, SkipModeExDataIndex, &SkipModeExDataIndex);
+        SSL_set_ex_data(ssl, SkipModeExDataIndex, &SkipModeExDataIndex);
         break;
     }
   }
   if (reset_ignoremacro)
-    unset_option (OPTIGNOREMACROEVENTS);
+    unset_option(OPTIGNOREMACROEVENTS);
 
-  mutt_buffer_pool_release (&drow);
-  mutt_pop_current_menu (menu);
-  mutt_menuDestroy (&menu);
-  dprint (2, (debugfile, "ssl interactive_check_cert: done=%d\n", done));
+  mutt_buffer_pool_release(&drow);
+  mutt_pop_current_menu(menu);
+  mutt_menuDestroy(&menu);
+  muttdbg(2, "ssl interactive_check_cert: done=%d", done);
   return (done == 2);
 }
 
@@ -1395,7 +1384,7 @@ static void ssl_get_client_cert(sslsockdata *ssldata, CONNECTION *conn)
 {
   if (SslClientCert)
   {
-    dprint (2, (debugfile, "Using client certificate %s\n", SslClientCert));
+    muttdbg(2, "Using client certificate %s", SslClientCert);
     SSL_CTX_set_default_passwd_cb_userdata(ssldata->ctx, &conn->account);
     SSL_CTX_set_default_passwd_cb(ssldata->ctx, ssl_passwd_cb);
     SSL_CTX_use_certificate_file(ssldata->ctx, SslClientCert, SSL_FILETYPE_PEM);
@@ -1414,19 +1403,19 @@ static void ssl_get_client_cert(sslsockdata *ssldata, CONNECTION *conn)
      */
 
     /* if we are using a client cert, SASL may expect an external auth name */
-    mutt_account_getuser (&conn->account);
+    mutt_account_getuser(&conn->account);
 #endif
   }
 }
 
-static void client_cert_prompt (char *prompt, size_t prompt_size, ACCOUNT *account)
+static void client_cert_prompt(char *prompt, size_t prompt_size, ACCOUNT *account)
 {
   /* L10N:
      When using a $ssl_client_cert, OpenSSL may prompt for the password
      to decrypt the cert.  %s is the hostname.
   */
-  snprintf (prompt, prompt_size, _("Password for %s client cert: "),
-            account->host);
+  snprintf(prompt, prompt_size, _("Password for %s client cert: "),
+           account->host);
 }
 
 static int ssl_passwd_cb(char *buf, int size, int rwflag, void *userdata)
@@ -1438,7 +1427,7 @@ static int ssl_passwd_cb(char *buf, int size, int rwflag, void *userdata)
 
   account = (ACCOUNT *) userdata;
 
-  if (_mutt_account_getpass (account, client_cert_prompt))
+  if (_mutt_account_getpass(account, client_cert_prompt))
     return 0;
 
   return snprintf(buf, size, "%s", account->pass);

@@ -23,7 +23,6 @@ fi
 AC_MSG_RESULT($mutt_cv_prefix)
 
 AC_PROG_CC
-AC_PROG_CC_C99
 if test "x$ac_cv_prog_cc_c99" = "xno"; then
   AC_MSG_ERROR(A C99 compliant compiler is required)
 fi
@@ -85,6 +84,8 @@ AH_TEMPLATE([HAVE_SETCCHAR],
             [Define if you have setcchar, as a function or macro.])
 AH_TEMPLATE([HAVE_BKGRNDSET],
             [Define if you have bkgrndset, as a function or macro.])
+AH_TEMPLATE([HAVE_USE_TIOCTL],
+            [Define if you have use_tioctl, as a function or macro.])
 AH_TEMPLATE([SIG_ATOMIC_VOLATILE_T],
             [Some systems declare sig_atomic_t as volatile, some others -- no.
              This define will have value `sig_atomic_t' or
@@ -178,14 +179,14 @@ fi
 AC_MSG_CHECKING([whether to build with GPGME support])
 if test x"$mutt_enable_gpgme" = xyes; then
    AC_MSG_RESULT(yes)
+   AM_PATH_GPG_ERROR(1.33)
    AM_PATH_GPGME([$mutt_gpgme_version], AC_DEFINE(CRYPT_BACKEND_GPGME, 1,
-		 [Defined, if GPGME support is enabled]),
-		 [gpgme_found=no])
+                 [Defined, if GPGME support is enabled]),
+                 [gpgme_found=no])
    if test x"$gpgme_found" = xno; then
       AC_MSG_ERROR([*** GPGME not found or version is older than $mutt_gpgme_version ***])
    else
       MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS crypt-gpgme.o crypt-mod-pgp-gpgme.o crypt-mod-smime-gpgme.o"
-      AM_PATH_GPG_ERROR(1.33)
    fi
 else
    AC_MSG_RESULT([no])
@@ -204,21 +205,21 @@ if test x$have_pgp != xno ; then
 fi
 
 AC_ARG_ENABLE(smime, AS_HELP_STRING([--disable-smime],[Disable SMIME support]),
-[	if test x$enableval = xno ; then
-		have_smime=no
-	fi
+[       if test x$enableval = xno ; then
+                have_smime=no
+        fi
 ])
 
 if test x$have_smime != xno ; then
-	AC_DEFINE(CRYPT_BACKEND_CLASSIC_SMIME, 1, [Define if you want classic S/MIME support.])
-	MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS smime.o crypt-mod-smime-classic.o"
-	SMIMEAUX_TARGET="smime_keys"
+        AC_DEFINE(CRYPT_BACKEND_CLASSIC_SMIME, 1, [Define if you want classic S/MIME support.])
+        MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS smime.o crypt-mod-smime-classic.o"
+        SMIMEAUX_TARGET="smime_keys"
 fi
 
 AC_ARG_ENABLE(sidebar, AS_HELP_STRING([--enable-sidebar], [Enable Sidebar support]),
 [       if test x$enableval = xyes ; then
-		AC_DEFINE(USE_SIDEBAR, 1, [Define if you want support for the sidebar.])
-		OPS="$OPS \$(srcdir)/OPS.SIDEBAR"
+                AC_DEFINE(USE_SIDEBAR, 1, [Define if you want support for the sidebar.])
+                OPS="$OPS \$(srcdir)/OPS.SIDEBAR"
                 MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS sidebar.o"
         fi
 ])
@@ -227,8 +228,8 @@ AC_ARG_ENABLE(compressed, AS_HELP_STRING([--enable-compressed], [Enable compress
               enable_compressed=$enableval, enable_compressed=no
 )
 AS_IF([test x$enable_compressed = "xyes"], [
-	   AC_DEFINE(USE_COMPRESSED, 1, [Define to enable compressed folders support.])
-	   MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS compress.o"
+           AC_DEFINE(USE_COMPRESSED, 1, [Define to enable compressed folders support.])
+           MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS compress.o"
 ])
 AM_CONDITIONAL(BUILD_COMPRESS, test x$enable_compressed = xyes)
 
@@ -330,12 +331,12 @@ main ()
                         CPPFLAGS="$CPPFLAGS -I${mutt_cv_curses}/include"
                 fi])
 
-	AC_CHECK_FUNC(initscr,,[
-	cf_ncurses="ncurses"
-	for lib in ncurses ncursesw
-	do
-		AC_CHECK_LIB($lib, waddnwstr, [cf_ncurses="$lib"; break])
-	done
+        AC_CHECK_FUNC(initscr,,[
+        cf_ncurses="ncurses"
+        for lib in ncurses ncursesw
+        do
+                AC_CHECK_LIB($lib, waddnwstr, [cf_ncurses="$lib"; break])
+        done
         AC_CHECK_LIB($cf_ncurses, initscr,
                 [MUTTLIBS="$MUTTLIBS -l$cf_ncurses"
 
@@ -345,22 +346,22 @@ main ()
 
                   AC_CHECK_HEADERS(ncursesw/ncurses.h,[cf_cv_ncurses_header="ncursesw/ncurses.h"],
                     [AC_CHECK_HEADERS(ncurses.h,[cf_cv_ncurses_header="ncurses.h"])])
+                  AC_CHECK_HEADERS(ncursesw/term.h,,[AC_CHECK_HEADERS(term.h)])
                 else
                   AC_CHECK_LIB(tinfo, tgetent, [MUTTLIBS="$MUTTLIBS -ltinfo"])
 
                   AC_CHECK_HEADERS(ncurses/ncurses.h,[cf_cv_ncurses_header="ncurses/ncurses.h"],
                     [AC_CHECK_HEADERS(ncurses.h,[cf_cv_ncurses_header="ncurses.h"])])
-		fi],
+                  AC_CHECK_HEADERS(ncurses/term.h,,[AC_CHECK_HEADERS(term.h)])
+                fi],
 
                 [CF_CURSES_LIBS])
-		])
-
-        AC_CHECK_HEADERS(term.h)
+                ])
 
         old_LIBS="$LIBS"
         LIBS="$LIBS $MUTTLIBS"
         CF_CHECK_FUNCDECLS([#include <${cf_cv_ncurses_header-curses.h}>],
-                           [start_color typeahead bkgdset curs_set meta use_default_colors resizeterm setcchar bkgrndset])
+                           [start_color typeahead bkgdset curs_set meta use_default_colors resizeterm setcchar bkgrndset use_tioctl])
         if test "$ac_cv_func_decl_start_color" = yes; then
                 AC_DEFINE(HAVE_COLOR,1,[ Define if your curses library supports color. ])
         fi
@@ -372,7 +373,7 @@ main ()
         ])
 
 AC_CHECK_HEADERS(stdarg.h sys/ioctl.h ioctl.h sysexits.h)
-AC_CHECK_HEADERS(sys/time.h sys/resource.h)
+AC_CHECK_HEADERS(sys/resource.h)
 AC_CHECK_HEADERS(unix.h)
 
 AC_CHECK_FUNCS(setrlimit getsid)
@@ -422,6 +423,10 @@ AC_CHECK_TYPE(ssize_t, [],
 
 AC_CHECK_FUNCS(fgetpos memmove memccpy setegid srand48 strerror)
 
+dnl random data functions
+AC_CHECK_HEADERS(sys/random.h)
+AC_CHECK_FUNCS(getrandom arc4random_buf)
+
 AC_REPLACE_FUNCS([setenv strcasecmp strdup strsep strtok_r wcscasecmp])
 AC_REPLACE_FUNCS([strcasestr mkdtemp])
 
@@ -458,7 +463,7 @@ AC_CHECK_FUNCS(fchdir, , [mutt_cv_fchdir=no])
 
 AC_ARG_WITH(bundled-regex,
         AS_HELP_STRING([--with-bundled-regex],[Use the bundled GNU regex library]),
-        [mutt_cv_regex=yes],
+        [mutt_cv_regex=${withval}],
         [AC_CHECK_FUNCS(regcomp, mutt_cv_regex=no, mutt_cv_regex=yes)])
 
 if test $mutt_cv_regex = no ; then
@@ -647,11 +652,11 @@ AC_ARG_ENABLE(imap, AS_HELP_STRING([--enable-imap],[Enable IMAP support]),
 AM_CONDITIONAL(BUILD_IMAP, test x$need_imap = xyes)
 
 AC_ARG_ENABLE(smtp, AS_HELP_STRING([--enable-smtp],[include internal SMTP relay support]),
-	[if test $enableval = yes; then
-		AC_DEFINE(USE_SMTP, 1, [Include internal SMTP relay support])
-            	MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS smtp.o"
-		need_socket="yes"
-	fi])
+        [if test $enableval = yes; then
+                AC_DEFINE(USE_SMTP, 1, [Include internal SMTP relay support])
+                MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS smtp.o"
+                need_socket="yes"
+        fi])
 
 if test x"$need_imap" = xyes -o x"$need_pop" = xyes ; then
   MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS bcache.o"
@@ -710,26 +715,26 @@ if test "$zlib_prefix" != "no"
 then
   if test "$need_imap" = "yes"
   then
-	have_zlib=
-	if test "$zlib_prefix" != "yes" -a "$zlib_prefix" != "auto"
-	then
-	  LDFLAGS="$LDFLAGS -L$zlib_prefix/lib"
+        have_zlib=
+        if test "$zlib_prefix" != "yes" -a "$zlib_prefix" != "auto"
+        then
+          LDFLAGS="$LDFLAGS -L$zlib_prefix/lib"
           CPPFLAGS="$CPPFLAGS -I$zlib_prefix/include"
-	fi
+        fi
         saved_LIBS="$LIBS"
-	AC_CHECK_HEADERS([zlib.h], [AC_CHECK_LIB([z], [deflate],
-					 [have_zlib=yes])])
-	if test "x$have_zlib" = "x"
-	then
-	  if test "x$zlib_prefix" != "xauto"
-	  then
-		AC_MSG_ERROR([ZLIB requested, but library or headers not found])
-	  fi
-	else
-	  MUTTLIBS="$MUTTLIBS -lz"
-	  AC_DEFINE(USE_ZLIB, 1, [Define if you have libz available])
-	  MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS mutt_zstrm.o"
-	fi
+        AC_CHECK_HEADERS([zlib.h], [AC_CHECK_LIB([z], [deflate],
+                                         [have_zlib=yes])])
+        if test "x$have_zlib" = "x"
+        then
+          if test "x$zlib_prefix" != "xauto"
+          then
+                AC_MSG_ERROR([ZLIB requested, but library or headers not found])
+          fi
+        else
+          MUTTLIBS="$MUTTLIBS -lz"
+          AC_DEFINE(USE_ZLIB, 1, [Define if you have libz available])
+          MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS mutt_zstrm.o"
+        fi
         LIBS="$saved_LIBS"
   else
     AC_MSG_WARN([ZLIB was requested but IMAP is not enabled])
@@ -743,7 +748,7 @@ AC_ARG_WITH(ssl, AS_HELP_STRING([--with-ssl@<:@=PFX@:>@],[Enable TLS support usi
         then
           if test "$need_socket" != "yes"; then
            AC_MSG_WARN([SSL support is only useful with POP, IMAP or SMTP support])
-	  else
+          else
             if test "$with_ssl" != "yes"
             then
              LDFLAGS="$LDFLAGS -L$withval/lib"
@@ -954,8 +959,8 @@ AC_ARG_ENABLE(warnings, AS_HELP_STRING([--disable-warnings],[Turn off compiler w
         mutt_cv_warnings=no
 fi])
 
-if test x$GCC = xyes && test $mutt_cv_warnings = yes; then
-  CFLAGS="-Wall -pedantic -Wno-long-long $CFLAGS"
+if test $mutt_cv_warnings = yes; then
+  CFLAGS="-Wall $CFLAGS"
 fi
 
 AC_ARG_ENABLE(nfs-fix, AS_HELP_STRING([--enable-nfs-fix],[Work around an NFS with broken attributes caching]),
@@ -1072,7 +1077,7 @@ then
 
     dnl -- Kyoto Cabinet --
     if test x$with_kyotocabinet != xno && test $db_found = no \
-	    && test "$db_requested" = auto -o "$db_requested" = kc
+            && test "$db_requested" = auto -o "$db_requested" = kc
     then
       if test -n "$with_kyotocabinet" && test "$with_kyotocabinet" != "yes"
       then
@@ -1095,7 +1100,7 @@ then
 
     dnl -- Tokyo Cabinet --
     if test "x$with_tokyocabinet" != "xno" && test $db_found = no \
-	    && test "$db_requested" = auto -o "$db_requested" = tc
+            && test "$db_requested" = auto -o "$db_requested" = tc
     then
       if test -n "$with_tokyocabinet" && test "$with_tokyocabinet" != "yes"
       then
@@ -1118,7 +1123,7 @@ then
 
     dnl -- LMDB --
     if test x$with_lmdb != xno && test $db_found = no \
-	    && test "$db_requested" = auto -o "$db_requested" = lmdb
+            && test "$db_requested" = auto -o "$db_requested" = lmdb
     then
         if test -n "$with_lmdb" && test "$with_lmdb" != "yes"
         then
@@ -1146,20 +1151,20 @@ then
 
     dnl -- QDBM --
     if test "$with_qdbm" != "no" && test $db_found = no \
-	    && test "$db_requested" = auto -o "$db_requested" = qdbm
+            && test "$db_requested" = auto -o "$db_requested" = qdbm
     then
       if test -n "$with_qdbm" && test "$with_qdbm" != "yes"
       then
         if test -d $with_qdbm/include/qdbm; then
           CPPFLAGS="$CPPFLAGS -I$with_qdbm/include/qdbm"
-	else
+        else
           CPPFLAGS="$CPPFLAGS -I$with_qdbm/include"
-	fi
+        fi
         LDFLAGS="$LDFLAGS -L$with_qdbm/lib"
       else
          if test -d /usr/include/qdbm; then
            CPPFLAGS="$CPPFLAGS -I/usr/include/qdbm"
-	 fi
+         fi
       fi
 
       saved_LIBS="$LIBS"
@@ -1179,7 +1184,7 @@ then
 
     dnl -- GDBM --
     if test x$with_gdbm != xno && test $db_found = no \
-	    && test "$db_requested" = auto -o "$db_requested" = gdbm
+            && test "$db_requested" = auto -o "$db_requested" = gdbm
     then
         if test -n "$with_gdbm" && test "$with_gdbm" != "yes"
         then
@@ -1207,7 +1212,7 @@ then
 
     dnl -- BDB --
     if test x$with_bdb != xno && test $db_found = no \
-	    && test "$db_requested" = auto -o "$db_requested" = bdb
+            && test "$db_requested" = auto -o "$db_requested" = bdb
     then
         if test -n "$with_bdb" && test "$with_bdb" != "yes"
         then
@@ -1268,9 +1273,10 @@ AC_ARG_ENABLE(iconv, AS_HELP_STRING([--disable-iconv],[Disable iconv support]),
 ])
 
 AM_GNU_GETTEXT([external])
+AM_GNU_GETTEXT_VERSION(0.21)
 AM_ICONV
 
-if test "$am_cv_func_iconv" != "yes"
+if test "$am_func_iconv" != "yes"
 then
   AC_MSG_WARN([Configuring without iconv support. See INSTALL for details])
 else
@@ -1323,10 +1329,10 @@ AC_CACHE_CHECK([whether iconv is non-transcribing], mutt_cv_iconv_nontrans,
 int main()
 {
   iconv_t cd;
-  const char *ib;
+  char *ib;
   char *ob;
   size_t ibl, obl;
-  const char *s = "\304\211";
+  char *s = (char *) "\304\211";
 changequote(, )dnl
   char t[3];
 changequote([, ])dnl
@@ -1354,20 +1360,20 @@ dnl -- IDN depends on iconv
 dnl mutt_idna.c will perform charset transformations (for smtputf8
 dnl support) as long as at least iconv is installed.  If there is no
 dnl iconv, then it doesn't need to be included in the build.
-if test "$am_cv_func_iconv" = yes; then
+if test "$am_func_iconv" = yes; then
   MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS mutt_idna.o"
 fi
 
 AC_ARG_WITH(idn, AS_HELP_STRING([--with-idn=@<:@PFX@:>@],[Use GNU libidn for internationalized domain names]),
-		 [
-		  if test "$with_idn" != "no" ; then
-		  	if test "$with_idn" != "yes" ; then
-			   CPPFLAGS="$CPPFLAGS -I$with_idn/include"
-			   LDFLAGS="$LDFLAGS -L$with_idn/lib"
-			fi
-		  fi
-		 ],
-		 [with_idn=auto])
+                 [
+                  if test "$with_idn" != "no" ; then
+                        if test "$with_idn" != "yes" ; then
+                           CPPFLAGS="$CPPFLAGS -I$with_idn/include"
+                           LDFLAGS="$LDFLAGS -L$with_idn/lib"
+                        fi
+                  fi
+                 ],
+                 [with_idn=auto])
 
 AC_ARG_WITH(idn2, AS_HELP_STRING([--with-idn2=@<:@PFX@:>@],[Use GNU libidn2 for internationalized domain names]),
         [
@@ -1389,7 +1395,7 @@ AC_ARG_WITH(idn2, AS_HELP_STRING([--with-idn2=@<:@PFX@:>@],[Use GNU libidn2 for 
         [with_idn2=no])
 
 if test "x$with_idn" != "xno"; then
-  if test "$am_cv_func_iconv" != "yes"; then
+  if test "$am_func_iconv" != "yes"; then
     if test "$with_idn" != "auto"; then
       AC_MSG_ERROR([IDN requested but iconv is disabled or unavailable])
     fi
@@ -1397,12 +1403,12 @@ if test "x$with_idn" != "xno"; then
     dnl Solaris 11 has /usr/include/idn
     have_stringprep_h=no
     AC_CHECK_HEADERS([stringprep.h idn/stringprep.h], [
-		      have_stringprep_h=yes
-		      break])
+                      have_stringprep_h=yes
+                      break])
     have_idna_h=no
     AC_CHECK_HEADERS([idna.h idn/idna.h], [
-		      have_idna_h=yes
-		      break])
+                      have_idna_h=yes
+                      break])
 
     mutt_save_LIBS="$LIBS"
     LIBS=
@@ -1421,7 +1427,7 @@ if test "x$with_idn" != "xno"; then
 
     if test "$with_idn" != auto; then
       if test $have_stringprep_h = no || test $have_idna_h = no || test $ac_cv_search_stringprep_check_version = no; then
-	AC_MSG_ERROR([IDN was requested, but libidn was not usable on this system])
+        AC_MSG_ERROR([IDN was requested, but libidn was not usable on this system])
       fi
     fi
   fi
@@ -1429,7 +1435,7 @@ fi
 
 dnl idna2
 if test "x$with_idn2" != "xno"; then
-  if test "$am_cv_func_iconv" != "yes"; then
+  if test "$am_func_iconv" != "yes"; then
     AC_MSG_ERROR([IDN2 requested but iconv is disabled or unavailable])
   else
     dnl Solaris 11 has /usr/include/idn
@@ -1549,6 +1555,10 @@ wc_funcs=maybe
 AC_ARG_WITH(wc-funcs, AS_HELP_STRING([--without-wc-funcs],[Do not use the system's wchar_t functions]),
         wc_funcs=$withval)
 
+if test "$wc_funcs" = no; then
+        AC_MSG_WARN([--without-wc-funcs is deprecated and will be removed in mutt 2.5.0])
+fi
+
 if test "$wc_funcs" != yes && test "$wc_funcs" != no; then
         AC_CACHE_CHECK([for wchar_t functions], mutt_cv_wc_funcs,
                 mutt_cv_wc_funcs=no
@@ -1561,15 +1571,18 @@ if test "$wc_funcs" != yes && test "$wc_funcs" != no; then
 #endif
 #ifdef HAVE_WCTYPE_H
 #include <wctype.h>
-#endif]], [[mbrtowc(0, 0, 0, 0); wctomb(0, 0); wcwidth(0);
+#endif]], [[mbrtowc(0, 0, 0, 0); wctomb(0, 0); wcwidth(0); iswblank(0);
         iswprint(0); iswspace(0); towlower(0); towupper(0); iswalnum(0)]])],[mutt_cv_wc_funcs=yes],[]))
         wc_funcs=$mutt_cv_wc_funcs
+        if test "$wc_funcs" = no; then
+           AC_MSG_WARN([This system is missing needed wchar_t functions. Starting with mutt 2.5.0 this system may no longer be able to compile mutt.])
+        fi
 fi
 
 if test $wc_funcs = yes; then
         AC_DEFINE(HAVE_WC_FUNCS,1,[ Define if you are using the system's wchar_t functions. ])
 else
-	MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS utf8.o wcwidth.o"
+        MUTT_LIB_OBJECTS="$MUTT_LIB_OBJECTS utf8.o wcwidth.o"
 fi
 
 AC_CACHE_CHECK([for nl_langinfo and CODESET], mutt_cv_langinfo_codeset,
@@ -1626,7 +1639,7 @@ AC_ARG_ENABLE(doc, AS_HELP_STRING([--disable-doc],[Do not build the documentatio
 AM_CONDITIONAL(BUILD_DOC, test x$do_build_doc != xno)
 
 AC_ARG_ENABLE(full_doc,
-	      AS_HELP_STRING([--disable-full-doc],[Omit disabled variables]),
+              AS_HELP_STRING([--disable-full-doc],[Omit disabled variables]),
 [       if test x$enableval = xno ; then
                 full_doc=no
         fi

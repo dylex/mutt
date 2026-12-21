@@ -16,8 +16,8 @@
  *     Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-WHERE void (*mutt_error) (const char *, ...);
-WHERE void (*mutt_message) (const char *, ...);
+WHERE void (*mutt_error)(const char *, ...);
+WHERE void (*mutt_message)(const char *, ...);
 
 WHERE CONTEXT *Context;
 
@@ -103,6 +103,8 @@ WHERE char *MsgFmt;
 WHERE char *Preconnect;
 WHERE char *Tunnel;
 WHERE short NetInc;
+WHERE short SocketReceiveTimeout;
+WHERE short SocketSendTimeout;
 #endif /* USE_SOCKET */
 
 #ifdef MIXMASTER
@@ -169,6 +171,7 @@ WHERE char *SslVerifyHostOverride;
 WHERE mbchar_table *StChars;
 WHERE char *Status;
 WHERE char *Tempdir;
+WHERE char *TempDraftDir;
 WHERE mbchar_table *Tochars;
 WHERE char *TrashPath;
 WHERE char *TSStatusFormat;
@@ -239,7 +242,7 @@ WHERE short ReadInc;
 WHERE short ReflowWrap;
 WHERE short SaveHist;
 WHERE short SendmailWait;
-WHERE short SleepTime INITVAL (1);
+WHERE short SleepTime INITVAL(1);
 WHERE short TimeInc;
 WHERE short Timeout;
 WHERE short Wrap;
@@ -260,6 +263,8 @@ WHERE long  ImapFetchChunkSize;
 WHERE short ImapKeepalive;
 WHERE short ImapPipelineDepth;
 WHERE short ImapPollTimeout;
+WHERE short ImapReconnectSleep;
+WHERE short ImapReconnectTries;
 #endif
 
 /* flags for received signals */
@@ -311,6 +316,7 @@ WHERE char *SmimeSignOpaqueCommand;
 WHERE char *SmimeEncryptCommand;
 WHERE char *SmimeGetSignerCertCommand;
 WHERE char *SmimePk7outCommand;
+WHERE char *SmimePkcs7DefaultSmimeType;
 WHERE char *SmimeGetCertCommand;
 WHERE char *SmimeImportCertCommand;
 WHERE char *SmimeGetCertEmailCommand;
